@@ -7,8 +7,11 @@ function hasValidSupabaseEnv() {
 }
 
 export function isMockMode(): boolean {
+  // Explicit mock wins
   if (process.env.NEXT_PUBLIC_MOCK_MODE === "true") return true;
-  if (process.env.NEXT_PUBLIC_MOCK_MODE === "false" && hasValidSupabaseEnv()) return false;
+  // Real Supabase when keys are present (or MOCK_MODE=false with valid env)
+  if (hasValidSupabaseEnv()) return false;
+  // No keys → local demo fallback
   return true;
 }
 

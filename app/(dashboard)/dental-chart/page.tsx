@@ -10,7 +10,7 @@ import { Select } from "@/components/ui/input";
 import { DentalChart, type ToothUpdatePayload } from "@/components/dental/dental-chart";
 import { Button } from "@/components/ui/button";
 import type { Patient, ToothRecord, Treatment } from "@/lib/types/database";
-import { ExternalLink, Smile, User } from "lucide-react";
+import { ExternalLink, FileSignature, Smile, User } from "lucide-react";
 
 function DentalChartPageContent() {
   const { clinic, loading: clinicLoading } = useClinic();
@@ -92,6 +92,13 @@ function DentalChartPageContent() {
           <span className="rounded-full bg-cyan-100 px-3 py-1 text-xs font-black text-cyan-700">
             FDI · ISO 3950
           </span>
+        }
+        action={
+          <Link href={`/consent-forms${selectedPatient ? `?patient=${selectedPatient}` : ""}`}>
+            <Button variant="ghost" size="sm">
+              <FileSignature size={16} /> استمارة موافقة
+            </Button>
+          </Link>
         }
       />
 

@@ -11,7 +11,7 @@ import { toast } from "@/lib/toast-store";
 import { useClinics } from "@/lib/admin/use-clinics";
 import { STATUS_STYLES, fmtMoney, fmtDate, daysUntil } from "@/lib/admin/metrics";
 import { uid } from "@/lib/mock/seed";
-import { createClient } from "@/lib/supabase/client";
+import { createClient, isUsingMockData } from "@/lib/supabase/client";
 import { PLANS, SUBSCRIPTION_STATUS_LABELS, SEAT_PRICE } from "@/lib/types/database";
 import type { Clinic, PlanTier, SpecialtyCode, SubscriptionStatus } from "@/lib/types/database";
 import { SPECIALTY_LIST, getSpecialty } from "@/lib/specialties/registry";
@@ -416,12 +416,36 @@ function AddClinicModal({ onClose, onCreated }: { onClose: () => void; onCreated
     if (!password.trim()) { toast.error("أدخل كلمة المرور"); return; }
     setSaving(true);
 
+    const ownerEmail = email.trim().toLowerCase();
+    const spec = getSpecialty(specialty);
+
+    // Real Supabase: provision auth user + clinic via service role API
+    if (!isUsingMockData()) {
+      const res = await fetch("/api/admin/provision", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          name: name.trim(), city: city.trim(), ownerName: owner.trim(),
+          email: ownerEmail, password: password.trim(), plan, specialty,
+        }),
+      });
+      const json = await res.json();
+      setSaving(false);
+      if (!res.ok) {
+        toast.error(json.error ?? "فشل إنشاء العيادة");
+        return;
+      }
+      toast.success(`تم إنشاء عيادة ${spec.short_ar} وحساب الدكتور`);
+      setCreated({ email: ownerEmail, password: password.trim(), specialty: json.specialty ?? spec.label_ar });
+      onCreated();
+      return;
+    }
+
+    // Mock mode: local seed DB
     const supabase = createClient();
     const clinicId = uid("clinic");
     const ownerUserId = uid("user");
     const status: SubscriptionStatus = plan === "trial" ? "trialing" : "active";
-    const ownerEmail = email.trim().toLowerCase();
-    const spec = getSpecialty(specialty);
 
     await supabase.from("clinics").insert({
       id: clinicId, name: name.trim(), city: city.trim() || null, owner_name: owner.trim() || null,
@@ -442,13 +466,11 @@ function AddClinicModal({ onClose, onCreated }: { onClose: () => void; onCreated
     });
     await supabase.from("credentials").insert({ email: ownerEmail, password: password.trim(), userId: ownerUserId });
 
-    // Seed specialty procedures
-    for (const [i, p] of spec.procedures.entries()) {
+    for (const p of spec.procedures) {
       await supabase.from("procedures").insert({
         id: uid("proc"), clinic_id: clinicId, name_ar: p.name_ar, name_en: p.name_en,
         price: p.price, duration_minutes: p.duration_minutes, is_active: true,
       });
-      void i;
     }
 
     toast.success(`تم إنشاء عيادة ${spec.short_ar} وحساب الدكتور`);
