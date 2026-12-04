@@ -4,6 +4,7 @@ import type { SpecialtyCode } from "@/lib/specialties/registry";
 import { CosmeticPlan } from "@/components/clinical/cosmetic-plan";
 import { EyeExam } from "@/components/clinical/eye-exam";
 import { EntExam } from "@/components/clinical/ent-exam";
+import { DermMap } from "@/components/clinical/derm-map";
 
 export function SpecialtyClinicalPanel({
   specialty, accent, initial, saving, onSave,
@@ -44,9 +45,15 @@ export function SpecialtyClinicalPanel({
       />
     );
   }
-  return (
-    <div className="rounded-3xl border border-dashed border-slate-200 bg-white p-8 text-center text-sm text-slate-500">
-      الوحدة السريرية لهذا التخصص قيد التفعيل
-    </div>
-  );
+  if (specialty === "dermatology") {
+    return (
+      <DermMap
+        initial={initial as any}
+        accent={accent}
+        saving={saving}
+        onSave={async (d) => onSave(d as unknown as Record<string, unknown>, d.plan)}
+      />
+    );
+  }
+  return null;
 }
