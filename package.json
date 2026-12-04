@@ -18,10 +18,12 @@
     "lucide-react": "^0.511.0",
     "next": "15.5.12",
     "react": "19.0.0",
+    "react-advanced-odontogram": "^2.9.0",
     "react-dom": "19.0.0",
     "zustand": "^5.0.14"
   },
   "devDependencies": {
+    "@types/fhir": "^0.0.44",
     "@types/node": "^22.10.2",
     "@types/react": "^19.0.2",
     "@types/react-dom": "^19.0.2",

@@ -69,7 +69,7 @@ export const SPECIALTIES: Record<SpecialtyCode, SpecialtyDef> = {
     label_en: "Dental",
     short_ar: "أسنان",
     chartLabel: "المخطط السني",
-    chartDescription: "odontogram بنظام FDI — تسجيل الحالات والأسطح",
+    chartDescription: "React Advanced Odontogram · FDI — تسجيل سريري كامل",
     theme: {
       accent: "#0891b2",
       accentLight: "#06b6d4",

@@ -5,6 +5,7 @@ const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
   compress: true,
+  transpilePackages: ["react-advanced-odontogram"],
   images: {
     formats: ["image/avif", "image/webp"],
     remotePatterns: [

@@ -5,6 +5,7 @@ import type {
 } from "@/lib/types/database";
 import { PLANS } from "@/lib/types/database";
 import { getSpecialty } from "@/lib/specialties/registry";
+import { toothRecordsToStatusPayload } from "@/lib/dental/odontogram-bridge";
 
 export const CLINIC_ID = "clinic-demo-001";
 export const OWNER_ID = "user-owner-001";
@@ -312,6 +313,12 @@ function createSeedDb() {
   const nextWeekStr = nextWeek.toISOString().slice(0, 10);
 
   const clinical_records = [
+    {
+      id: "cr-odon-001", clinic_id: CLINIC_ID, patient_id: "patient-001", doctor_id: DOCTOR_ID,
+      kind: "odontogram", exam_date: today,
+      data: toothRecordsToStatusPayload(tooth_records.filter((r) => r.patient_id === "patient-001")),
+      notes: "react-advanced-odontogram", created_at: now, updated_at: now,
+    },
     {
       id: "cr-cos-001", clinic_id: CLINIC_COSMETIC, patient_id: "patient-cos-001", doctor_id: COSMETIC_OWNER_ID,
       kind: "cosmetic_plan", exam_date: today,

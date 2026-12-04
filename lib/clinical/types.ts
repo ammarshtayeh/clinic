@@ -1,4 +1,4 @@
-export type ClinicalRecordKind = "cosmetic_plan" | "eye_exam" | "ent_exam" | "derm_map";
+export type ClinicalRecordKind = "cosmetic_plan" | "eye_exam" | "ent_exam" | "derm_map" | "odontogram";
 
 export interface ClinicalRecord {
   id: string;

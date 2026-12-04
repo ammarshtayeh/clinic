@@ -8,28 +8,31 @@ import { useClinic } from "@/lib/hooks/use-clinic";
 import { isDentalSpecialty } from "@/lib/specialties/registry";
 import { PageHeader, Card } from "@/components/ui/card";
 import { Select } from "@/components/ui/input";
-import { DentalChart, type ToothUpdatePayload } from "@/components/dental/dental-chart";
+import { DentalChart } from "@/components/dental/dental-chart";
 import { Button } from "@/components/ui/button";
-import type { Patient, ToothRecord, Treatment } from "@/lib/types/database";
+import type { Patient, ToothRecord } from "@/lib/types/database";
+import type { OdontogramChartPayload } from "@/lib/dental/odontogram-bridge";
 import { ExternalLink, FileSignature, Smile, User } from "lucide-react";
 import { useLocale } from "@/lib/i18n/locale";
+import { toast } from "@/lib/toast-store";
 
 function DentalChartPageContent() {
-  const { t } = useLocale();
-  const { clinic, loading: clinicLoading } = useClinic();
+  const { t, locale } = useLocale();
+  const { clinic, membership, loading: clinicLoading } = useClinic();
   const router = useRouter();
   const searchParams = useSearchParams();
   const supabase = createClient();
   const [patients, setPatients] = useState<Patient[]>([]);
   const [selectedPatient, setSelectedPatient] = useState(searchParams.get("patient") ?? "");
   const [records, setRecords] = useState<ToothRecord[]>([]);
-  const [treatments, setTreatments] = useState<Treatment[]>([]);
+  const [savedChart, setSavedChart] = useState<OdontogramChartPayload | null>(null);
+  const [chartRecordId, setChartRecordId] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const dentalOnly = isDentalSpecialty(clinic?.specialty);
 
   const selectedPatientData = useMemo(
     () => patients.find((p) => p.id === selectedPatient),
-    [patients, selectedPatient]
+    [patients, selectedPatient],
   );
 
   useEffect(() => {
@@ -54,46 +57,64 @@ function DentalChartPageContent() {
   useEffect(() => {
     if (!selectedPatient || !clinic) {
       setRecords([]);
-      setTreatments([]);
+      setSavedChart(null);
+      setChartRecordId(null);
       return;
     }
     setLoading(true);
     Promise.all([
       supabase.from("tooth_records").select("*").eq("patient_id", selectedPatient).eq("clinic_id", clinic.id),
-      supabase.from("treatments").select("*, procedure:procedures(name_ar)").eq("patient_id", selectedPatient).eq("clinic_id", clinic.id),
-    ]).then(([recordsRes, treatmentsRes]) => {
-      setRecords(recordsRes.data ?? []);
-      setTreatments((treatmentsRes.data ?? []) as Treatment[]);
+      supabase
+        .from("clinical_records")
+        .select("*")
+        .eq("patient_id", selectedPatient)
+        .eq("clinic_id", clinic.id)
+        .eq("kind", "odontogram")
+        .order("updated_at", { ascending: false })
+        .limit(1),
+    ]).then(([recordsRes, chartRes]) => {
+      setRecords((recordsRes.data ?? []) as ToothRecord[]);
+      const row = (chartRes.data ?? [])[0] as { id: string; data: OdontogramChartPayload } | undefined;
+      if (row?.data) {
+        setSavedChart(row.data);
+        setChartRecordId(row.id);
+      } else {
+        setSavedChart(null);
+        setChartRecordId(null);
+      }
       setLoading(false);
     });
   }, [selectedPatient, clinic, supabase]);
 
-  const reloadRecords = async () => {
-    if (!selectedPatient || !clinic) return;
-    const { data } = await supabase
-      .from("tooth_records")
-      .select("*")
-      .eq("patient_id", selectedPatient)
-      .eq("clinic_id", clinic.id);
-    setRecords(data ?? []);
-  };
-
-  const handleUpdate = async ({ toothNumber, condition, surfaces, notes }: ToothUpdatePayload) => {
+  const handleSaveChart = async (payload: OdontogramChartPayload) => {
     if (!clinic || !selectedPatient) return;
-    const existing = records.find((r) => r.tooth_number === toothNumber);
-    const payload = { condition, surfaces, notes };
-
-    if (existing) {
-      await supabase.from("tooth_records").update(payload).eq("id", existing.id);
+    const now = new Date().toISOString();
+    if (chartRecordId) {
+      const { error } = await supabase
+        .from("clinical_records")
+        .update({ data: payload, updated_at: now, notes: "react-advanced-odontogram" })
+        .eq("id", chartRecordId);
+      if (error) throw error;
     } else {
-      await supabase.from("tooth_records").insert({
-        clinic_id: clinic.id,
-        patient_id: selectedPatient,
-        tooth_number: toothNumber,
-        ...payload,
-      });
+      const { data, error } = await supabase
+        .from("clinical_records")
+        .insert({
+          clinic_id: clinic.id,
+          patient_id: selectedPatient,
+          doctor_id: membership?.user_id ?? null,
+          kind: "odontogram",
+          exam_date: now.slice(0, 10),
+          data: payload,
+          notes: "react-advanced-odontogram",
+          created_at: now,
+          updated_at: now,
+        })
+        .select("id")
+        .single();
+      if (error) throw error;
+      setChartRecordId((data as { id: string } | null)?.id ?? null);
     }
-    await reloadRecords();
+    setSavedChart(payload);
   };
 
   if (clinicLoading || !clinic || !dentalOnly) {
@@ -184,15 +205,19 @@ function DentalChartPageContent() {
         </Card>
       ) : (
         <DentalChart
+          patientId={selectedPatient}
+          patientName={selectedPatientData?.full_name}
           records={records}
-          onUpdate={handleUpdate}
-          treatments={treatments.map((t) => ({
-            id: t.id,
-            tooth_number: t.tooth_number,
-            status: t.status,
-            cost: t.cost,
-            procedure: t.procedure ?? null,
-          }))}
+          savedChart={savedChart}
+          onSaveChart={async (payload) => {
+            try {
+              await handleSaveChart(payload);
+            } catch (e) {
+              console.error(e);
+              toast.error(locale === "ar" ? "فشل حفظ المخطط" : "Failed to save chart");
+              throw e;
+            }
+          }}
         />
       )}
     </div>
