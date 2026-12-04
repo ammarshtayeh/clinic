@@ -215,3 +215,54 @@ export function specialtyHasModule(code: SpecialtyCode | string | null | undefin
 export function moduleToPermission(module: SpecialtyModule): Permission {
   return module as Permission;
 }
+
+/** Primary clinical action for specialty welcome / quick-start */
+export function specialtyPrimaryHref(code: SpecialtyCode | string | null | undefined): string {
+  const id = getSpecialty(code).id;
+  if (id === "dental") return "/dental-chart";
+  return "/clinical-chart";
+}
+
+export function specialtyPrimaryLabel(code: SpecialtyCode | string | null | undefined, locale: "ar" | "en" = "ar"): string {
+  const spec = getSpecialty(code);
+  if (locale === "en") {
+    const en: Record<SpecialtyCode, string> = {
+      dental: "Open dental chart",
+      cosmetic: "Open injection plan",
+      ophthalmology: "Open vision exam",
+      ent: "Open ear / nose / throat exam",
+      dermatology: "Open body lesion map",
+    };
+    return en[spec.id];
+  }
+  const ar: Record<SpecialtyCode, string> = {
+    dental: "افتح المخطط السني",
+    cosmetic: "افتح خطة الحقن",
+    ophthalmology: "افتح فحص النظر",
+    ent: "افتح فحص الأذن والأنف والحلق",
+    dermatology: "افتح خريطة الجسم",
+  };
+  return ar[spec.id];
+}
+
+export function specialtyWelcomeBlurb(code: SpecialtyCode | string | null | undefined, locale: "ar" | "en" = "ar"): string {
+  const spec = getSpecialty(code);
+  if (locale === "en") {
+    const en: Record<SpecialtyCode, string> = {
+      dental: "Start with the FDI odontogram — chart conditions and surfaces in one place.",
+      cosmetic: "Jump straight into multi-point injection mapping and freehand clinical notes.",
+      ophthalmology: "Begin with visual acuity, IOP, and fundus workflow.",
+      ent: "Open the ear, nose, and throat clinical exam tools.",
+      dermatology: "Map lesions on the body diagram and track follow-ups.",
+    };
+    return en[spec.id];
+  }
+  const ar: Record<SpecialtyCode, string> = {
+    dental: "ابدأ مباشرة من المخطط السني — تسجيل الحالات والأسطح بنظام FDI.",
+    cosmetic: "انتقل فوراً إلى خريطة الحقن متعددة النقاط والملاحظات السريرية.",
+    ophthalmology: "ابدأ بفحص حدة البصر وضغط العين وقاع العين.",
+    ent: "افتح أدوات فحص الأذن والأنف والحلق السريرية.",
+    dermatology: "ارسم الآفات على خريطة الجسم وتابع الجلسات.",
+  };
+  return ar[spec.id];
+}

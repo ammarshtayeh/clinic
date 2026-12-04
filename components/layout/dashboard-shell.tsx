@@ -7,6 +7,7 @@ import { ClinicBlocked } from "@/components/layout/clinic-blocked";
 import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 import { MockBanner } from "@/components/ui/mock-banner";
 import { ImpersonationBanner } from "@/components/layout/impersonation-banner";
+import { KeyboardShortcuts } from "@/components/layout/keyboard-shortcuts";
 import { useClinic } from "@/lib/hooks/use-clinic";
 import { useSpecialtyTheme } from "@/lib/specialties/theme";
 import { getSpecialty } from "@/lib/specialties/registry";
@@ -51,6 +52,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         </div>
       </main>
       <MobileBottomNav />
+      <KeyboardShortcuts />
     </div>
   );
 }

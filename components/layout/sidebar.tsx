@@ -6,7 +6,7 @@ import {
   LayoutDashboard, Users, Calendar, Stethoscope, FileText,
   Settings, LogOut, ClipboardList, UserCog, Smile, BarChart3,
   CalendarDays, Pill, X, Menu, Sparkles, Eye, Ear, Scan, FileSignature,
-  ClipboardPlus, FolderOpen, Bell,
+  ClipboardPlus, FolderOpen, Bell, DoorOpen,
 } from "lucide-react";
 import clsx from "clsx";
 import Image from "next/image";
@@ -14,7 +14,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useClinic } from "@/lib/hooks/use-clinic";
 import { canAccess, type Permission } from "@/lib/permissions";
 import { BRAND } from "@/lib/brand";
-import { getSpecialty, type SpecialtyModule } from "@/lib/specialties/registry";
+import { getSpecialty, specialtyPrimaryHref, type SpecialtyModule } from "@/lib/specialties/registry";
 import { useLocale } from "@/lib/i18n/locale";
 import type { Messages } from "@/lib/i18n/messages";
 import type { LucideIcon } from "lucide-react";
@@ -46,6 +46,7 @@ function buildNavGroups(specialtyCode: string, t: Messages, locale: string) {
     {
       title: t.nav.home,
       items: [
+        { href: "/welcome", label: t.shortcuts.welcome, icon: DoorOpen, permission: "dashboard", module: "dashboard" },
         { href: "/dashboard", label: t.nav.dashboard, icon: LayoutDashboard, permission: "dashboard", module: "dashboard" },
         { href: "/notifications", label: t.nav.notifications, icon: Bell, permission: "notifications", module: "notifications" },
       ],
@@ -54,7 +55,7 @@ function buildNavGroups(specialtyCode: string, t: Messages, locale: string) {
       title: t.nav.patients,
       items: [
         { href: "/patients", label: t.nav.patients, icon: Users, permission: "patients", module: "patients" },
-        { href: "/clinical-chart", label: chartLabel, icon: ChartIcon, permission: "clinical_chart", module: "clinical_chart" },
+        { href: specialtyPrimaryHref(specialtyCode), label: chartLabel, icon: ChartIcon, permission: "clinical_chart", module: "clinical_chart" },
         { href: "/consultation", label: t.nav.consultation, icon: ClipboardPlus, permission: "consultation", module: "consultation" },
         { href: "/consent-forms", label: t.nav.consentForms, icon: FileSignature, permission: "consent_forms", module: "consent_forms" },
         { href: "/files", label: t.nav.files, icon: FolderOpen, permission: "files", module: "files" },
@@ -124,7 +125,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             className="flex h-9 w-9 items-center justify-center rounded-xl text-sm font-black text-white"
             style={{ background: `linear-gradient(135deg, ${spec.theme.accentLight}, ${spec.theme.accentDark})` }}
           >
-            A
+            {BRAND.mark}
           </div>
           <div>
             <p className="text-sm font-black text-white">{BRAND.name}</p>

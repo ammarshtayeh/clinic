@@ -146,7 +146,26 @@ button:active:not(:disabled) { transform: translateY(0); }
 
 @media print {
   body * { visibility: hidden; }
-  .print-area, .print-area * { visibility: visible; }
-  .print-area { position: absolute; inset: 0; padding: 2rem; background: white; }
-  .no-print { display: none !important; }
+  .print-area, .print-area *,
+  .consent-print-area, .consent-print-area *,
+  .clinical-print-area, .clinical-print-area * {
+    visibility: visible;
+  }
+  .print-area,
+  .consent-print-area,
+  .clinical-print-area {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    padding: 1.25rem;
+    background: white !important;
+    color: black !important;
+    box-shadow: none !important;
+  }
+  .no-print,
+  header, nav, aside, .sidebar, .mobile-bottom-nav,
+  [data-shortcuts], button.no-print {
+    display: none !important;
+  }
+  a[href]::after { content: ""; }
 }

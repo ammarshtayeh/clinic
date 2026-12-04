@@ -14,8 +14,10 @@ import type { Patient } from "@/lib/types/database";
 import { toast } from "@/lib/toast-store";
 import { ExternalLink, FileSignature, User } from "lucide-react";
 import { SpecialtyClinicalPanel } from "@/components/clinical/specialty-panel";
+import { useLocale } from "@/lib/i18n/locale";
 
 function ClinicalChartContent() {
+  const { t, locale } = useLocale();
   const { clinic, membership, loading: clinicLoading } = useClinic();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -97,10 +99,10 @@ function ClinicalChartContent() {
     });
     setSaving(false);
     if (error) {
-      toast.error("فشل الحفظ");
+      toast.error(t.clinical.saveFail);
       return;
     }
-    toast.success("تم حفظ السجل السريري");
+    toast.success(t.clinical.saveOk);
     await loadRecords(selectedPatient);
   };
 
@@ -115,6 +117,8 @@ function ClinicalChartContent() {
     );
   }
 
+  const specialtyLabel = locale === "ar" ? spec.label_ar : spec.label_en;
+
   return (
     <div>
       <PageHeader
@@ -125,13 +129,13 @@ function ClinicalChartContent() {
             className="rounded-full px-3 py-1 text-xs font-black"
             style={{ background: spec.theme.badgeBg, color: spec.theme.badgeText }}
           >
-            {spec.label_ar}
+            {specialtyLabel}
           </span>
         }
         action={
           <Link href={`/consent-forms${selectedPatient ? `?patient=${selectedPatient}` : ""}`}>
             <Button variant="ghost" size="sm">
-              <FileSignature size={16} /> استمارة موافقة
+              <FileSignature size={16} /> {t.clinical.consentLink}
             </Button>
           </Link>
         }
@@ -142,11 +146,11 @@ function ClinicalChartContent() {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
             <div className="flex-1">
               <Select
-                label="اختر المريض"
+                label={t.clinical.selectPatient}
                 value={selectedPatient}
                 onChange={(e) => setSelectedPatient(e.target.value)}
                 options={[
-                  { value: "", label: "— اختر مريضاً —" },
+                  { value: "", label: t.clinical.pickPlaceholder },
                   ...patients.map((p) => ({ value: p.id, label: `${p.full_name} (#${p.file_number})` })),
                 ]}
               />
@@ -165,7 +169,7 @@ function ClinicalChartContent() {
       </div>
 
       {!selectedPatient ? (
-        <Card className="py-16 text-center text-slate-500">اختر مريضاً لبدء الفحص السريري</Card>
+        <Card className="py-16 text-center text-slate-500">{t.clinical.pickPatient}</Card>
       ) : loading ? (
         <div className="flex min-h-[30vh] items-center justify-center">
           <div
@@ -175,17 +179,19 @@ function ClinicalChartContent() {
         </div>
       ) : (
         <>
-          <SpecialtyClinicalPanel
-            specialty={specialty}
-            accent={spec.theme.accent}
-            initial={(latest?.data ?? {}) as Record<string, unknown>}
-            saving={saving}
-            onSave={saveExam}
-          />
+          <div className="clinical-print-area">
+            <SpecialtyClinicalPanel
+              specialty={specialty}
+              accent={spec.theme.accent}
+              initial={(latest?.data ?? {}) as Record<string, unknown>}
+              saving={saving}
+              onSave={saveExam}
+            />
+          </div>
 
           {history.length > 1 && (
             <Card className="mt-6 !p-4">
-              <h3 className="mb-3 text-sm font-black text-slate-800">السجل السابق ({history.length})</h3>
+              <h3 className="mb-3 text-sm font-black text-slate-800">{t.clinical.history} ({history.length})</h3>
               <ul className="space-y-2 text-sm text-slate-600">
                 {history.map((h) => (
                   <li key={h.id} className="flex justify-between rounded-xl bg-slate-50 px-3 py-2">
@@ -202,9 +208,14 @@ function ClinicalChartContent() {
   );
 }
 
+function ClinicalChartFallback() {
+  const { t } = useLocale();
+  return <div className="p-8 text-center text-slate-400">{t.loading}</div>;
+}
+
 export default function ClinicalChartPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-slate-400">جاري التحميل…</div>}>
+    <Suspense fallback={<ClinicalChartFallback />}>
       <ClinicalChartContent />
     </Suspense>
   );

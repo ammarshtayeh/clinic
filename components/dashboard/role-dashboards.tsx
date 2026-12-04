@@ -12,6 +12,8 @@ import { Button } from "@/components/ui/button";
 import { useLocale } from "@/lib/i18n/locale";
 import { APPOINTMENT_STATUS_LABELS, type AppointmentStatus, type Invoice, type MemberRole } from "@/lib/types/database";
 import { QuickBookButton } from "@/components/appointments/quick-book-modal";
+import { specialtyPrimaryHref } from "@/lib/specialties/registry";
+import { useClinic } from "@/lib/hooks/use-clinic";
 
 const STATUS_COLORS: Record<string, string> = {
   scheduled: "#94a3b8", confirmed: "#0ea5e9", checked_in: "#8b5cf6",
@@ -41,12 +43,14 @@ export function RoleDashboard({ role, data }: { role: MemberRole | undefined; da
 
 function OwnerDash({ data }: { data: DashboardData }) {
   const { t } = useLocale();
+  const { clinic } = useClinic();
+  const clinicalHref = specialtyPrimaryHref(clinic?.specialty);
   return (
     <>
       <div className="mb-6 flex flex-wrap gap-3">
         <QuickAction href="/patients/new" label={t.dashboard.newPatient} icon={<UserPlus size={20} />} color={`linear-gradient(135deg,${data.accent},${data.accent})`} />
         <QuickAction href="/appointments/new" label={t.dashboard.newAppointment} icon={<CalendarPlus size={20} />} color="linear-gradient(135deg,#6366f1,#4f46e5)" />
-        <QuickAction href="/clinical-chart" label={data.chartLabel} icon={<Stethoscope size={20} />} color="linear-gradient(135deg,#14b8a6,#0d9488)" />
+        <QuickAction href={clinicalHref} label={data.chartLabel} icon={<Stethoscope size={20} />} color="linear-gradient(135deg,#14b8a6,#0d9488)" />
         <QuickAction href="/invoices/new" label={t.nav.invoices} icon={<Receipt size={20} />} color="linear-gradient(135deg,#f59e0b,#d97706)" />
       </div>
       <div className="mb-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
@@ -62,6 +66,8 @@ function OwnerDash({ data }: { data: DashboardData }) {
 
 function DoctorDash({ data }: { data: DashboardData }) {
   const { t } = useLocale();
+  const { clinic } = useClinic();
+  const clinicalHref = specialtyPrimaryHref(clinic?.specialty);
   const waiting = data.recentAppointments.filter((a) => a.status === "checked_in" || a.status === "confirmed");
   return (
     <>
@@ -72,7 +78,7 @@ function DoctorDash({ data }: { data: DashboardData }) {
       </div>
       <div className="mb-6 flex flex-wrap gap-3">
         <Link href="/consultation"><Button>{t.nav.consultation}</Button></Link>
-        <Link href="/clinical-chart"><Button variant="ghost">{data.chartLabel}</Button></Link>
+        <Link href={clinicalHref}><Button variant="ghost">{data.chartLabel}</Button></Link>
       </div>
       <Card>
         <h3 className="mb-3 font-black text-slate-800 dark:text-white">{t.dashboard.todaySchedule}</h3>
