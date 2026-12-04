@@ -120,28 +120,37 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 
   return (
     <>
-      <div className="border-b border-white/10 p-5">
-        <div className="mb-4 flex items-center gap-3">
-          <NexclinLogo variant="compact" href="/welcome" className="!h-10 !w-10 ring-1 ring-[#00C2CB]/25" />
+      <div className="border-b border-white/10 p-4">
+        <Link
+          href="/welcome"
+          onClick={onNavigate}
+          className={clsx(
+            "mb-3 flex items-center gap-3 rounded-2xl px-2 py-2 transition",
+            pathname === "/welcome" ? "bg-[#00C2CB]/12 ring-1 ring-[#00C2CB]/30" : "hover:bg-white/5",
+          )}
+        >
+          <NexclinLogo variant="compact" href={null} className="!h-10 !w-10 ring-1 ring-[#00C2CB]/25" />
           <div className="min-w-0">
             <p className="text-sm font-black tracking-[0.06em] text-white">{BRAND.name}</p>
-            <p className="truncate text-[10px] text-[#5ec8d1]/80">{spec.short_ar}</p>
+            <p className="truncate text-[10px] font-semibold text-[#5ec8d1]">{t.shortcuts.welcome}</p>
           </div>
-        </div>
-        <div className="flex items-center gap-3 rounded-2xl bg-white/5 p-3">
+        </Link>
+        <div className="flex items-center gap-3 rounded-2xl bg-white/[0.04] px-3 py-2.5">
           {clinic?.logo_url ? (
-            <Image src={clinic.logo_url} alt="" width={40} height={40} className="h-10 w-10 rounded-xl object-cover" />
+            <Image src={clinic.logo_url} alt="" width={36} height={36} className="h-9 w-9 rounded-xl object-cover" />
           ) : (
             <div
-              className="flex h-10 w-10 items-center justify-center rounded-xl text-white"
+              className="flex h-9 w-9 items-center justify-center rounded-xl text-white"
               style={{ background: `linear-gradient(135deg, ${spec.theme.accentLight}, ${spec.theme.accentDark})` }}
             >
-              <Smile size={18} />
+              <Smile size={16} />
             </div>
           )}
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-bold text-white">{clinic?.name ?? t.myClinic}</p>
-            <p className="text-[10px]" style={{ color: spec.theme.accentLight }}>{spec.label_ar}</p>
+            <p className="truncate text-[10px]" style={{ color: spec.theme.accentLight }}>
+              {locale === "en" ? spec.label_en : spec.label_ar}
+            </p>
           </div>
         </div>
       </div>

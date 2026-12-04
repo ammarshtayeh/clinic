@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import {
-  Stethoscope, Shield, ArrowLeft, ArrowRight,
+  Stethoscope, ArrowLeft, ArrowRight,
   Smile, Eye, Ear, Flower2, FileText, BarChart3, ShieldCheck, Zap, Clock, Users, CalendarCheck,
 } from "lucide-react";
 import { BRAND } from "@/lib/brand";
@@ -10,6 +10,7 @@ import { isMockMode } from "@/lib/mock/config";
 import { useLocale } from "@/lib/i18n/locale";
 import { LocaleThemeControls } from "@/components/layout/locale-theme-controls";
 import { NexclinLogo } from "@/components/brand/nexclin-logo";
+import { ClinicDayPreview } from "@/components/marketing/clinic-day-preview";
 
 export function HomeLanding() {
   const { t, locale, dir } = useLocale();
@@ -52,11 +53,6 @@ export function HomeLanding() {
       <header className="relative z-10 flex flex-wrap items-center justify-between gap-4 px-6 py-5 md:px-12">
         <NexclinLogo variant="wordmark" priority className="!h-10 !w-[9.5rem] rounded-lg" />
         <div className="flex items-center gap-3">
-          {isMockMode() && (
-            <span className="rounded-full border border-amber-400/25 bg-amber-500/10 px-3 py-1 text-[11px] font-semibold text-amber-200/90">
-              {t.home.mockBadge}
-            </span>
-          )}
           <LocaleThemeControls compact />
           <Link
             href="/login"
@@ -68,8 +64,7 @@ export function HomeLanding() {
       </header>
 
       <main className="relative z-10">
-        {/* Hero — brand first, one composition */}
-        <section className="mx-auto flex min-h-[calc(100vh-5.5rem)] max-w-5xl flex-col items-center justify-center px-6 pb-16 pt-4 text-center md:pb-24">
+        <section className="mx-auto flex min-h-[calc(100vh-5.5rem)] max-w-5xl flex-col items-center justify-center px-6 pb-16 pt-4 text-center md:pb-20">
           <div className="animate-[fadeRise_0.9s_ease-out_both]">
             <NexclinLogo variant="full" href={null} priority className="mx-auto drop-shadow-[0_0_48px_rgba(0,194,203,0.25)]" />
           </div>
@@ -85,7 +80,7 @@ export function HomeLanding() {
             {t.home.heroSub}
           </p>
 
-          <div className="mt-10 flex flex-wrap items-center justify-center gap-3 animate-[fadeRise_1s_ease-out_0.28s_both]">
+          <div className="mt-10 flex flex-col items-center gap-4 animate-[fadeRise_1s_ease-out_0.28s_both]">
             <Link
               href="/login"
               className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-l from-[#00C2CB] to-[#0891a8] px-8 py-3.5 text-sm font-bold text-[#031016] shadow-[0_12px_40px_-12px_rgba(0,194,203,0.55)] transition hover:brightness-110"
@@ -95,82 +90,38 @@ export function HomeLanding() {
             </Link>
             <Link
               href="/admin/login"
-              className="inline-flex items-center gap-2 rounded-2xl border border-white/15 bg-white/[0.03] px-8 py-3.5 text-sm font-semibold text-white/90 backdrop-blur transition hover:border-amber-400/35 hover:bg-amber-500/10"
+              className="text-xs font-medium text-slate-500 underline-offset-4 transition hover:text-amber-400/90 hover:underline"
             >
-              {t.home.enterAdmin}
+              {t.home.platformLink}
             </Link>
           </div>
         </section>
 
         <div className="mx-auto max-w-6xl px-6 pb-20">
+          <ClinicDayPreview />
+
           <section className="mb-20">
-            <div className="mb-10 text-center">
+            <div className="mb-8 text-center">
               <h2 className="font-display text-2xl font-bold tracking-tight text-white md:text-3xl">{t.home.specialtiesTitle}</h2>
               <p className="mt-2 text-sm text-slate-400">{t.home.specialtiesSub}</p>
             </div>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            <div className="flex flex-col divide-y divide-white/[0.06] border-y border-white/[0.08] sm:flex-row sm:divide-x sm:divide-y-0 sm:divide-white/[0.06]">
               {specialties.map(({ icon: Icon, title, desc, color }) => (
                 <div
                   key={title}
-                  className="group border-b border-white/[0.08] bg-gradient-to-b from-white/[0.04] to-transparent px-5 py-6 transition duration-300 hover:border-[#00C2CB]/35 hover:from-[#00C2CB]/08"
+                  className="group flex-1 px-5 py-6 transition duration-300 hover:bg-[#00C2CB]/[0.04] sm:text-center"
                 >
                   <div
-                    className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl text-white shadow-lg transition group-hover:scale-105"
-                    style={{ background: `linear-gradient(135deg, ${color}, ${color}cc)` }}
+                    className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl text-white sm:mx-auto"
+                    style={{ background: color }}
                   >
-                    <Icon size={20} />
+                    <Icon size={18} />
                   </div>
-                  <h3 className="font-bold text-white">{title}</h3>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-400">{desc}</p>
+                  <h3 className="text-sm font-bold text-white">{title}</h3>
+                  <p className="mt-1 text-[11px] leading-relaxed text-slate-500">{desc}</p>
                 </div>
               ))}
             </div>
-          </section>
-
-          <section className="mb-20 grid gap-4 md:grid-cols-2">
-            <Link
-              href="/login"
-              className="group relative overflow-hidden border border-[#00C2CB]/25 bg-gradient-to-br from-[#071820] to-[#03070c] p-8 transition hover:border-[#00C2CB]/50 hover:shadow-[0_24px_60px_-24px_rgba(0,194,203,0.35)]"
-            >
-              <div className="absolute -start-12 -top-12 h-44 w-44 rounded-full bg-[#00C2CB]/15 blur-3xl transition group-hover:bg-[#00C2CB]/25" />
-              <div className="relative">
-                <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#2DE0EA] to-[#0A7A84] text-[#031016] shadow-lg shadow-cyan-500/20">
-                  <Stethoscope size={26} />
-                </div>
-                <h2 className="text-2xl font-bold text-white">
-                  {locale === "ar" ? BRAND.clinicPortal.title : BRAND.clinicPortal.titleEn}
-                </h2>
-                <p className="mt-2 text-sm text-slate-400">
-                  {locale === "ar" ? BRAND.clinicPortal.subtitle : BRAND.clinicPortal.subtitleEn}
-                </p>
-                <span className="mt-8 inline-flex items-center gap-2 text-sm font-bold text-[#00C2CB]">
-                  {t.home.bookCta}
-                  <Arrow size={16} />
-                </span>
-              </div>
-            </Link>
-
-            <Link
-              href="/admin/login"
-              className="group relative overflow-hidden border border-amber-500/20 bg-gradient-to-br from-[#12100c] to-[#03070c] p-8 transition hover:border-amber-400/40 hover:shadow-[0_24px_60px_-24px_rgba(245,158,11,0.25)]"
-            >
-              <div className="absolute -end-12 -top-12 h-44 w-44 rounded-full bg-amber-500/10 blur-3xl transition group-hover:bg-amber-500/20" />
-              <div className="relative">
-                <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-300 to-amber-600 text-slate-900 shadow-lg shadow-amber-500/20">
-                  <Shield size={26} />
-                </div>
-                <h2 className="text-2xl font-bold text-white">
-                  {locale === "ar" ? BRAND.adminPortal.title : BRAND.adminPortal.titleEn}
-                </h2>
-                <p className="mt-2 text-sm text-slate-400">
-                  {locale === "ar" ? BRAND.adminPortal.subtitle : BRAND.adminPortal.subtitleEn}
-                </p>
-                <span className="mt-8 inline-flex items-center gap-2 text-sm font-bold text-amber-400">
-                  {t.home.adminCta}
-                  <Arrow size={16} />
-                </span>
-              </div>
-            </Link>
           </section>
 
           <section className="mb-16">
@@ -178,7 +129,7 @@ export function HomeLanding() {
               <h2 className="text-2xl font-bold tracking-tight text-white md:text-3xl">{t.home.featuresTitle}</h2>
               <p className="mt-2 text-sm text-slate-400">{t.home.featuresSub}</p>
             </div>
-            <div className="grid gap-px overflow-hidden rounded-sm bg-white/[0.06] sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-px overflow-hidden bg-white/[0.06] sm:grid-cols-2 lg:grid-cols-3">
               {features.map(({ icon: Icon, title, desc }) => (
                 <div key={title} className="bg-[#03070c] p-6 transition hover:bg-[#071018]">
                   <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-[#00C2CB]/12 text-[#7ef0f6]">
@@ -214,6 +165,9 @@ export function HomeLanding() {
             <p className="mt-4 text-xs text-slate-600">
               © {new Date().getFullYear()} {BRAND.name} · {BRAND.domain} · {t.home.footerNote}
             </p>
+            {isMockMode() && (
+              <p className="mt-2 text-[10px] text-slate-700">{t.home.mockBadge}</p>
+            )}
           </footer>
         </div>
       </main>

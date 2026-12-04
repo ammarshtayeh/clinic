@@ -10,7 +10,10 @@ import {
   specialtyWelcomeBlurb,
 } from "@/lib/specialties/registry";
 import { Button } from "@/components/ui/button";
-import { ArrowLeft, ArrowRight, LayoutDashboard, Sparkles } from "lucide-react";
+import {
+  ArrowLeft, ArrowRight, LayoutDashboard, Calendar, Users,
+  FileSignature, FileText, BarChart3, Sparkles,
+} from "lucide-react";
 
 export default function SpecialtyWelcomePage() {
   const { clinic, profile, loading } = useClinic();
@@ -20,6 +23,15 @@ export default function SpecialtyWelcomePage() {
   const primaryLabel = specialtyPrimaryLabel(clinic?.specialty, locale);
   const blurb = specialtyWelcomeBlurb(clinic?.specialty, locale);
   const Arrow = locale === "ar" ? ArrowLeft : ArrowRight;
+  const firstName = profile?.full_name?.split(" ")[0];
+
+  const path = [
+    { href: "/appointments", label: t.welcome.todayAppts, icon: Calendar },
+    { href: "/patients", label: t.welcome.pathPatients, icon: Users },
+    { href: "/consent-forms", label: t.welcome.pathConsents, icon: FileSignature },
+    { href: "/invoices", label: t.welcome.pathInvoices, icon: FileText },
+    { href: "/reports", label: t.welcome.pathReports, icon: BarChart3 },
+  ];
 
   if (loading) {
     return (
@@ -28,71 +40,79 @@ export default function SpecialtyWelcomePage() {
   }
 
   return (
-    <div className="relative overflow-hidden rounded-[2rem] border border-slate-200 bg-white shadow-xl dark:border-slate-800 dark:bg-slate-950">
-      <div
-        className="absolute inset-0 opacity-90"
-        style={{
-          background: `radial-gradient(ellipse 80% 60% at 100% 0%, ${spec.theme.accent}33, transparent), linear-gradient(160deg, ${spec.theme.sidebarFrom}, ${spec.theme.sidebarTo})`,
-        }}
-      />
-      <div className="relative z-10 grid gap-8 p-8 md:grid-cols-[1.2fr_0.8fr] md:p-12">
-        <div className="text-white">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-bold backdrop-blur">
-            <Sparkles size={14} />
-            {locale === "ar" ? spec.label_ar : spec.label_en}
-          </div>
-          <h1 className="text-3xl font-black leading-tight md:text-5xl">
-            {t.welcome.title}
-            {profile?.full_name ? `، ${profile.full_name.split(" ")[0]}` : ""}
-          </h1>
-          <p className="mt-3 max-w-xl text-base text-white/75 md:text-lg">{t.welcome.subtitle}</p>
-          <p className="mt-4 max-w-xl text-sm leading-relaxed text-white/65">{blurb}</p>
+    <div className="space-y-6">
+      <div className="relative overflow-hidden rounded-[1.75rem] border border-slate-200/80 bg-white shadow-lg dark:border-slate-800 dark:bg-slate-950">
+        <div
+          className="absolute inset-0 opacity-95"
+          style={{
+            background: `radial-gradient(ellipse 70% 80% at 100% 0%, ${spec.theme.accent}28, transparent), linear-gradient(145deg, ${spec.theme.sidebarFrom}, ${spec.theme.sidebarTo})`,
+          }}
+        />
+        <div className="relative z-10 grid gap-8 p-8 md:grid-cols-[1.35fr_0.65fr] md:p-10">
+          <div className="text-white">
+            <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-bold backdrop-blur">
+              <Sparkles size={14} />
+              {locale === "ar" ? spec.label_ar : spec.label_en}
+            </div>
+            <h1 className="text-3xl font-black leading-tight md:text-4xl">
+              {t.welcome.title}
+              {firstName ? `، ${firstName}` : ""}
+            </h1>
+            <p className="mt-3 max-w-xl text-base text-white/75">{t.welcome.subtitle}</p>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/60">{blurb}</p>
 
-          <div className="mt-8 flex flex-wrap gap-3">
-            <Link href={primaryHref}>
-              <Button
-                size="lg"
-                className="!text-slate-950 shadow-lg"
-                style={{ background: "#fff" }}
-              >
-                {primaryLabel}
-                <Arrow size={16} className="ms-1 inline" />
-              </Button>
-            </Link>
-            <Link href="/dashboard">
-              <Button size="lg" variant="ghost" className="!border-white/20 !bg-white/10 !text-white hover:!bg-white/15">
-                <LayoutDashboard size={16} className="me-1 inline" />
-                {t.welcome.goDashboard}
-              </Button>
+            <div className="mt-8 flex flex-wrap gap-3">
+              <Link href={primaryHref}>
+                <Button size="lg" className="!bg-white !text-slate-950 shadow-lg hover:!brightness-95">
+                  {t.welcome.openPrimary}
+                  <span className="mx-1 opacity-40">·</span>
+                  {primaryLabel}
+                  <Arrow size={16} className="ms-1 inline" />
+                </Button>
+              </Link>
+              <Link href="/dashboard">
+                <Button size="lg" variant="ghost" className="!border-white/20 !bg-white/10 !text-white hover:!bg-white/15">
+                  <LayoutDashboard size={16} className="me-1 inline" />
+                  {t.welcome.goDashboard}
+                </Button>
+              </Link>
+            </div>
+          </div>
+
+          <div className="flex flex-col justify-center rounded-2xl border border-white/15 bg-black/20 p-5 backdrop-blur">
+            <p className="mb-1 text-[10px] font-black uppercase tracking-widest text-white/45">{t.welcome.openPrimary}</p>
+            <p className="mb-4 text-lg font-bold text-white">{primaryLabel}</p>
+            <Link
+              href={primaryHref}
+              className="inline-flex items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold text-slate-950 transition hover:brightness-110"
+              style={{ background: spec.theme.accentLight }}
+            >
+              {spec.chartLabel}
+              <Arrow size={14} />
             </Link>
           </div>
         </div>
+      </div>
 
-        <div className="rounded-3xl border border-white/15 bg-white/10 p-6 backdrop-blur">
-          <p className="mb-4 text-xs font-black uppercase tracking-widest text-white/50">{t.welcome.secondary}</p>
-          <div className="space-y-2">
-            {[
-              { href: "/patients", label: t.nav.patients },
-              { href: "/appointments", label: t.nav.appointments },
-              { href: "/consent-forms", label: t.nav.consentForms },
-              { href: "/consultation", label: t.nav.consultation },
-            ].map((item) => (
-              <Link
-                key={item.href}
-                href={item.href}
-                className="flex items-center justify-between rounded-2xl bg-white/10 px-4 py-3 text-sm font-bold text-white transition hover:bg-white/20"
-              >
-                <span>{item.label}</span>
-                <Arrow size={14} className="opacity-70" />
-              </Link>
-            ))}
-          </div>
-          <div
-            className="mt-6 rounded-2xl px-4 py-3 text-center text-xs font-black text-white"
-            style={{ background: spec.theme.accent }}
-          >
-            {spec.chartLabel}
-          </div>
+      <div>
+        <p className="mb-3 text-xs font-bold uppercase tracking-widest text-slate-400">{t.welcome.secondary}</p>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+          {path.map(({ href, label, icon: Icon }, i) => (
+            <Link
+              key={href}
+              href={href}
+              className="group flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-[#00C2CB]/40 hover:shadow-md dark:border-slate-800 dark:bg-slate-950 dark:hover:border-[#00C2CB]/35"
+            >
+              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#00C2CB]/10 text-[#0A7A84] group-hover:bg-[#00C2CB]/15 dark:text-[#7ef0f6]">
+                <Icon size={18} />
+              </span>
+              <div className="min-w-0">
+                <p className="text-[10px] font-bold text-slate-400">0{i + 1}</p>
+                <p className="truncate text-sm font-bold text-slate-800 dark:text-white">{label}</p>
+              </div>
+              <Arrow size={14} className="ms-auto shrink-0 text-slate-300 group-hover:text-[#00C2CB]" />
+            </Link>
+          ))}
         </div>
       </div>
     </div>

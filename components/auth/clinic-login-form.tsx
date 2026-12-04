@@ -11,7 +11,7 @@ import { isMockMode } from "@/lib/mock/config";
 import { LocaleThemeControls } from "@/components/layout/locale-theme-controls";
 import { NexclinLogo } from "@/components/brand/nexclin-logo";
 import { useLocale } from "@/lib/i18n/locale";
-import { Stethoscope, Users, Calendar, FileText, ArrowLeft, ArrowRight, Sparkles } from "lucide-react";
+import { Stethoscope, Users, Calendar, FileText, ArrowLeft, ArrowRight, ChevronDown } from "lucide-react";
 
 export function ClinicLoginForm() {
   const { t, locale, dir } = useLocale();
@@ -19,6 +19,7 @@ export function ClinicLoginForm() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showDemo, setShowDemo] = useState(false);
   const router = useRouter();
   const supabase = createClient();
   const BackArrow = locale === "ar" ? ArrowRight : ArrowLeft;
@@ -66,12 +67,9 @@ export function ClinicLoginForm() {
         </div>
 
         <div className="relative z-10">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#00C2CB]/25 bg-[#00C2CB]/10 px-3 py-1 text-xs font-bold text-[#7ef0f6]">
-            <Sparkles size={12} />
-            {locale === "ar" ? BRAND.tagline : BRAND.taglineEn}
-          </div>
           <h2 className="font-display text-4xl font-bold leading-tight text-white">{t.auth.clinicUnderControl}</h2>
-          <p className="mt-4 max-w-md text-slate-300/85">
+          <p className="mt-4 max-w-md text-base text-[#7ef0f6]/90">{t.auth.loginScenario}</p>
+          <p className="mt-3 max-w-md text-sm text-slate-400">
             {locale === "ar" ? BRAND.description : BRAND.descriptionEn}
           </p>
           <div className="mt-10 grid grid-cols-2 gap-3">
@@ -82,7 +80,7 @@ export function ClinicLoginForm() {
               { icon: FileText, label: t.auth.billing },
             ].map(({ icon: Icon, label }) => (
               <div key={label} className="flex items-center gap-3 rounded-2xl border border-white/10 bg-white/10 px-4 py-3 backdrop-blur">
-                <Icon size={18} className="text-cyan-100" />
+                <Icon size={18} className="text-[#7ef0f6]" />
                 <span className="text-sm font-semibold text-white">{label}</span>
               </div>
             ))}
@@ -92,7 +90,7 @@ export function ClinicLoginForm() {
         <p className="relative z-10 text-xs text-cyan-100/40">© {new Date().getFullYear()} {BRAND.domain}</p>
       </div>
 
-      <div className="relative flex flex-1 items-center justify-center bg-[radial-gradient(ellipse_at_top,rgba(6,182,212,0.08),transparent_45%),#f4f7fb] p-6 dark:bg-[radial-gradient(ellipse_at_top,rgba(6,182,212,0.12),transparent_45%),#0b1220]">
+      <div className="relative flex flex-1 items-center justify-center bg-[radial-gradient(ellipse_at_top,rgba(0,194,203,0.08),transparent_45%),#f3f7f9] p-6 dark:bg-[radial-gradient(ellipse_at_top,rgba(0,194,203,0.12),transparent_45%),#050b12]">
         <div className="w-full max-w-md">
           <div className="mb-8 flex items-center justify-between lg:hidden">
             <div className="flex items-center gap-3">
@@ -107,14 +105,9 @@ export function ClinicLoginForm() {
 
           <div className="rounded-[1.75rem] border border-slate-200/80 bg-white/95 p-8 shadow-2xl shadow-slate-300/40 backdrop-blur dark:border-slate-700 dark:bg-slate-900/95 dark:shadow-black/40">
             <div className="mb-6 flex items-start justify-between gap-3">
-              <div className="flex items-center gap-3">
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-cyan-50 text-cyan-700 dark:bg-cyan-950 dark:text-cyan-300">
-                  <Stethoscope size={22} />
-                </div>
-                <div>
-                  <h2 className="text-xl font-black text-slate-900 dark:text-white">{t.auth.clinicLogin}</h2>
-                  <p className="text-xs text-slate-500">{t.auth.roleHint}</p>
-                </div>
+              <div>
+                <h2 className="text-xl font-black text-slate-900 dark:text-white">{t.auth.clinicLogin}</h2>
+                <p className="mt-1 text-xs text-slate-500">{t.auth.loginScenario}</p>
               </div>
               <div className="hidden lg:block">
                 <LocaleThemeControls compact />
@@ -155,14 +148,25 @@ export function ClinicLoginForm() {
               </Button>
 
               {isMockMode() && (
-                <div className="rounded-2xl border border-cyan-100 bg-cyan-50/60 p-4 text-xs text-cyan-950 dark:border-cyan-900 dark:bg-cyan-950/40 dark:text-cyan-100">
-                  <p className="mb-2 font-black">{t.auth.demoAccounts}:</p>
-                  <p dir="ltr"><strong>Dental:</strong> {MOCK_ACCOUNTS.owner.email}</p>
-                  <p dir="ltr" className="mt-1"><strong>Cosmetic:</strong> {MOCK_ACCOUNTS.cosmetic.email}</p>
-                  <p dir="ltr" className="mt-1"><strong>Eyes:</strong> {MOCK_ACCOUNTS.eyes.email}</p>
-                  <p dir="ltr" className="mt-1"><strong>ENT:</strong> {MOCK_ACCOUNTS.ent.email}</p>
-                  <p dir="ltr" className="mt-1"><strong>Derm:</strong> {MOCK_ACCOUNTS.derm.email}</p>
-                  <p className="mt-2 text-[10px] opacity-80" dir="ltr">password: {MOCK_ACCOUNTS.owner.password}</p>
+                <div className="border-t border-slate-100 pt-3 dark:border-slate-800">
+                  <button
+                    type="button"
+                    onClick={() => setShowDemo((v) => !v)}
+                    className="flex w-full items-center justify-between text-[11px] font-semibold text-slate-400 hover:text-slate-600 dark:hover:text-slate-300"
+                  >
+                    <span>{t.auth.demoToggle}</span>
+                    <ChevronDown size={14} className={showDemo ? "rotate-180 transition" : "transition"} />
+                  </button>
+                  {showDemo && (
+                    <div className="mt-2 rounded-xl bg-slate-50 p-3 text-[11px] text-slate-600 dark:bg-slate-950 dark:text-slate-400">
+                      <p dir="ltr">Dental: {MOCK_ACCOUNTS.owner.email}</p>
+                      <p dir="ltr" className="mt-1">Cosmetic: {MOCK_ACCOUNTS.cosmetic.email}</p>
+                      <p dir="ltr" className="mt-1">Eyes: {MOCK_ACCOUNTS.eyes.email}</p>
+                      <p dir="ltr" className="mt-1">ENT: {MOCK_ACCOUNTS.ent.email}</p>
+                      <p dir="ltr" className="mt-1">Derm: {MOCK_ACCOUNTS.derm.email}</p>
+                      <p className="mt-2 opacity-70" dir="ltr">password: {MOCK_ACCOUNTS.owner.password}</p>
+                    </div>
+                  )}
                 </div>
               )}
             </form>
