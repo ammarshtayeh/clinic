@@ -1,4 +1,4 @@
-# clinic.ps — منصة عيادات متعددة التخصصات
+# nexclin — منصة عيادات متعددة التخصصات
 
 منصة SaaS احترافية مبنية على **Next.js 15 + Supabase** لعيادات الأسنان، التجميل، العيون، الأنف والأذن، والجلدية.
 
@@ -19,4 +19,4 @@ npm install
 npm run dev
 ```
 
-Domain: **clinic.ps**
+Domain: **nexclin.ps**

@@ -1,6 +1,6 @@
 export type Locale = "ar" | "en";
 
-export const LOCALE_COOKIE = "asnany_locale";
+export const LOCALE_COOKIE = "nexclin_locale";
 
 const ar = {
   loading: "جاري التحميل...",

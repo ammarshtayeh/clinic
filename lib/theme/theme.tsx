@@ -3,7 +3,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 
 export type ThemeMode = "light" | "dark" | "system";
-const THEME_KEY = "asnany_theme";
+const THEME_KEY = "nexclin_theme";
 
 interface ThemeContextValue {
   mode: ThemeMode;

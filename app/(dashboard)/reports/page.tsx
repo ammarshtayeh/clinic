@@ -62,7 +62,7 @@ export default function ReportsPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `clinic-ps-report-${monthStart}.csv`;
+    a.download = `nexclin-report-${monthStart}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };

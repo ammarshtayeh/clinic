@@ -30,12 +30,12 @@ export interface Credential {
 
 /** Clinic-portal accounts (owners, doctors, staff). */
 export const MOCK_CREDENTIALS: Credential[] = [
-  { email: "owner@clinic.ps", password: "ammarking123", userId: OWNER_ID },
+  { email: "owner@nexclin.ps", password: "ammarking123", userId: OWNER_ID },
   { email: "ammar.ammar@gmail.com", password: "ammarking123", userId: DOCTOR_ID },
-  { email: "cosmetic@clinic.ps", password: "ammarking123", userId: COSMETIC_OWNER_ID },
-  { email: "eyes@clinic.ps", password: "ammarking123", userId: EYES_OWNER_ID },
-  { email: "ent@clinic.ps", password: "ammarking123", userId: ENT_OWNER_ID },
-  { email: "derm@clinic.ps", password: "ammarking123", userId: DERM_OWNER_ID },
+  { email: "cosmetic@nexclin.ps", password: "ammarking123", userId: COSMETIC_OWNER_ID },
+  { email: "eyes@nexclin.ps", password: "ammarking123", userId: EYES_OWNER_ID },
+  { email: "ent@nexclin.ps", password: "ammarking123", userId: ENT_OWNER_ID },
+  { email: "derm@nexclin.ps", password: "ammarking123", userId: DERM_OWNER_ID },
 ];
 
 /** Platform-admin accounts (system managers). Separate from any clinic. */
@@ -108,7 +108,7 @@ function createSeedDb() {
     id,
     name,
     phone: "02-29" + Math.floor(10000 + Math.random() * 89999),
-    email: `${id}@clinic.ps`,
+    email: `${id}@nexclin.ps`,
     address: `${city} — فلسطين`,
     city,
     owner_id: ownerId ?? (id === CLINIC_ID ? OWNER_ID : `owner-${id}`),
@@ -131,7 +131,7 @@ function createSeedDb() {
   });
 
   const clinics: Clinic[] = [
-    mkClinic(CLINIC_ID, "عيادة clinic.ps Demo", "رام الله", "د. مالك العيادة", "pro", "active", 220, 4, 4, 86, 0, "dental", OWNER_ID),
+    mkClinic(CLINIC_ID, "عيادة nexclin Demo", "رام الله", "د. مالك العيادة", "pro", "active", 220, 4, 4, 86, 0, "dental", OWNER_ID),
     mkClinic("clinic-002", "مركز الابتسامة لطب الأسنان", "نابلس", "د. ريم حدّاد", "enterprise", "active", 540, 12, 9, 240, 0, "dental"),
     mkClinic("clinic-003", "عيادة الدكتور سامي للأسنان", "الخليل", "د. سامي قواسمة", "basic", "active", 95, 2, 2, 41, 1, "dental"),
     mkClinic("clinic-004", "بيرفكت دينتال كلينك", "بيت لحم", "د. لينا عيسى", "pro", "past_due", 310, 6, 5, 120, 3, "dental"),
@@ -315,7 +315,7 @@ function createSeedDb() {
 
 export type MockDb = ReturnType<typeof createSeedDb>;
 
-const STORAGE_KEY = "clinic_ps_mock_db_v7";
+const STORAGE_KEY = "nexclin_mock_db_v8";
 
 export function loadDb(): MockDb {
   if (typeof window === "undefined") return createSeedDb();

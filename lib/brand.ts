@@ -1,8 +1,8 @@
 export const BRAND = {
-  name: "clinic.ps",
-  shortName: "clinic",
-  domain: "clinic.ps",
-  mark: "C",
+  name: "nexclin",
+  shortName: "nexclin",
+  domain: "nexclin.ps",
+  mark: "N",
   tagline: "منصة طبية متعددة التخصصات",
   taglineEn: "Multi-specialty clinic platform",
   description: "منصة احترافية لعيادات الأسنان والتجميل والعيون والأنف والأذن والجلدية",
@@ -24,11 +24,11 @@ export const BRAND = {
 export const ALLOW_REGISTRATION = process.env.NEXT_PUBLIC_ALLOW_REGISTRATION === "true";
 
 export const MOCK_ACCOUNTS = {
-  owner: { email: "owner@clinic.ps", password: "ammarking123", label: "أسنان — مالك" },
+  owner: { email: "owner@nexclin.ps", password: "ammarking123", label: "أسنان — مالك" },
   doctor: { email: "ammar.ammar@gmail.com", password: "ammarking123", label: "أسنان — طبيب" },
-  cosmetic: { email: "cosmetic@clinic.ps", password: "ammarking123", label: "تجميل" },
-  eyes: { email: "eyes@clinic.ps", password: "ammarking123", label: "عيون" },
-  ent: { email: "ent@clinic.ps", password: "ammarking123", label: "أنف وأذن" },
-  derm: { email: "derm@clinic.ps", password: "ammarking123", label: "جلدية" },
+  cosmetic: { email: "cosmetic@nexclin.ps", password: "ammarking123", label: "تجميل" },
+  eyes: { email: "eyes@nexclin.ps", password: "ammarking123", label: "عيون" },
+  ent: { email: "ent@nexclin.ps", password: "ammarking123", label: "أنف وأذن" },
+  derm: { email: "derm@nexclin.ps", password: "ammarking123", label: "جلدية" },
   admin: { email: "ammar.shtayeh@gmail.com", password: "ammarking123", label: "مدير النظام" },
 } as const;

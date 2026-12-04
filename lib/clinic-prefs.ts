@@ -17,7 +17,7 @@ const DEFAULTS: ClinicPrefs = {
 };
 
 function key(clinicId: string) {
-  return `clinic_ps_prefs_${clinicId}`;
+  return `nexclin_prefs_${clinicId}`;
 }
 
 export function readClinicPrefs(clinicId: string): ClinicPrefs {

@@ -141,6 +141,7 @@ export function ClinicLoginForm() {
                 required
                 dir="ltr"
                 placeholder={`doctor@${BRAND.domain}`}
+                autoComplete="username"
               />
               <Input
                 label={t.auth.password}
