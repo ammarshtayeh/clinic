@@ -21,6 +21,7 @@ export const CLINIC_PROTECTED_PREFIXES = [
   "/invoices",
   "/dental-chart",
   "/clinical-chart",
+  "/consent-forms",
   "/reports",
   "/team",
   "/settings",

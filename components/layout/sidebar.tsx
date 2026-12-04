@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard, Users, Calendar, Stethoscope, FileText,
   Settings, LogOut, ClipboardList, UserCog, Smile, BarChart3,
-  CalendarDays, Pill, X, Menu, Sparkles, Eye, Ear, Scan,
+  CalendarDays, Pill, X, Menu, Sparkles, Eye, Ear, Scan, FileSignature,
 } from "lucide-react";
 import clsx from "clsx";
 import Image from "next/image";
@@ -48,6 +48,7 @@ function buildNavGroups(specialtyCode: string) {
       items: [
         { href: "/patients", label: "قائمة المرضى", icon: Users, permission: "patients", module: "patients" },
         { href: "/clinical-chart", label: spec.chartLabel, icon: ChartIcon, permission: "clinical_chart", module: "clinical_chart" },
+        { href: "/consent-forms", label: "استمارات الموافقة", icon: FileSignature, permission: "consent_forms", module: "consent_forms" },
       ],
     },
     {

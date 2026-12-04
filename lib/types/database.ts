@@ -156,6 +156,35 @@ export interface ToothRecord {
   recorded_at: string;
 }
 
+export type ClinicalRecordKind = "cosmetic_plan" | "eye_exam" | "ent_exam" | "derm_map";
+
+export interface ClinicalRecord {
+  id: string;
+  clinic_id: string;
+  patient_id: string;
+  doctor_id: string | null;
+  kind: ClinicalRecordKind;
+  exam_date: string;
+  data: Record<string, unknown>;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export type ConsentFormKind = "aesthetic" | "dental" | "ophthalmology" | "ent" | "general";
+
+export interface ConsentForm {
+  id: string;
+  clinic_id: string;
+  patient_id: string | null;
+  doctor_id: string | null;
+  form_kind: ConsentFormKind;
+  title: string;
+  data: Record<string, unknown>;
+  signed_at: string | null;
+  created_at: string;
+}
+
 export interface Prescription {
   id: string;
   clinic_id: string;
@@ -202,6 +231,8 @@ export interface Database {
       payments: { Row: Payment; Insert: Record<string, unknown>; Update: Record<string, unknown> };
       tooth_records: { Row: ToothRecord; Insert: Record<string, unknown>; Update: Record<string, unknown> };
       prescriptions: { Row: Prescription; Insert: Record<string, unknown>; Update: Record<string, unknown> };
+      clinical_records: { Row: ClinicalRecord; Insert: Record<string, unknown>; Update: Record<string, unknown> };
+      consent_forms: { Row: ConsentForm; Insert: Record<string, unknown>; Update: Record<string, unknown> };
       audit_logs: { Row: AuditLog; Insert: Record<string, unknown>; Update: Record<string, unknown> };
     };
     Functions: {

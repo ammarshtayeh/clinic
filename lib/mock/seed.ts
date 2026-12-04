@@ -157,6 +157,21 @@ function createSeedDb() {
     { id: "patient-002", clinic_id: CLINIC_ID, file_number: "0002", full_name: "سارة خالد", phone: "0599222222", email: null, date_of_birth: "1985-08-20", gender: "female", address: "نابلس", medical_notes: "ضغط دم", allergies: null, is_active: true, created_at: now },
     { id: "patient-003", clinic_id: CLINIC_ID, file_number: "0003", full_name: "يوسف محمود", phone: "0599333333", email: null, date_of_birth: "2000-01-10", gender: "male", address: "الخليل", medical_notes: null, allergies: null, is_active: true, created_at: now },
     { id: "patient-004", clinic_id: CLINIC_ID, file_number: "0004", full_name: "ليلى عمر", phone: "0599444444", email: null, date_of_birth: "1995-12-03", gender: "female", address: "بيت لحم", medical_notes: null, allergies: "لاكتوز", is_active: true, created_at: now },
+    // Cosmetic
+    { id: "patient-cos-001", clinic_id: CLINIC_COSMETIC, file_number: "C001", full_name: "ريم نضال", phone: "0599100100", email: null, date_of_birth: "1992-03-12", gender: "female", address: "رام الله", medical_notes: null, allergies: null, is_active: true, created_at: now },
+    { id: "patient-cos-002", clinic_id: CLINIC_COSMETIC, file_number: "C002", full_name: "هدى سامي", phone: "0599100200", email: null, date_of_birth: "1988-07-22", gender: "female", address: "البيرة", medical_notes: null, allergies: "لاتكس", is_active: true, created_at: now },
+    { id: "patient-cos-003", clinic_id: CLINIC_COSMETIC, file_number: "C003", full_name: "نور فؤاد", phone: "0599100300", email: null, date_of_birth: "1996-11-05", gender: "female", address: "نابلس", medical_notes: null, allergies: null, is_active: true, created_at: now },
+    // Ophthalmology
+    { id: "patient-eye-001", clinic_id: CLINIC_EYES, file_number: "E001", full_name: "خالد عودة", phone: "0599200100", email: null, date_of_birth: "1978-01-18", gender: "male", address: "نابلس", medical_notes: "سكري", allergies: null, is_active: true, created_at: now },
+    { id: "patient-eye-002", clinic_id: CLINIC_EYES, file_number: "E002", full_name: "منى راضي", phone: "0599200200", email: null, date_of_birth: "1991-09-30", gender: "female", address: "جنين", medical_notes: null, allergies: null, is_active: true, created_at: now },
+    { id: "patient-eye-003", clinic_id: CLINIC_EYES, file_number: "E003", full_name: "فادي حسن", phone: "0599200300", email: null, date_of_birth: "2005-04-14", gender: "male", address: "طولكرم", medical_notes: null, allergies: null, is_active: true, created_at: now },
+    // ENT
+    { id: "patient-ent-001", clinic_id: CLINIC_ENT, file_number: "N001", full_name: "أحمد منصور", phone: "0599300100", email: null, date_of_birth: "1983-06-08", gender: "male", address: "الخليل", medical_notes: null, allergies: null, is_active: true, created_at: now },
+    { id: "patient-ent-002", clinic_id: CLINIC_ENT, file_number: "N002", full_name: "سلمى جابر", phone: "0599300200", email: null, date_of_birth: "1999-02-25", gender: "female", address: "دورا", medical_notes: null, allergies: null, is_active: true, created_at: now },
+    // Dermatology
+    { id: "patient-derm-001", clinic_id: CLINIC_DERM, file_number: "D001", full_name: "لينا خليل", phone: "0599400100", email: null, date_of_birth: "1994-10-01", gender: "female", address: "القدس", medical_notes: null, allergies: null, is_active: true, created_at: now },
+    { id: "patient-derm-002", clinic_id: CLINIC_DERM, file_number: "D002", full_name: "عمر ناصر", phone: "0599400200", email: null, date_of_birth: "1987-12-19", gender: "male", address: "رام الله", medical_notes: "أكزيما", allergies: null, is_active: true, created_at: now },
+    { id: "patient-derm-003", clinic_id: CLINIC_DERM, file_number: "D003", full_name: "ياسمين عارف", phone: "0599400300", email: null, date_of_birth: "2001-08-11", gender: "female", address: "بيت لحم", medical_notes: null, allergies: null, is_active: true, created_at: now },
   ];
 
   const procedures: Procedure[] = [];
@@ -186,6 +201,13 @@ function createSeedDb() {
     { id: "apt-001", clinic_id: CLINIC_ID, patient_id: "patient-001", doctor_id: DOCTOR_ID, appointment_date: today, start_time: "09:00:00", end_time: "09:30:00", status: "confirmed", notes: null },
     { id: "apt-002", clinic_id: CLINIC_ID, patient_id: "patient-002", doctor_id: DOCTOR_ID, appointment_date: today, start_time: "10:00:00", end_time: "10:45:00", status: "scheduled", notes: "تنظيف" },
     { id: "apt-003", clinic_id: CLINIC_ID, patient_id: "patient-003", doctor_id: DOCTOR_ID, appointment_date: tomorrowStr, start_time: "11:00:00", end_time: null, status: "scheduled", notes: null },
+    { id: "apt-cos-001", clinic_id: CLINIC_COSMETIC, patient_id: "patient-cos-001", doctor_id: COSMETIC_OWNER_ID, appointment_date: today, start_time: "11:00:00", end_time: "11:45:00", status: "confirmed", notes: "بوتوكس جبهة" },
+    { id: "apt-cos-002", clinic_id: CLINIC_COSMETIC, patient_id: "patient-cos-002", doctor_id: COSMETIC_OWNER_ID, appointment_date: tomorrowStr, start_time: "14:00:00", end_time: "15:00:00", status: "scheduled", notes: "فيلر شفاه" },
+    { id: "apt-eye-001", clinic_id: CLINIC_EYES, patient_id: "patient-eye-001", doctor_id: EYES_OWNER_ID, appointment_date: today, start_time: "09:30:00", end_time: "10:10:00", status: "confirmed", notes: "فحص نظر شامل" },
+    { id: "apt-eye-002", clinic_id: CLINIC_EYES, patient_id: "patient-eye-002", doctor_id: EYES_OWNER_ID, appointment_date: tomorrowStr, start_time: "12:00:00", end_time: null, status: "scheduled", notes: "IOP" },
+    { id: "apt-ent-001", clinic_id: CLINIC_ENT, patient_id: "patient-ent-001", doctor_id: ENT_OWNER_ID, appointment_date: today, start_time: "10:00:00", end_time: "10:25:00", status: "checked_in", notes: "غسيل أذن" },
+    { id: "apt-derm-001", clinic_id: CLINIC_DERM, patient_id: "patient-derm-001", doctor_id: DERM_OWNER_ID, appointment_date: today, start_time: "13:00:00", end_time: "13:30:00", status: "confirmed", notes: "فحص شامة" },
+    { id: "apt-derm-002", clinic_id: CLINIC_DERM, patient_id: "patient-derm-002", doctor_id: DERM_OWNER_ID, appointment_date: tomorrowStr, start_time: "09:00:00", end_time: null, status: "scheduled", notes: null },
   ];
 
   const treatments: Treatment[] = [
@@ -237,10 +259,28 @@ function createSeedDb() {
     },
   ];
 
+  const clinical_records = [
+    {
+      id: "cr-cos-001", clinic_id: CLINIC_COSMETIC, patient_id: "patient-cos-001", doctor_id: COSMETIC_OWNER_ID,
+      kind: "cosmetic_plan", exam_date: today,
+      data: { zones: ["forehead", "glabella"], items: [{ id: "1", zone: "forehead", procedure: "botox", product: "Botox", amount: "20u", notes: "" }], before_notes: "", after_notes: "", next_session: "", diagnosis: "خطوط تعبيرية", plan: "بوتوكس جبهة" },
+      notes: "بوتوكس جبهة", created_at: now, updated_at: now,
+    },
+    {
+      id: "cr-eye-001", clinic_id: CLINIC_EYES, patient_id: "patient-eye-001", doctor_id: EYES_OWNER_ID,
+      kind: "eye_exam", exam_date: today,
+      data: { va_od_dist: "6/9", va_os_dist: "6/12", iop_od: "16", iop_os: "17", diagnosis: "قصر نظر", plan: "نظارات" },
+      notes: "فحص أولي", created_at: now, updated_at: now,
+    },
+  ];
+
+  const consent_forms: Record<string, unknown>[] = [];
+
   return {
     profiles, clinics, clinic_members, patients, procedures,
     appointments, treatments, invoices, invoice_items, payments,
-    tooth_records, prescriptions, audit_logs: [] as Record<string, unknown>[],
+    tooth_records, prescriptions, clinical_records, consent_forms,
+    audit_logs: [] as Record<string, unknown>[],
     credentials: [] as Credential[],
     sessionUserId: null as string | null,
   };
@@ -248,7 +288,7 @@ function createSeedDb() {
 
 export type MockDb = ReturnType<typeof createSeedDb>;
 
-const STORAGE_KEY = "asnany_mock_db_v4";
+const STORAGE_KEY = "asnany_mock_db_v5";
 
 export function loadDb(): MockDb {
   if (typeof window === "undefined") return createSeedDb();
