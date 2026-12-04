@@ -8,8 +8,10 @@ import { PageHeader, Card } from "@/components/ui/card";
 import { Input, Textarea, Select } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import type { Patient } from "@/lib/types/database";
+import { useLocale } from "@/lib/i18n/locale";
 
 function NewAppointmentForm() {
+  const { t } = useLocale();
   const { clinic } = useClinic();
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -56,7 +58,7 @@ function NewAppointmentForm() {
 
   return (
     <div>
-      <PageHeader title="موعد جديد" />
+      <PageHeader title={t.appointments.newTitle} />
       <Card>
         <form onSubmit={handleSubmit} className="mx-auto max-w-2xl space-y-4">
           {error && <div className="rounded-xl bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</div>}
@@ -84,9 +86,14 @@ function NewAppointmentForm() {
   );
 }
 
+function NewAppointmentFallback() {
+  const { t } = useLocale();
+  return <div className="py-12 text-center text-slate-400">{t.loading}</div>;
+}
+
 export default function NewAppointmentPage() {
   return (
-    <Suspense fallback={<div className="py-12 text-center text-slate-400">جاري التحميل...</div>}>
+    <Suspense fallback={<NewAppointmentFallback />}>
       <NewAppointmentForm />
     </Suspense>
   );

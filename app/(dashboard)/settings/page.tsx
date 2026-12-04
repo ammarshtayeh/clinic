@@ -149,7 +149,7 @@ export default function SettingsPage() {
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 <label className="block text-sm">
                   <span className="mb-1 flex items-center gap-2 font-semibold text-slate-600 dark:text-slate-300">
-                    <Palette size={14} /> {locale === "ar" ? "لون التمييز" : "Accent color"}
+                    <Palette size={14} /> {t.settings.accentColor}
                   </span>
                   <div className="flex items-center gap-3">
                     <input

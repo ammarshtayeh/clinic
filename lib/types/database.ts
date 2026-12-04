@@ -250,6 +250,17 @@ export const ROLE_LABELS: Record<MemberRole, string> = {
   accountant: "محاسب",
 };
 
+export const ROLE_LABELS_EN: Record<MemberRole, string> = {
+  owner: "Clinic owner",
+  doctor: "Doctor",
+  receptionist: "Receptionist",
+  accountant: "Accountant",
+};
+
+export function roleLabel(role: MemberRole, locale: "ar" | "en" = "ar") {
+  return locale === "en" ? ROLE_LABELS_EN[role] : ROLE_LABELS[role];
+}
+
 export const APPOINTMENT_STATUS_LABELS: Record<AppointmentStatus, string> = {
   scheduled: "مجدول",
   confirmed: "مؤكد",
@@ -260,6 +271,20 @@ export const APPOINTMENT_STATUS_LABELS: Record<AppointmentStatus, string> = {
   no_show: "لم يحضر",
 };
 
+export const APPOINTMENT_STATUS_LABELS_EN: Record<AppointmentStatus, string> = {
+  scheduled: "Scheduled",
+  confirmed: "Confirmed",
+  checked_in: "Checked in",
+  in_progress: "In progress",
+  completed: "Completed",
+  cancelled: "Cancelled",
+  no_show: "No-show",
+};
+
+export function appointmentStatusLabel(status: AppointmentStatus, locale: "ar" | "en" = "ar") {
+  return locale === "en" ? APPOINTMENT_STATUS_LABELS_EN[status] : APPOINTMENT_STATUS_LABELS[status];
+}
+
 export const INVOICE_STATUS_LABELS: Record<InvoiceStatus, string> = {
   draft: "مسودة",
   issued: "صادرة",
@@ -267,6 +292,18 @@ export const INVOICE_STATUS_LABELS: Record<InvoiceStatus, string> = {
   partial: "جزئية",
   void: "ملغاة",
 };
+
+export const INVOICE_STATUS_LABELS_EN: Record<InvoiceStatus, string> = {
+  draft: "Draft",
+  issued: "Issued",
+  paid: "Paid",
+  partial: "Partial",
+  void: "Void",
+};
+
+export function invoiceStatusLabel(status: InvoiceStatus, locale: "ar" | "en" = "ar") {
+  return locale === "en" ? INVOICE_STATUS_LABELS_EN[status] : INVOICE_STATUS_LABELS[status];
+}
 
 export const TOOTH_CONDITION_LABELS: Record<ToothCondition, string> = {
   healthy: "سليم",
@@ -279,6 +316,22 @@ export const TOOTH_CONDITION_LABELS: Record<ToothCondition, string> = {
   missing: "مفقود",
   other: "أخرى",
 };
+
+export const TOOTH_CONDITION_LABELS_EN: Record<ToothCondition, string> = {
+  healthy: "Healthy",
+  cavity: "Cavity",
+  filling: "Filling",
+  crown: "Crown",
+  root_canal: "Root canal",
+  extraction: "Extraction",
+  implant: "Implant",
+  missing: "Missing",
+  other: "Other",
+};
+
+export function toothConditionLabel(condition: ToothCondition, locale: "ar" | "en" = "ar") {
+  return locale === "en" ? TOOTH_CONDITION_LABELS_EN[condition] : TOOTH_CONDITION_LABELS[condition];
+}
 
 export const TOOTH_CONDITION_COLORS: Record<ToothCondition, string> = {
   healthy: "#22c55e",
@@ -340,3 +393,15 @@ export const SUBSCRIPTION_STATUS_LABELS: Record<SubscriptionStatus, string> = {
   suspended: "موقوف",
   cancelled: "ملغي",
 };
+
+export const SUBSCRIPTION_STATUS_LABELS_EN: Record<SubscriptionStatus, string> = {
+  active: "Active",
+  trialing: "Trialing",
+  past_due: "Past due",
+  suspended: "Suspended",
+  cancelled: "Cancelled",
+};
+
+export function subscriptionStatusLabel(status: SubscriptionStatus, locale: "ar" | "en" = "ar") {
+  return locale === "en" ? SUBSCRIPTION_STATUS_LABELS_EN[status] : SUBSCRIPTION_STATUS_LABELS[status];
+}

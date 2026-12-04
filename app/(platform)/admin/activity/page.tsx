@@ -9,6 +9,8 @@ import { useClinics } from "@/lib/admin/use-clinics";
 import { fmtDate } from "@/lib/admin/metrics";
 import { PLANS } from "@/lib/types/database";
 import type { Clinic } from "@/lib/types/database";
+import { useLocale } from "@/lib/i18n/locale";
+import type { Messages } from "@/lib/i18n/messages";
 import {
   Building2, CreditCard, PowerOff, Clock, UserPlus, Wallet, type LucideIcon,
 } from "lucide-react";
@@ -22,15 +24,19 @@ interface Event {
   at: string;
 }
 
-function buildEvents(clinics: Clinic[]): Event[] {
+function tpl(s: string, vars: Record<string, string | number>) {
+  return Object.entries(vars).reduce((acc, [k, v]) => acc.replaceAll(`{${k}}`, String(v)), s);
+}
+
+function buildEvents(clinics: Clinic[], t: Messages["admin"]): Event[] {
   const events: Event[] = [];
   clinics.forEach((c) => {
     events.push({
       id: `${c.id}-signup`,
       icon: UserPlus,
       color: "#06b6d4",
-      title: `انضمّت عيادة جديدة: ${c.name}`,
-      meta: `${c.owner_name ?? "—"} · ${c.city} · باقة ${PLANS[c.plan].label}`,
+      title: tpl(t.eventNewClinic, { name: c.name }),
+      meta: `${c.owner_name ?? "—"} · ${c.city} · ${tpl(t.eventMetaPlan, { plan: PLANS[c.plan].label })}`,
       at: c.created_at,
     });
     if (c.subscription_status === "active" && c.plan !== "trial") {
@@ -38,8 +44,8 @@ function buildEvents(clinics: Clinic[]): Event[] {
         id: `${c.id}-pay`,
         icon: Wallet,
         color: "#10b981",
-        title: `دفعة مستلمة من ${c.name}`,
-        meta: `${PLANS[c.plan].price}₪ · باقة ${PLANS[c.plan].label}`,
+        title: tpl(t.eventPayment, { name: c.name }),
+        meta: `${PLANS[c.plan].price}₪ · ${tpl(t.eventMetaPlan, { plan: PLANS[c.plan].label })}`,
         at: c.last_active_at ?? c.created_at,
       });
     }
@@ -48,8 +54,8 @@ function buildEvents(clinics: Clinic[]): Event[] {
         id: `${c.id}-due`,
         icon: CreditCard,
         color: "#f59e0b",
-        title: `فشل تجديد اشتراك ${c.name}`,
-        meta: `مستحق ${PLANS[c.plan].price}₪`,
+        title: tpl(t.eventRenewalFailed, { name: c.name }),
+        meta: tpl(t.eventDue, { amount: PLANS[c.plan].price }),
         at: c.next_billing_date ?? c.created_at,
       });
     }
@@ -58,8 +64,8 @@ function buildEvents(clinics: Clinic[]): Event[] {
         id: `${c.id}-susp`,
         icon: PowerOff,
         color: "#f43f5e",
-        title: `تم إيقاف اشتراك ${c.name}`,
-        meta: `${c.city} · آخر نشاط ${fmtDate(c.last_active_at)}`,
+        title: tpl(t.eventSuspended, { name: c.name }),
+        meta: `${c.city} · ${tpl(t.eventLastActive, { date: fmtDate(c.last_active_at) })}`,
         at: c.last_active_at ?? c.created_at,
       });
     }
@@ -68,19 +74,20 @@ function buildEvents(clinics: Clinic[]): Event[] {
 }
 
 export default function ActivityPage() {
+  const { t } = useLocale();
   const { clinics, loading } = useClinics();
-  const events = useMemo(() => buildEvents(clinics), [clinics]);
+  const events = useMemo(() => buildEvents(clinics, t.admin), [clinics, t.admin]);
 
   return (
     <div>
       <PageHeader
-        title="سجل النشاط"
-        description="كل أحداث المنصة — اشتراكات، مدفوعات، وتغييرات الحالة"
-        badge={<Badge variant="gold">{events.length} حدث</Badge>}
+        title={t.admin.activityTitle}
+        description={t.admin.activityDesc}
+        badge={<Badge variant="gold">{tpl(t.admin.eventsCount, { count: events.length })}</Badge>}
         dark
       />
 
-      <AdminCard title="آخر الأحداث" icon={Clock}>
+      <AdminCard title={t.admin.recentEvents} icon={Clock}>
         {loading ? <TableSkeleton /> : (
           <div className="relative space-y-1">
             <span className="absolute bottom-2 right-[19px] top-2 w-px bg-white/5" />
@@ -107,7 +114,7 @@ export default function ActivityPage() {
       </AdminCard>
 
       <p className="mt-4 flex items-center gap-2 text-xs text-slate-600">
-        <Building2 size={13} /> يعكس هذا السجل بيانات تجريبية، وسيُربط بسجل التدقيق الفعلي عند تفعيل قاعدة البيانات.
+        <Building2 size={13} /> {t.admin.activityMockNote}
       </p>
     </div>
   );

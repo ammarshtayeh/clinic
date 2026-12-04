@@ -9,7 +9,10 @@ import { Input } from "@/components/ui/input";
 import type { Procedure } from "@/lib/types/database";
 import { Plus } from "lucide-react";
 
+import { useLocale } from "@/lib/i18n/locale";
+
 export default function ProceduresPage() {
+  const { t } = useLocale();
   const { clinic } = useClinic();
   const [procedures, setProcedures] = useState<Procedure[]>([]);
   const [showForm, setShowForm] = useState(false);
@@ -45,8 +48,7 @@ export default function ProceduresPage() {
   return (
     <div>
       <PageHeader
-        title="كتالوج الإجراءات"
-        description="إدارة إجراءات وأسعار العيادة"
+        title={t.procedures.title}
         action={<Button onClick={() => setShowForm(!showForm)}><Plus size={16} className="ml-2 inline" />إجراء جديد</Button>}
       />
 

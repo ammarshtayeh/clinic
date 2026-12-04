@@ -8,12 +8,12 @@ import { Badge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import { Input, Select } from "@/components/ui/input";
 import { toast } from "@/lib/toast-store";
-import { ROLE_LABELS, type ClinicMember, type MemberRole } from "@/lib/types/database";
+import { type ClinicMember, type MemberRole } from "@/lib/types/database";
 import { UserPlus } from "lucide-react";
 import { useLocale } from "@/lib/i18n/locale";
 
 export default function TeamPage() {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const { clinic, membership } = useClinic();
   const [members, setMembers] = useState<ClinicMember[]>([]);
   const [showForm, setShowForm] = useState(false);
@@ -21,6 +21,14 @@ export default function TeamPage() {
   const [form, setForm] = useState({ fullName: "", email: "", password: "", role: "doctor" as MemberRole, phone: "" });
   const supabase = createClient();
   const isOwner = membership?.role === "owner";
+
+  const roleOptions: { value: MemberRole; label: string }[] = [
+    { value: "doctor", label: t.roles.doctor },
+    { value: "receptionist", label: t.roles.receptionist },
+    { value: "accountant", label: t.roles.accountant },
+  ];
+
+  const roleLabel = (role: MemberRole) => roleOptions.find((r) => r.value === role)?.label ?? role;
 
   const load = () => {
     if (!clinic) return;
@@ -34,7 +42,7 @@ export default function TeamPage() {
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
     if (isUsingMockData()) {
-      toast.info("إضافة أعضاء الفريق متاحة بعد ربط Supabase");
+      toast.info(t.team.mockOnly);
       return;
     }
     setLoading(true);
@@ -42,26 +50,26 @@ export default function TeamPage() {
       method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(form),
     });
     const data = await res.json();
-    if (!res.ok) { toast.error(data.error ?? "حدث خطأ"); setLoading(false); return; }
-    toast.success("تم إضافة العضو");
+    if (!res.ok) { toast.error(data.error ?? t.team.error); setLoading(false); return; }
+    toast.success(t.team.memberAdded);
     setForm({ fullName: "", email: "", password: "", role: "doctor", phone: "" });
     setShowForm(false); setLoading(false); load();
   };
 
   return (
     <div>
-      <PageHeader title={t.team.title} description="إدارة أعضاء عيادتك"
-        action={isOwner && <Button onClick={() => setShowForm(!showForm)} size="sm"><UserPlus size={16} className="ml-1 inline" />إضافة</Button>} />
+      <PageHeader title={t.team.title} description={t.team.description}
+        action={isOwner && <Button onClick={() => setShowForm(!showForm)} size="sm"><UserPlus size={16} className="ml-1 inline" />{t.team.addMember}</Button>} />
 
       {showForm && isOwner && (
         <Card className="mb-6">
           <form onSubmit={handleAdd} className="grid gap-4 sm:grid-cols-2">
-            <Input label="الاسم *" value={form.fullName} onChange={(e) => setForm((f) => ({ ...f, fullName: e.target.value }))} required />
-            <Input label="البريد *" type="email" value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} required dir="ltr" />
-            <Input label="كلمة المرور *" type="password" value={form.password} onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))} required dir="ltr" />
-            <Select label="الدور" value={form.role} onChange={(e) => setForm((f) => ({ ...f, role: e.target.value as MemberRole }))}
-              options={[{ value: "doctor", label: "طبيب" }, { value: "receptionist", label: "استقبال" }, { value: "accountant", label: "محاسب" }]} />
-            <div className="sm:col-span-2"><Button type="submit" loading={loading}>إضافة</Button></div>
+            <Input label={`${t.team.name} *`} value={form.fullName} onChange={(e) => setForm((f) => ({ ...f, fullName: e.target.value }))} required />
+            <Input label={`${t.team.email} *`} type="email" value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} required dir="ltr" />
+            <Input label={`${t.team.password} *`} type="password" value={form.password} onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))} required dir="ltr" />
+            <Select label={t.team.role} value={form.role} onChange={(e) => setForm((f) => ({ ...f, role: e.target.value as MemberRole }))}
+              options={roleOptions} />
+            <div className="sm:col-span-2"><Button type="submit" loading={loading}>{t.team.addMember}</Button></div>
           </form>
         </Card>
       )}
@@ -74,7 +82,7 @@ export default function TeamPage() {
                 <p className="font-bold">{(m as { profile?: { full_name: string } }).profile?.full_name ?? "—"}</p>
                 <p className="text-xs text-slate-400" dir="ltr">{(m as { profile?: { phone: string } }).profile?.phone}</p>
               </div>
-              <Badge variant="gold">{ROLE_LABELS[m.role]}</Badge>
+              <Badge variant="gold">{roleLabel(m.role)}</Badge>
             </div>
           ))}
         </div>

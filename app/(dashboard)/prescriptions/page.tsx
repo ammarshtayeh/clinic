@@ -11,7 +11,10 @@ import type { Patient, Prescription, PrescriptionItem } from "@/lib/types/databa
 import { Pill, Plus, X, Trash2, Printer, User } from "lucide-react";
 import { format } from "date-fns";
 
+import { useLocale } from "@/lib/i18n/locale";
+
 export default function PrescriptionsPage() {
+  const { t } = useLocale();
   const { clinic, profile } = useClinic();
   const [rows, setRows] = useState<Prescription[]>([]);
   const [patients, setPatients] = useState<Patient[]>([]);
@@ -37,9 +40,8 @@ export default function PrescriptionsPage() {
   return (
     <div>
       <PageHeader
-        title="الوصفات الطبية"
-        description="إصدار وأرشفة الوصفات الدوائية للمرضى"
-        action={<Button size="sm" onClick={() => setCreating(true)}><Plus size={16} /> وصفة جديدة</Button>}
+        title={t.prescriptions.title}
+        action={<Button size="sm" onClick={() => setCreating(true)}><Plus size={16} /> {t.prescriptions.new}</Button>}
       />
 
       <Card>

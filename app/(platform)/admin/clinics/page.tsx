@@ -12,7 +12,7 @@ import { useClinics } from "@/lib/admin/use-clinics";
 import { STATUS_STYLES, fmtMoney, fmtDate, daysUntil } from "@/lib/admin/metrics";
 import { uid } from "@/lib/mock/seed";
 import { createClient, isUsingMockData } from "@/lib/supabase/client";
-import { PLANS, SUBSCRIPTION_STATUS_LABELS, SEAT_PRICE } from "@/lib/types/database";
+import { PLANS, subscriptionStatusLabel, SEAT_PRICE } from "@/lib/types/database";
 import type { Clinic, PlanTier, SpecialtyCode, SubscriptionStatus } from "@/lib/types/database";
 import { SPECIALTY_LIST, getSpecialty } from "@/lib/specialties/registry";
 import {
@@ -20,19 +20,21 @@ import {
   UserCog, CreditCard, Building2, Minus, KeyRound, Copy, Check, Stethoscope, ShieldAlert,
 } from "lucide-react";
 import { startImpersonation } from "@/lib/admin/impersonation";
+import { useLocale } from "@/lib/i18n/locale";
 
 type StatusFilter = "all" | SubscriptionStatus;
 
-const STATUS_FILTERS: { key: StatusFilter; label: string }[] = [
-  { key: "all", label: "الكل" },
-  { key: "active", label: "نشطة" },
-  { key: "trialing", label: "تجريبي" },
-  { key: "past_due", label: "متأخرة" },
-  { key: "suspended", label: "موقوفة" },
-];
-
 export default function AdminClinicsPage() {
+  const { t, locale } = useLocale();
   const { clinics, loading, reload, update } = useClinics();
+
+  const STATUS_FILTERS: { key: StatusFilter; label: string }[] = [
+    { key: "all", label: t.admin.all },
+    { key: "active", label: t.admin.active },
+    { key: "trialing", label: t.admin.trialing },
+    { key: "past_due", label: t.admin.pastDue },
+    { key: "suspended", label: t.admin.suspended },
+  ];
   const [q, setQ] = useState("");
   const [status, setStatus] = useState<StatusFilter>("all");
   const [planFilter, setPlanFilter] = useState<PlanTier | "all">("all");
@@ -60,7 +62,7 @@ export default function AdminClinicsPage() {
       subscription_status: suspend ? "suspended" : "active",
       is_active: !suspend,
     });
-    toast.success(suspend ? "تم إيقاف العيادة" : "تم تفعيل العيادة");
+    toast.success(suspend ? t.admin.clinicSuspended : t.admin.clinicActivated);
     if (selected?.id === c.id) setSelected({ ...c, subscription_status: suspend ? "suspended" : "active", is_active: !suspend });
   };
 
@@ -87,10 +89,10 @@ export default function AdminClinicsPage() {
   return (
     <div>
       <PageHeader
-        title="إدارة العيادات والأطباء"
-        description="إنشاء حسابات الأطباء حسب التخصص، بيع المقاعد، وإدارة الاشتراكات"
-        badge={<Badge variant="gold">{clinics.length} عيادة</Badge>}
-        action={<Button variant="gold" onClick={() => setAdding(true)}><Plus size={16} /> دكتور / عيادة جديدة</Button>}
+        title={t.admin.clinicsTitle}
+        description={t.admin.clinicsDesc}
+        badge={<Badge variant="gold">{clinics.length} {t.admin.clinicUnit}</Badge>}
+        action={<Button variant="gold" onClick={() => setAdding(true)}><Plus size={16} /> {t.admin.newClinicDoctor}</Button>}
         dark
       />
 
@@ -101,7 +103,7 @@ export default function AdminClinicsPage() {
             <input
               value={q}
               onChange={(e) => setQ(e.target.value)}
-              placeholder="ابحث بالاسم أو المدينة أو المالك…"
+              placeholder={t.admin.search}
               className="w-full rounded-2xl border-white/10 bg-white/5 py-2.5 pr-10 text-sm text-white placeholder:text-slate-500"
             />
           </div>
@@ -122,9 +124,9 @@ export default function AdminClinicsPage() {
               onChange={(e) => setSpecialtyFilter(e.target.value as SpecialtyCode | "all")}
               className="rounded-full border-white/10 bg-white/5 px-3 py-1.5 text-xs font-bold text-slate-300"
             >
-              <option value="all">كل التخصصات</option>
+              <option value="all">{t.admin.allSpecialties}</option>
               {SPECIALTY_LIST.map((s) => (
-                <option key={s.id} value={s.id}>{s.label_ar}</option>
+                <option key={s.id} value={s.id}>{locale === "en" ? s.label_en : s.label_ar}</option>
               ))}
             </select>
             <select
@@ -132,7 +134,7 @@ export default function AdminClinicsPage() {
               onChange={(e) => setPlanFilter(e.target.value as PlanTier | "all")}
               className="rounded-full border-white/10 bg-white/5 px-3 py-1.5 text-xs font-bold text-slate-300"
             >
-              <option value="all">كل الباقات</option>
+              <option value="all">{t.admin.allPlans}</option>
               {(Object.keys(PLANS) as PlanTier[]).map((p) => (
                 <option key={p} value={p}>{PLANS[p].label}</option>
               ))}
@@ -141,24 +143,24 @@ export default function AdminClinicsPage() {
         </div>
       </AdminCard>
 
-      <AdminCard title={`النتائج (${filtered.length})`} icon={Building2}>
+      <AdminCard title={`${t.admin.results} (${filtered.length})`} icon={Building2}>
         {loading ? <TableSkeleton /> : filtered.length === 0 ? (
-          <p className="py-12 text-center text-slate-500">لا توجد عيادات مطابقة</p>
+          <p className="py-12 text-center text-slate-500">{t.admin.noMatchingClinics}</p>
         ) : (
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead>
-                <tr className="border-b border-white/5 text-right text-xs text-slate-500">
-                  <th className="px-3 py-2 font-semibold">العيادة</th>
-                  <th className="px-3 py-2 font-semibold">التخصص</th>
-                  <th className="px-3 py-2 font-semibold">المالك</th>
-                  <th className="px-3 py-2 font-semibold">الباقة</th>
-                  <th className="px-3 py-2 font-semibold">المقاعد</th>
-                  <th className="px-3 py-2 font-semibold">المرضى</th>
-                  <th className="px-3 py-2 font-semibold">الحالة</th>
-                  <th className="px-3 py-2 font-semibold">الإيراد</th>
-                  <th className="px-3 py-2 font-semibold">انضمت</th>
-                  <th className="px-3 py-2 font-semibold">إجراء</th>
+                <tr className="border-b border-white/5 text-start text-xs text-slate-500">
+                  <th className="px-3 py-2 font-semibold">{t.admin.clinicCol}</th>
+                  <th className="px-3 py-2 font-semibold">{t.admin.specialty}</th>
+                  <th className="px-3 py-2 font-semibold">{t.admin.owner}</th>
+                  <th className="px-3 py-2 font-semibold">{t.admin.planCol}</th>
+                  <th className="px-3 py-2 font-semibold">{t.admin.seatsCol}</th>
+                  <th className="px-3 py-2 font-semibold">{t.admin.patients}</th>
+                  <th className="px-3 py-2 font-semibold">{t.admin.statusCol}</th>
+                  <th className="px-3 py-2 font-semibold">{t.admin.revenueCol}</th>
+                  <th className="px-3 py-2 font-semibold">{t.admin.joinedCol}</th>
+                  <th className="px-3 py-2 font-semibold">{t.admin.actionCol}</th>
                 </tr>
               </thead>
               <tbody>
@@ -194,7 +196,7 @@ export default function AdminClinicsPage() {
                     <td className="px-3 py-3 text-slate-400">{c.patients_count}</td>
                     <td className="px-3 py-3">
                       <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${STATUS_STYLES[c.subscription_status]}`}>
-                        {SUBSCRIPTION_STATUS_LABELS[c.subscription_status]}
+                        {subscriptionStatusLabel(c.subscription_status, locale)}
                       </span>
                     </td>
                     <td className="px-3 py-3 font-bold text-emerald-400">{fmtMoney(c.monthly_fee)}</td>
@@ -205,7 +207,7 @@ export default function AdminClinicsPage() {
                         variant={c.subscription_status === "suspended" ? "primary" : "danger"}
                         onClick={() => toggleActive(c)}
                       >
-                        {c.subscription_status === "suspended" ? <><Power size={13} /> تفعيل</> : <><PowerOff size={13} /> إيقاف</>}
+                        {c.subscription_status === "suspended" ? <><Power size={13} /> {t.admin.activate}</> : <><PowerOff size={13} /> {t.admin.suspend}</>}
                       </Button>
                     </td>
                   </tr>
@@ -242,6 +244,7 @@ function ClinicDrawer({
   onChangeSpecialty: (s: SpecialtyCode) => void;
   onSetSeats: (n: number) => void;
 }) {
+  const { t, locale } = useLocale();
   const trialDays = daysUntil(clinic.trial_ends_at);
   const seatsFree = clinic.seats_total - clinic.seats_used;
   const spec = getSpecialty(clinic.specialty);
@@ -258,16 +261,16 @@ function ClinicDrawer({
           <div>
             <h3 className="text-lg font-black text-white">{clinic.name}</h3>
             <span className={`mt-1 inline-flex rounded-full px-2 py-0.5 text-[11px] font-bold ${STATUS_STYLES[clinic.subscription_status]}`}>
-              {SUBSCRIPTION_STATUS_LABELS[clinic.subscription_status]}
+              {subscriptionStatusLabel(clinic.subscription_status, locale)}
             </span>
           </div>
         </div>
 
         <div className="mb-5 space-y-2 rounded-2xl border border-white/5 bg-white/[0.02] p-4 text-sm">
-          <Row icon={UserCog} label="المالك" value={clinic.owner_name ?? "—"} />
-          <Row icon={MapPin} label="المدينة" value={clinic.city ?? "—"} />
-          <Row icon={Phone} label="الهاتف" value={clinic.phone ?? "—"} ltr />
-          <Row icon={Mail} label="البريد" value={clinic.email ?? "—"} ltr />
+          <Row icon={UserCog} label={t.admin.owner} value={clinic.owner_name ?? "—"} />
+          <Row icon={MapPin} label={t.admin.city} value={clinic.city ?? "—"} />
+          <Row icon={Phone} label={t.admin.phone} value={clinic.phone ?? "—"} ltr />
+          <Row icon={Mail} label={t.admin.email} value={clinic.email ?? "—"} ltr />
         </div>
 
         <button
@@ -281,22 +284,22 @@ function ClinicDrawer({
               startedAt: new Date().toISOString(),
               adminEmail: "admin",
             });
-            toast.success("تم تفعيل وضع التمثيل — افتح بوابة العيادة");
+            toast.success(t.admin.impersonateOk);
             window.open("/dashboard", "_blank");
           }}
         >
-          <ShieldAlert size={16} /> دخول كعيادة (تمثيل دعم)
+          <ShieldAlert size={16} /> {t.admin.impersonateSupport}
         </button>
 
         <div className="mb-5 grid grid-cols-3 gap-3">
-          <Metric icon={Users} label="مرضى" value={clinic.patients_count} />
-          <Metric icon={UserCog} label="موظفين" value={clinic.staff_count} />
-          <Metric icon={CalendarCheck} label="مواعيد/شهر" value={clinic.appointments_30d} />
+          <Metric icon={Users} label={t.admin.patients} value={clinic.patients_count} />
+          <Metric icon={UserCog} label={t.admin.staff} value={clinic.staff_count} />
+          <Metric icon={CalendarCheck} label={t.admin.apptsMonth} value={clinic.appointments_30d} />
         </div>
 
         <div className="mb-5 rounded-2xl border border-white/5 bg-white/[0.02] p-4">
           <div className="mb-3 flex items-center justify-between">
-            <span className="flex items-center gap-2 text-sm font-bold text-white"><Stethoscope size={16} className="text-amber-400" /> التخصص الطبي</span>
+            <span className="flex items-center gap-2 text-sm font-bold text-white"><Stethoscope size={16} className="text-amber-400" /> {t.admin.specialty}</span>
             <PlanPill label={spec.label_ar} color={spec.theme.accent} />
           </div>
           <div className="grid grid-cols-2 gap-2">
@@ -418,6 +421,7 @@ function genPassword() {
 }
 
 function AddClinicModal({ onClose, onCreated }: { onClose: () => void; onCreated: () => void }) {
+  const { t, locale } = useLocale();
   const [name, setName] = useState("");
   const [city, setCity] = useState("");
   const [owner, setOwner] = useState("");
@@ -430,9 +434,9 @@ function AddClinicModal({ onClose, onCreated }: { onClose: () => void; onCreated
   const [copied, setCopied] = useState(false);
 
   const submit = async () => {
-    if (!name.trim()) { toast.error("أدخل اسم العيادة"); return; }
-    if (!email.trim()) { toast.error("أدخل بريد حساب المالك"); return; }
-    if (!password.trim()) { toast.error("أدخل كلمة المرور"); return; }
+    if (!name.trim()) { toast.error(t.admin.enterClinicName); return; }
+    if (!email.trim()) { toast.error(t.admin.enterEmail); return; }
+    if (!password.trim()) { toast.error(t.admin.enterPassword); return; }
     setSaving(true);
 
     const ownerEmail = email.trim().toLowerCase();
@@ -451,7 +455,7 @@ function AddClinicModal({ onClose, onCreated }: { onClose: () => void; onCreated
       const json = await res.json();
       setSaving(false);
       if (!res.ok) {
-        toast.error(json.error ?? "فشل إنشاء العيادة");
+        toast.error(json.error ?? t.admin.createFail);
         return;
       }
       toast.success(`تم إنشاء عيادة ${spec.short_ar} وحساب الدكتور`);
@@ -529,29 +533,29 @@ function AddClinicModal({ onClose, onCreated }: { onClose: () => void; onCreated
           </div>
         ) : (
           <>
-            <h3 className="mb-1 text-lg font-black text-white">دكتور جديد + عيادة</h3>
-            <p className="mb-5 text-xs text-slate-500">إنشاء حساب دكتور بتخصص محدد وواجهة خاصة به</p>
+            <h3 className="mb-1 text-lg font-black text-white">{t.admin.newDoctorClinic}</h3>
+            <p className="mb-5 text-xs text-slate-500">{t.admin.newDoctorClinicHint}</p>
             <div className="space-y-3">
-              <Field label="التخصص الطبي">
+              <Field label={t.admin.specialty}>
                 <select value={specialty} onChange={(e) => setSpecialty(e.target.value as SpecialtyCode)} className="admin-input">
                   {SPECIALTY_LIST.map((s) => (
-                    <option key={s.id} value={s.id}>{s.label_ar}</option>
+                    <option key={s.id} value={s.id}>{locale === "en" ? s.label_en : s.label_ar}</option>
                   ))}
                 </select>
               </Field>
-              <Field label="اسم العيادة"><input value={name} onChange={(e) => setName(e.target.value)} className="admin-input" placeholder="عيادة النور…" /></Field>
+              <Field label={t.admin.clinicName}><input value={name} onChange={(e) => setName(e.target.value)} className="admin-input" /></Field>
               <div className="grid grid-cols-2 gap-3">
-                <Field label="المدينة"><input value={city} onChange={(e) => setCity(e.target.value)} className="admin-input" /></Field>
-                <Field label="اسم الدكتور"><input value={owner} onChange={(e) => setOwner(e.target.value)} className="admin-input" /></Field>
+                <Field label={t.admin.city}><input value={city} onChange={(e) => setCity(e.target.value)} className="admin-input" /></Field>
+                <Field label={t.admin.doctorName}><input value={owner} onChange={(e) => setOwner(e.target.value)} className="admin-input" /></Field>
               </div>
-              <Field label="بريد حساب الدكتور"><input value={email} onChange={(e) => setEmail(e.target.value)} className="admin-input" dir="ltr" placeholder="doctor@clinic.com" /></Field>
-              <Field label="كلمة المرور">
+              <Field label={t.admin.ownerEmail}><input value={email} onChange={(e) => setEmail(e.target.value)} className="admin-input" dir="ltr" placeholder="doctor@clinic.com" /></Field>
+              <Field label={t.admin.password}>
                 <div className="flex gap-2">
                   <input value={password} onChange={(e) => setPassword(e.target.value)} className="admin-input flex-1" dir="ltr" />
-                  <button onClick={() => setPassword(genPassword())} className="flex items-center gap-1 rounded-2xl border border-white/10 px-3 text-xs font-bold text-amber-400 hover:bg-white/5"><KeyRound size={14} /> توليد</button>
+                  <button type="button" onClick={() => setPassword(genPassword())} className="flex items-center gap-1 rounded-2xl border border-white/10 px-3 text-xs font-bold text-amber-400 hover:bg-white/5"><KeyRound size={14} /> {t.admin.generate}</button>
                 </div>
               </Field>
-              <Field label="الباقة">
+              <Field label={t.admin.plan}>
                 <select value={plan} onChange={(e) => setPlan(e.target.value as PlanTier)} className="admin-input">
                   {(Object.keys(PLANS) as PlanTier[]).map((p) => (
                     <option key={p} value={p}>{PLANS[p].label} — {PLANS[p].price}₪/شهر · {PLANS[p].seats} مقاعد</option>
@@ -560,8 +564,8 @@ function AddClinicModal({ onClose, onCreated }: { onClose: () => void; onCreated
               </Field>
             </div>
             <div className="mt-6 flex gap-3">
-              <Button variant="ghost" onClick={onClose} className="flex-1">إلغاء</Button>
-              <Button variant="gold" onClick={submit} loading={saving} className="flex-1">إنشاء وتفعيل</Button>
+              <Button variant="ghost" onClick={onClose} className="flex-1">{t.cancel}</Button>
+              <Button variant="gold" onClick={submit} loading={saving} className="flex-1">{t.admin.create}</Button>
             </div>
           </>
         )}

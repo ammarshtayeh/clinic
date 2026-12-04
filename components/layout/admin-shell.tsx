@@ -7,17 +7,20 @@ import { Building2, CreditCard, LayoutDashboard, LogOut, Activity, Shield, X } f
 import clsx from "clsx";
 import { BRAND } from "@/lib/brand";
 import { MockBanner } from "@/components/ui/mock-banner";
-
-const navItems = [
-  { href: "/admin", label: "لوحة المنصة", icon: LayoutDashboard },
-  { href: "/admin/clinics", label: "العيادات", icon: Building2 },
-  { href: "/admin/subscriptions", label: "الاشتراكات والفوترة", icon: CreditCard },
-  { href: "/admin/activity", label: "سجل النشاط", icon: Activity },
-];
+import { LocaleThemeControls } from "@/components/layout/locale-theme-controls";
+import { useLocale } from "@/lib/i18n/locale";
 
 function AdminSidebarContent({ onNavigate }: { onNavigate?: () => void }) {
+  const { t } = useLocale();
   const pathname = usePathname();
   const router = useRouter();
+
+  const navItems = [
+    { href: "/admin", label: t.admin.navDashboard, icon: LayoutDashboard },
+    { href: "/admin/clinics", label: t.admin.navClinics, icon: Building2 },
+    { href: "/admin/subscriptions", label: t.admin.navSubs, icon: CreditCard },
+    { href: "/admin/activity", label: t.admin.navActivity, icon: Activity },
+  ];
 
   const logout = async () => {
     await fetch("/api/auth/admin-session", { method: "DELETE" });
@@ -34,13 +37,13 @@ function AdminSidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           </div>
           <div>
             <p className="text-sm font-black text-white">{BRAND.name}</p>
-            <p className="text-[10px] font-semibold text-amber-400/80">مدير النظام · Platform</p>
+            <p className="text-[10px] font-semibold text-amber-400/80">{t.admin.superAdmin} · Platform</p>
           </div>
         </div>
       </div>
 
       <nav className="flex-1 space-y-1 p-4">
-        <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-widest text-amber-600/60">المنصة</p>
+        <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-widest text-amber-600/60">{t.admin.platformNav}</p>
         {navItems.map(({ href, label, icon: Icon }) => {
           const active = pathname === href || (href !== "/admin" && pathname.startsWith(href));
           return (
@@ -64,11 +67,11 @@ function AdminSidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 
       <div className="border-t border-amber-500/10 p-4 space-y-2">
         <Link href="/login" className="flex items-center gap-3 rounded-xl px-3 py-2 text-xs font-semibold text-cyan-400/80 hover:bg-white/5">
-          ← بوابة العيادة
+          ← {t.admin.clinicPortal}
         </Link>
         <button onClick={logout} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-rose-400 hover:bg-rose-500/10">
           <LogOut size={18} />
-          تسجيل الخروج
+          {t.logout}
         </button>
       </div>
     </>
@@ -76,6 +79,7 @@ function AdminSidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
+  const { t } = useLocale();
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
@@ -96,17 +100,20 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
       <main className="flex-1 overflow-x-hidden">
         <div className="mx-auto max-w-[1400px] p-4 md:p-8">
-          <header className="mb-6 flex items-center justify-between">
+          <header className="mb-6 flex items-center justify-between gap-4">
             <div>
               <p className="text-xs font-bold uppercase tracking-widest text-amber-500/70">{BRAND.name} Platform</p>
-              <p className="text-lg font-black text-white">إدارة المنصة</p>
+              <p className="text-lg font-black text-white">{t.admin.managePlatform}</p>
             </div>
-            <button
-              onClick={() => setMobileOpen(true)}
-              className="rounded-xl bg-amber-500/10 px-3 py-2 text-sm font-bold text-amber-400 lg:hidden"
-            >
-              القائمة
-            </button>
+            <div className="flex items-center gap-2">
+              <LocaleThemeControls compact />
+              <button
+                onClick={() => setMobileOpen(true)}
+                className="rounded-xl bg-amber-500/10 px-3 py-2 text-sm font-bold text-amber-400 lg:hidden"
+              >
+                {t.menu}
+              </button>
+            </div>
           </header>
           <MockBanner />
           <div className="mt-4 animate-fade-in">{children}</div>

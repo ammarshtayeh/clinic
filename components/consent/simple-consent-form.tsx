@@ -8,6 +8,7 @@ import {
   SimpleConsentData, DENTAL_CONSENT_EXTRAS, EYE_CONSENT_EXTRAS, ENT_CONSENT_EXTRAS,
   type SpecialtyFormKind,
 } from "@/lib/consent/specialty-forms";
+import { useLocale } from "@/lib/i18n/locale";
 
 const TITLES: Record<SpecialtyFormKind, { en: string; ar: string }> = {
   aesthetic: { en: "Aesthetic Consent", ar: "موافقة تجميلية" },
@@ -50,6 +51,7 @@ export function SimpleConsentForm({
   onSave: (data: SimpleConsentData) => Promise<void>;
   saving?: boolean;
 }) {
+  const { t } = useLocale();
   const [data, setData] = useState(initial);
   const title = TITLES[kind];
   const extras = extrasFor(kind);
@@ -57,8 +59,8 @@ export function SimpleConsentForm({
     setData((d) => ({ ...d, [k]: v }));
 
   const save = async () => {
-    if (!data.full_name.trim()) { toast.error("أدخل اسم المريض"); return; }
-    if (!data.consent_acknowledged) { toast.error("يجب تأكيد الموافقة"); return; }
+    if (!data.full_name.trim()) { toast.error(t.consent.patientNameRequired); return; }
+    if (!data.consent_acknowledged) { toast.error(t.consent.ackRequired); return; }
     await onSave(data);
   };
 

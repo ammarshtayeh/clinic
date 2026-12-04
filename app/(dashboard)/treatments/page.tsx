@@ -10,8 +10,10 @@ import { Button } from "@/components/ui/button";
 import { TableSkeleton } from "@/components/ui/dialog";
 import type { Treatment } from "@/lib/types/database";
 import { Plus } from "lucide-react";
+import { useLocale } from "@/lib/i18n/locale";
 
 export default function TreatmentsPage() {
+  const { t } = useLocale();
   const { clinic } = useClinic();
   const [treatments, setTreatments] = useState<Treatment[]>([]);
   const [loading, setLoading] = useState(true);
@@ -26,10 +28,10 @@ export default function TreatmentsPage() {
 
   return (
     <div>
-      <PageHeader title="العلاجات" action={<Link href="/treatments/new"><Button size="sm"><Plus size={16} className="ml-1 inline" />جديد</Button></Link>} />
+      <PageHeader title={t.treatments.title} action={<Link href="/treatments/new"><Button size="sm"><Plus size={16} className="ml-1 inline" />{t.treatments.new}</Button></Link>} />
       <Card>
         {loading ? <TableSkeleton /> : treatments.length === 0 ? (
-          <EmptyState title="لا علاجات مسجلة" />
+          <EmptyState title={t.treatments.empty} />
         ) : (
           <div className="space-y-2">
             {treatments.map((t) => (

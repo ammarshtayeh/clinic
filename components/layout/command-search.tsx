@@ -5,6 +5,7 @@ import { useRouter } from "next/navigation";
 import { Search, Users, Calendar, FileText, X } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useClinic } from "@/lib/hooks/use-clinic";
+import { useLocale } from "@/lib/i18n/locale";
 
 interface SearchResult {
   id: string;
@@ -21,6 +22,7 @@ export function CommandSearch({ open, onClose }: { open: boolean; onClose: () =>
   const { clinic } = useClinic();
   const router = useRouter();
   const supabase = createClient();
+  const { t } = useLocale();
 
   useEffect(() => {
     if (!open) { setQuery(""); setResults([]); }
@@ -63,8 +65,8 @@ export function CommandSearch({ open, onClose }: { open: boolean; onClose: () =>
   }, [clinic, supabase]);
 
   useEffect(() => {
-    const t = setTimeout(() => search(query), 300);
-    return () => clearTimeout(t);
+    const timer = setTimeout(() => search(query), 300);
+    return () => clearTimeout(timer);
   }, [query, search]);
 
   const icons = { patient: Users, appointment: Calendar, invoice: FileText };
@@ -81,15 +83,15 @@ export function CommandSearch({ open, onClose }: { open: boolean; onClose: () =>
             autoFocus
             value={query}
             onChange={(e) => setQuery(e.target.value)}
-            placeholder="ابحث عن مريض، فاتورة..."
+            placeholder={t.commandSearch.placeholder}
             className="flex-1 border-0 bg-transparent text-base font-medium outline-none"
           />
           <button onClick={onClose}><X size={18} className="text-slate-400" /></button>
         </div>
         <div className="max-h-80 overflow-y-auto p-2">
-          {loading && <p className="p-4 text-center text-sm text-slate-400">جاري البحث...</p>}
+          {loading && <p className="p-4 text-center text-sm text-slate-400">{t.commandSearch.searching}</p>}
           {!loading && query.length >= 2 && results.length === 0 && (
-            <p className="p-4 text-center text-sm text-slate-400">لا توجد نتائج</p>
+            <p className="p-4 text-center text-sm text-slate-400">{t.commandSearch.noResults}</p>
           )}
           {results.map((r) => {
             const Icon = icons[r.type];
@@ -110,7 +112,7 @@ export function CommandSearch({ open, onClose }: { open: boolean; onClose: () =>
             );
           })}
           {query.length < 2 && (
-            <p className="p-4 text-center text-sm text-slate-400">اكتب حرفين على الأقل للبحث</p>
+            <p className="p-4 text-center text-sm text-slate-400">{t.commandSearch.minChars}</p>
           )}
         </div>
       </div>

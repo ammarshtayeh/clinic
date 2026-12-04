@@ -8,17 +8,19 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { BRAND } from "@/lib/brand";
 import { toast } from "@/lib/toast-store";
+import { useLocale } from "@/lib/i18n/locale";
 
 export function RegisterForm() {
   const [form, setForm] = useState({ fullName: "", clinicName: "", phone: "", email: "", password: "", confirmPassword: "" });
   const [loading, setLoading] = useState(false);
   const router = useRouter();
   const supabase = createClient();
+  const { t } = useLocale();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (form.password !== form.confirmPassword) { toast.error("كلمتا المرور غير متطابقتين"); return; }
-    if (form.password.length < 6) { toast.error("6 أحرف على الأقل"); return; }
+    if (form.password !== form.confirmPassword) { toast.error(t.auth.passwordMismatch); return; }
+    if (form.password.length < 6) { toast.error(t.auth.passwordMin); return; }
     setLoading(true);
 
     const { error } = await supabase.auth.signUp({
@@ -28,7 +30,7 @@ export function RegisterForm() {
 
     if (error) { toast.error(error.message); setLoading(false); return; }
     await fetch("/api/clinic/seed", { method: "POST" });
-    toast.success("تم إنشاء عيادتك!");
+    toast.success(t.auth.clinicCreated);
     router.push("/dashboard");
   };
 
@@ -38,17 +40,17 @@ export function RegisterForm() {
         <div className="mb-6 text-center">
           <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400 to-cyan-600 text-2xl font-black text-white">A</div>
           <h1 className="text-2xl font-black">{BRAND.name}</h1>
-          <p className="text-sm text-slate-500">تسجيل عيادة جديدة</p>
+          <p className="text-sm text-slate-500">{t.auth.registerSub}</p>
         </div>
         <form onSubmit={handleSubmit} className="space-y-4">
-          <Input label="اسمك" value={form.fullName} onChange={(e) => setForm((f) => ({ ...f, fullName: e.target.value }))} required />
-          <Input label="اسم العيادة" value={form.clinicName} onChange={(e) => setForm((f) => ({ ...f, clinicName: e.target.value }))} required />
-          <Input label="الهاتف" value={form.phone} onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))} dir="ltr" />
-          <Input label="البريد" type="email" value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} required dir="ltr" />
-          <Input label="كلمة المرور" type="password" value={form.password} onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))} required dir="ltr" />
-          <Input label="تأكيد كلمة المرور" type="password" value={form.confirmPassword} onChange={(e) => setForm((f) => ({ ...f, confirmPassword: e.target.value }))} required dir="ltr" />
-          <Button type="submit" loading={loading} className="w-full" size="lg">إنشاء الحساب</Button>
-          <p className="text-center text-sm text-slate-500">لديك حساب؟ <Link href="/login" className="font-bold text-cyan-600">دخول</Link></p>
+          <Input label={t.auth.yourName} value={form.fullName} onChange={(e) => setForm((f) => ({ ...f, fullName: e.target.value }))} required />
+          <Input label={t.admin.clinicName} value={form.clinicName} onChange={(e) => setForm((f) => ({ ...f, clinicName: e.target.value }))} required />
+          <Input label={t.admin.phone} value={form.phone} onChange={(e) => setForm((f) => ({ ...f, phone: e.target.value }))} dir="ltr" />
+          <Input label={t.auth.email} type="email" value={form.email} onChange={(e) => setForm((f) => ({ ...f, email: e.target.value }))} required dir="ltr" />
+          <Input label={t.auth.password} type="password" value={form.password} onChange={(e) => setForm((f) => ({ ...f, password: e.target.value }))} required dir="ltr" />
+          <Input label={t.auth.confirmPassword} type="password" value={form.confirmPassword} onChange={(e) => setForm((f) => ({ ...f, confirmPassword: e.target.value }))} required dir="ltr" />
+          <Button type="submit" loading={loading} className="w-full" size="lg">{t.auth.createAccount}</Button>
+          <p className="text-center text-sm text-slate-500">{t.auth.haveAccount} <Link href="/login" className="font-bold text-cyan-600">{t.auth.signIn}</Link></p>
         </form>
       </div>
     </div>

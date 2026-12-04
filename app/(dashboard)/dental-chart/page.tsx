@@ -11,8 +11,10 @@ import { DentalChart, type ToothUpdatePayload } from "@/components/dental/dental
 import { Button } from "@/components/ui/button";
 import type { Patient, ToothRecord, Treatment } from "@/lib/types/database";
 import { ExternalLink, FileSignature, Smile, User } from "lucide-react";
+import { useLocale } from "@/lib/i18n/locale";
 
 function DentalChartPageContent() {
+  const { t } = useLocale();
   const { clinic, loading: clinicLoading } = useClinic();
   const searchParams = useSearchParams();
   const supabase = createClient();
@@ -86,17 +88,17 @@ function DentalChartPageContent() {
   return (
     <div>
       <PageHeader
-        title="المخطط السني"
-        description="odontogram احترافي بنظام FDI — تسجيل سريع وتفاصيل سريرية دقيقة"
+        title={t.dental.title}
+        description={t.dental.description}
         badge={
           <span className="rounded-full bg-cyan-100 px-3 py-1 text-xs font-black text-cyan-700">
-            FDI · ISO 3950
+            {t.dental.fdiBadge}
           </span>
         }
         action={
           <Link href={`/consent-forms${selectedPatient ? `?patient=${selectedPatient}` : ""}`}>
             <Button variant="ghost" size="sm">
-              <FileSignature size={16} /> استمارة موافقة
+              <FileSignature size={16} /> {t.clinical.consentLink}
             </Button>
           </Link>
         }
@@ -107,11 +109,11 @@ function DentalChartPageContent() {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
             <div className="flex-1">
               <Select
-                label="اختر المريض"
+                label={t.dental.selectPatient}
                 value={selectedPatient}
                 onChange={(e) => setSelectedPatient(e.target.value)}
                 options={[
-                  { value: "", label: "اختر مريضاً..." },
+                  { value: "", label: t.dental.pickPatient },
                   ...patients.map((p) => ({ value: p.id, label: `${p.full_name} — #${p.file_number}` })),
                 ]}
               />
@@ -120,7 +122,7 @@ function DentalChartPageContent() {
               <Link href={`/patients/${selectedPatientData.id}`}>
                 <Button variant="ghost" size="sm">
                   <ExternalLink size={14} className="ml-1 inline" />
-                  ملف المريض
+                  {t.dental.patientFile}
                 </Button>
               </Link>
             )}
@@ -148,10 +150,9 @@ function DentalChartPageContent() {
             <div className="mb-6 flex h-24 w-24 items-center justify-center rounded-3xl bg-gradient-to-br from-cyan-100 to-cyan-50 shadow-inner">
               <Smile size={44} className="text-cyan-600" />
             </div>
-            <h3 className="text-xl font-black text-slate-800">ابدأ الفحص السني</h3>
+            <h3 className="text-xl font-black text-slate-800">{t.dental.startExam}</h3>
             <p className="mt-2 max-w-md text-sm text-slate-500">
-              اختر مريضاً من القائمة أعلاه لعرض مخططه السني التفاعلي — يمكنك التسجيل السريع أو تعديل
-              الأسطح والملاحظات لكل سن
+              {t.dental.pickPatientHint}
             </p>
           </div>
         </Card>
@@ -159,7 +160,7 @@ function DentalChartPageContent() {
         <Card>
           <div className="flex flex-col items-center justify-center py-24">
             <div className="mb-4 h-10 w-10 animate-spin rounded-full border-4 border-cyan-200 border-t-cyan-600" />
-            <p className="text-sm font-medium text-slate-500">جاري تحميل المخطط...</p>
+            <p className="text-sm font-medium text-slate-500">{t.dental.loadingChart}</p>
           </div>
         </Card>
       ) : (

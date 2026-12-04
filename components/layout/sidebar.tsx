@@ -144,7 +144,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             </div>
           )}
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-bold text-white">{clinic?.name ?? "عيادتي"}</p>
+            <p className="truncate text-sm font-bold text-white">{clinic?.name ?? t.myClinic}</p>
             <p className="text-[10px]" style={{ color: spec.theme.accentLight }}>{spec.label_ar}</p>
           </div>
         </div>

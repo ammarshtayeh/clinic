@@ -34,13 +34,13 @@ export default function AppointmentsPage() {
   const updateStatus = async (id: string, status: string, label: string) => {
     await supabase.from("appointments").update({ status }).eq("id", id);
     setAppointments((prev) => prev.map((a) => (a.id === id ? { ...a, status: status as Appointment["status"] } : a)));
-    toast.success(`تم: ${label}`);
+    toast.success(`${t.appointments.updated}: ${label}`);
   };
 
   const nextAction: Record<string, { status: string; label: string } | null> = {
-    scheduled: { status: "confirmed", label: "تأكيد" },
-    confirmed: { status: "checked_in", label: "وصل" },
-    checked_in: { status: "completed", label: "إكمال" },
+    scheduled: { status: "confirmed", label: t.appointments.confirm },
+    confirmed: { status: "checked_in", label: t.appointments.arrived },
+    checked_in: { status: "completed", label: t.appointments.complete },
   };
 
   return (

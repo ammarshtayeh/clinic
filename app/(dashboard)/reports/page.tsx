@@ -31,8 +31,8 @@ export default function ReportsPage() {
     ]).then(([patients, appointments, invoices, treatments]) => {
       const invData = invoices.data ?? [];
       const procMap: Record<string, number> = {};
-      (treatments.data ?? []).forEach((t) => {
-        const name = ((t.procedure as unknown) as { name_ar: string } | null)?.name_ar ?? "أخرى";
+      (treatments.data ?? []).forEach((row) => {
+        const name = ((row.procedure as unknown) as { name_ar: string } | null)?.name_ar ?? t.reports.other;
         procMap[name] = (procMap[name] ?? 0) + 1;
       });
       setData({
@@ -71,8 +71,8 @@ export default function ReportsPage() {
     <div>
       <PageHeader
         title={t.reports.title}
-        description={`إحصائيات ${monthLabel}`}
-        action={<button type="button" onClick={exportCsv} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-slate-700 shadow-sm hover:bg-slate-50">تصدير CSV</button>}
+        description={`${t.reports.statsOf} ${monthLabel}`}
+        action={<button type="button" onClick={exportCsv} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-slate-700 shadow-sm hover:bg-slate-50">{t.reports.exportCsv}</button>}
       />
 
       {loading ? (
@@ -82,15 +82,15 @@ export default function ReportsPage() {
       ) : (
         <>
           <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <StatCard label="إجمالي المرضى" value={data.totalPatients} icon={<Users size={22} />} glow="#06b6d4" />
-            <StatCard label="مواعيد الشهر" value={data.monthAppointments} icon={<Calendar size={22} />} glow="#8b5cf6" />
-            <StatCard label="إيرادات الشهر" value={`${data.monthRevenue} ₪`} icon={<TrendingUp size={22} />} glow="#10b981" />
-            <StatCard label="فواتير الشهر" value={data.monthInvoices} icon={<FileText size={22} />} glow="#f59e0b" />
+            <StatCard label={t.reports.totalPatients} value={data.totalPatients} icon={<Users size={22} />} glow="#06b6d4" />
+            <StatCard label={t.reports.monthAppts} value={data.monthAppointments} icon={<Calendar size={22} />} glow="#8b5cf6" />
+            <StatCard label={t.reports.monthRevenue} value={`${data.monthRevenue} ₪`} icon={<TrendingUp size={22} />} glow="#10b981" />
+            <StatCard label={t.reports.monthInvoices} value={data.monthInvoices} icon={<FileText size={22} />} glow="#f59e0b" />
           </div>
 
-          <Card title="أكثر الإجراءات هذا الشهر">
+          <Card title={t.reports.topProcedures}>
             {data.topProcedures.length === 0 ? (
-              <p className="py-8 text-center text-sm text-slate-400">لا توجد بيانات</p>
+              <p className="py-8 text-center text-sm text-slate-400">{t.empty}</p>
             ) : (
               <div className="space-y-3">
                 {data.topProcedures.map((p, i) => (

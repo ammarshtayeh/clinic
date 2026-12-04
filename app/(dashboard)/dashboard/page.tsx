@@ -7,7 +7,7 @@ import { PageHeader } from "@/components/ui/card";
 import { StatSkeleton } from "@/components/ui/dialog";
 import { format, addDays } from "date-fns";
 import {
-  APPOINTMENT_STATUS_LABELS, type AppointmentStatus, type Invoice,
+  appointmentStatusLabel, type AppointmentStatus, type Invoice,
 } from "@/lib/types/database";
 import { getSpecialty } from "@/lib/specialties/registry";
 import { useLocale } from "@/lib/i18n/locale";
@@ -71,12 +71,12 @@ export default function DashboardPage() {
     allAppointments.forEach((a) => { counts[a.status] = (counts[a.status] ?? 0) + 1; });
     return Object.entries(counts)
       .map(([status, value]) => ({
-        label: APPOINTMENT_STATUS_LABELS[status as AppointmentStatus] ?? status,
+        label: appointmentStatusLabel(status as AppointmentStatus, locale),
         value,
         color: STATUS_COLORS[status] ?? "#94a3b8",
       }))
       .sort((a, b) => b.value - a.value);
-  }, [allAppointments]);
+  }, [allAppointments, locale]);
 
   const weekBars = useMemo(() => {
     const today = new Date();

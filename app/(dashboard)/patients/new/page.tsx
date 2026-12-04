@@ -9,8 +9,10 @@ import { Input, Textarea, Select } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/lib/toast-store";
 import { logAudit } from "@/lib/audit";
+import { useLocale } from "@/lib/i18n/locale";
 
 export default function NewPatientPage() {
+  const { t } = useLocale();
   const { clinic } = useClinic();
   const router = useRouter();
   const supabase = createClient();
@@ -43,7 +45,7 @@ export default function NewPatientPage() {
 
   return (
     <div>
-      <PageHeader title="مريض جديد" description="إضافة مريض جديد للعيادة" />
+      <PageHeader title={t.patients.add} description={t.patients.newDescription} />
       <Card>
         <form onSubmit={handleSubmit} className="mx-auto max-w-2xl space-y-4">
           <Input label="الاسم الكامل *" value={form.full_name} onChange={(e) => update("full_name", e.target.value)} required />

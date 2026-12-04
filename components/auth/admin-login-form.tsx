@@ -33,7 +33,7 @@ export function AdminLoginForm() {
           body: JSON.stringify({ email, password }),
         });
         if (!res.ok) {
-          setError("بيانات الدخول غير صحيحة — Super Admin فقط");
+          setError(t.admin.invalidCredsAdmin);
           setLoading(false);
           return;
         }
@@ -41,7 +41,7 @@ export function AdminLoginForm() {
         const supabase = createClient();
         const { error: authError } = await supabase.auth.signInWithPassword({ email, password });
         if (authError) {
-          setError("بيانات الدخول غير صحيحة");
+          setError(t.admin.invalidCreds);
           setLoading(false);
           return;
         }
@@ -49,7 +49,7 @@ export function AdminLoginForm() {
       router.push("/admin");
       router.refresh();
     } catch {
-      setError("حدث خطأ — حاول مجدداً");
+      setError(t.admin.errorRetry);
       setLoading(false);
     }
   };
@@ -76,15 +76,15 @@ export function AdminLoginForm() {
 
         <div>
           <h2 className="text-4xl font-black leading-tight text-white">
-            تحكم كامل<br />
-            <span className="text-amber-400">بالمنصة</span>
+            {t.admin.fullControl}<br />
+            <span className="text-amber-400">{t.admin.fullControlAccent}</span>
           </h2>
           <p className="mt-4 max-w-md text-slate-400">{BRAND.adminPortal.subtitle}</p>
           <div className="mt-10 space-y-3">
             {[
-              { icon: Building2, label: "إنشاء العيادات وبيع الحسابات" },
-              { icon: BarChart3, label: "إدارة الاشتراكات والمقاعد" },
-              { icon: Lock, label: "مدير نظام مستقل · غير مرتبط بعيادة" },
+              { icon: Building2, label: t.admin.createClinics },
+              { icon: BarChart3, label: t.admin.manageSubs },
+              { icon: Lock, label: t.admin.independentAdmin },
             ].map(({ icon: Icon, label }) => (
               <div key={label} className="flex items-center gap-3 rounded-2xl border border-amber-500/10 bg-amber-500/5 px-4 py-3">
                 <Icon size={18} className="text-amber-400" />
@@ -94,7 +94,7 @@ export function AdminLoginForm() {
           </div>
         </div>
 
-        <p className="text-xs text-slate-600">Platform Console · {BRAND.domain}</p>
+        <p className="text-xs text-slate-600">{t.admin.platformConsole} · {BRAND.domain}</p>
       </div>
 
       <div className="flex flex-1 items-center justify-center p-6">
@@ -124,21 +124,21 @@ export function AdminLoginForm() {
               {error && (
                 <div className="rounded-2xl bg-rose-500/10 px-4 py-3 text-sm font-medium text-rose-400">{error}</div>
               )}
-              <Input label="البريد الإلكتروني" type="email" value={email} onChange={(e) => setEmail(e.target.value)} required dir="ltr" className="!bg-slate-800 !border-slate-700 !text-white" />
-              <Input label="كلمة المرور" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required dir="ltr" className="!bg-slate-800 !border-slate-700 !text-white" />
-              <Button type="submit" loading={loading} className="gold-button w-full" size="lg">دخول Admin</Button>
+              <Input label={t.auth.email} type="email" value={email} onChange={(e) => setEmail(e.target.value)} required dir="ltr" className="!bg-slate-800 !border-slate-700 !text-white" />
+              <Input label={t.auth.password} type="password" value={password} onChange={(e) => setPassword(e.target.value)} required dir="ltr" className="!bg-slate-800 !border-slate-700 !text-white" />
+              <Button type="submit" loading={loading} className="gold-button w-full" size="lg">{t.auth.adminEntry}</Button>
 
               {isMockMode() && (
                 <div className="rounded-2xl border border-amber-500/20 bg-amber-500/5 p-4 text-xs text-amber-200/90">
-                  <p className="mb-1 font-black">حساب Admin تجريبي:</p>
+                  <p className="mb-1 font-black">{t.admin.demoAdmin}</p>
                   <p dir="ltr">{MOCK_ACCOUNTS.admin.email} / {MOCK_ACCOUNTS.admin.password}</p>
                 </div>
               )}
             </form>
 
             <p className="mt-6 text-center text-xs text-slate-500">
-              طبيب أو موظف عيادة؟{" "}
-              <Link href="/login" className="font-bold text-cyan-400 hover:underline">دخول العيادة</Link>
+              {t.admin.staffPortalPrompt}{" "}
+              <Link href="/login" className="font-bold text-cyan-400 hover:underline">{t.auth.signInClinic}</Link>
             </p>
           </div>
         </div>

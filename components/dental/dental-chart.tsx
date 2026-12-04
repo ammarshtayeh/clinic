@@ -14,11 +14,12 @@ import {
 } from "@/lib/dental/fdi";
 import { OdontogramCanvas } from "@/components/dental/odontogram-canvas";
 import {
-  TOOTH_CONDITION_COLORS, TOOTH_CONDITION_LABELS,
+  TOOTH_CONDITION_COLORS, toothConditionLabel,
   type ToothCondition, type ToothRecord,
 } from "@/lib/types/database";
 import { Textarea } from "@/components/ui/input";
 import { toast } from "@/lib/toast-store";
+import { useLocale } from "@/lib/i18n/locale";
 
 const CONDITION_ICONS: Partial<Record<ToothCondition, React.ReactNode>> = {
   healthy: <Heart size={14} />,
@@ -58,6 +59,7 @@ function SurfacePicker({
   onChange: (s: SurfaceCode[]) => void;
   condition: ToothCondition;
 }) {
+  const { t, locale } = useLocale();
   if (condition === "healthy" || condition === "missing") return null;
 
   const toggle = (code: SurfaceCode) => {
@@ -83,7 +85,7 @@ function SurfacePicker({
 
   return (
     <div className="mt-4">
-      <p className="mb-2 text-xs font-bold text-slate-500">أسطح السن المتأثرة</p>
+      <p className="mb-2 text-xs font-bold text-slate-500">{t.dental.surfaces}</p>
       <div className="grid grid-cols-3 gap-1.5 max-w-[200px] mx-auto">
         <div />
         {btn("B", "col-start-2")}
@@ -100,6 +102,7 @@ function SurfacePicker({
 }
 
 function ChartStats({ records }: { records: ToothRecord[] }) {
+  const { t, locale } = useLocale();
   const stats = useMemo(() => {
     const map = new Map(records.map((r) => [r.tooth_number, r.condition]));
     let healthy = 0, issues = 0, missing = 0, charted = records.length;
@@ -113,10 +116,10 @@ function ChartStats({ records }: { records: ToothRecord[] }) {
   }, [records]);
 
   const items = [
-    { label: "سليم", value: stats.healthy, color: "#22c55e" },
-    { label: "يحتاج علاج", value: stats.issues, color: "#f97316" },
-    { label: "مفقود", value: stats.missing, color: "#94a3b8" },
-    { label: "مسجّل", value: stats.charted, color: "#06b6d4" },
+    { label: t.dental.healthy, value: stats.healthy, color: "#22c55e" },
+    { label: t.dental.needsTreatment, value: stats.issues, color: "#f97316" },
+    { label: t.dental.missing, value: stats.missing, color: "#94a3b8" },
+    { label: t.dental.charted, value: stats.charted, color: "#06b6d4" },
   ];
 
   return (
@@ -132,6 +135,7 @@ function ChartStats({ records }: { records: ToothRecord[] }) {
 }
 
 export function DentalChart({ records, onUpdate, treatments = [] }: DentalChartProps) {
+  const { t, locale } = useLocale();
   const [selectedTooth, setSelectedTooth] = useState<number | null>(null);
   const [activeCondition, setActiveCondition] = useState<ToothCondition | null>(null);
   const [editCondition, setEditCondition] = useState<ToothCondition>("healthy");
@@ -174,7 +178,7 @@ export function DentalChart({ records, onUpdate, treatments = [] }: DentalChartP
           surfaces: null,
           notes: selectedRecord?.notes ?? null,
         });
-        toast.success(`تم تسجيل ${TOOTH_CONDITION_LABELS[activeCondition]} على السن ${num}`);
+        toast.success(`${t.dental.recorded} ${toothConditionLabel(activeCondition, locale)} · ${num}`);
         setSelectedTooth(num);
       } finally {
         setSaving(false);
@@ -194,7 +198,7 @@ export function DentalChart({ records, onUpdate, treatments = [] }: DentalChartP
         surfaces: editSurfaces.length ? serializeSurfaces(editSurfaces) : null,
         notes: editNotes.trim() || null,
       });
-      toast.success(`تم حفظ السن ${selectedTooth}`);
+      toast.success(`${t.dental.saved} ${selectedTooth}`);
     } finally {
       setSaving(false);
     }
@@ -223,7 +227,7 @@ export function DentalChart({ records, onUpdate, treatments = [] }: DentalChartP
             >
               <option value="all">الكل</option>
               {CONDITIONS.map((c) => (
-                <option key={c} value={c}>{TOOTH_CONDITION_LABELS[c]}</option>
+                <option key={c} value={c}>{toothConditionLabel(c, locale)}</option>
               ))}
             </select>
           </div>
@@ -245,7 +249,7 @@ export function DentalChart({ records, onUpdate, treatments = [] }: DentalChartP
               <span className="flex h-5 w-5 items-center justify-center rounded-md bg-black/10">
                 {CONDITION_ICON_NODE(c)}
               </span>
-              {TOOTH_CONDITION_LABELS[c]}
+              {toothConditionLabel(c, locale)}
             </button>
           ))}
         </div>
@@ -308,7 +312,7 @@ export function DentalChart({ records, onUpdate, treatments = [] }: DentalChartP
                       )}
                       style={editCondition === c ? { background: TOOTH_CONDITION_COLORS[c] } : undefined}
                     >
-                      {TOOTH_CONDITION_LABELS[c]}
+                      {toothConditionLabel(c, locale)}
                     </button>
                   ))}
                 </div>
@@ -356,7 +360,7 @@ export function DentalChart({ records, onUpdate, treatments = [] }: DentalChartP
         {CONDITIONS.map((c) => (
           <div key={c} className="flex items-center gap-1.5 text-[11px] font-semibold text-slate-600">
             <span className="h-2.5 w-2.5 rounded-full ring-1 ring-black/5" style={{ background: TOOTH_CONDITION_COLORS[c] }} />
-            {TOOTH_CONDITION_LABELS[c]}
+            {toothConditionLabel(c, locale)}
           </div>
         ))}
         <span className="text-[10px] text-slate-400">· نظام FDI الدولي</span>
