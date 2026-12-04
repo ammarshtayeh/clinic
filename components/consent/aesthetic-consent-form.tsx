@@ -5,6 +5,7 @@ import clsx from "clsx";
 import { Printer, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toast } from "@/lib/toast-store";
+import { useLocale } from "@/lib/i18n/locale";
 import {
   AestheticConsentData, MEDICAL_CONDITIONS, MEDICAL_EXTRA, MEDICATION_QUESTIONS,
   SKIN_CONCERNS, PREVIOUS_TREATMENTS, SKIN_TYPES, SKINCARE_PRODUCTS, LIFESTYLE_QUESTIONS,
@@ -114,6 +115,7 @@ interface Props {
 }
 
 export function AestheticConsentForm({ initial, onSave, saving }: Props) {
+  const { t, locale } = useLocale();
   const [data, setData] = useState<AestheticConsentData>(() => ({
     ...initial,
     patient_sign_date: initial.patient_sign_date ?? "",
@@ -137,17 +139,22 @@ export function AestheticConsentForm({ initial, onSave, saving }: Props) {
   const age = useMemo(() => calcAge(data.date_of_birth), [data.date_of_birth]);
 
   const handleSave = async () => {
-    if (!data.full_name.trim()) { toast.error("أدخل اسم المريض"); return; }
-    if (!data.consent_acknowledged) { toast.error("يجب تأكيد الموافقة"); return; }
+    if (!data.full_name.trim()) { toast.error(t.required); return; }
+    if (!data.consent_acknowledged) { toast.error(t.required); return; }
     await onSave({ ...data, age: age || data.age });
   };
 
   return (
-    <div className="consent-print-area mx-auto max-w-2xl bg-[#0a0a0a] px-5 py-8 text-white shadow-2xl md:px-10 md:py-10">
-      {/* Toolbar — not part of print reference */}
-      <div className="mb-6 flex justify-end gap-2 no-print">
-        <Button variant="ghost" size="sm" onClick={() => window.print()}><Printer size={16} /> طباعة</Button>
-        <Button size="sm" loading={saving} onClick={handleSave} className="!bg-white !text-black"><Save size={16} /> حفظ</Button>
+    <div className="consent-print-area mx-auto max-w-2xl bg-[#0a0a0a] px-5 py-8 text-white shadow-2xl md:px-10 md:py-10" dir={locale === "ar" ? "rtl" : "ltr"}>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 no-print">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-widest text-pink-400">Consent Form</p>
+          <h1 className="text-xl font-black md:text-2xl">{t.consent.aestheticTitle}</h1>
+        </div>
+        <div className="flex gap-2">
+          <Button variant="ghost" size="sm" onClick={() => window.print()}><Printer size={16} /> {t.print}</Button>
+          <Button size="sm" loading={saving} onClick={handleSave} className="!bg-white !text-black"><Save size={16} /> {t.save}</Button>
+        </div>
       </div>
 
       {/* Header — matches image 1: Clinic Name + Date only */}

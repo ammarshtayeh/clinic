@@ -3,31 +3,37 @@
 import { useMemo, useState } from "react";
 import { Plus, Trash2, Save, MapPin, PenLine } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { useLocale } from "@/lib/i18n/locale";
+import type { Locale } from "@/lib/i18n/messages";
 import clsx from "clsx";
 
 /** Face / body regions that support multi-point injections */
 const REGIONS = [
-  { key: "forehead", ar: "الجبهة", multi: true, defaultPoints: ["وسط", "يمين", "يسار"] },
-  { key: "glabella", ar: "بين الحاجبين (الجلابيلا)", multi: true, defaultPoints: ["وسط", "يمين", "يسار"] },
-  { key: "crows_feet_r", ar: "حول العين يمين", multi: true, defaultPoints: ["علوي", "أوسط", "سفلي"] },
-  { key: "crows_feet_l", ar: "حول العين يسار", multi: true, defaultPoints: ["علوي", "أوسط", "سفلي"] },
-  { key: "cheeks", ar: "الخدود", multi: true, defaultPoints: ["يمين", "يسار"] },
-  { key: "lips", ar: "الشفاه", multi: true, defaultPoints: ["علوي", "سفلي", "زوايا"] },
-  { key: "chin", ar: "الذقن", multi: true, defaultPoints: ["وسط"] },
-  { key: "jawline", ar: "خط الفك", multi: true, defaultPoints: ["يمين", "يسار"] },
-  { key: "neck", ar: "الرقبة", multi: true, defaultPoints: ["يمين", "يسار", "وسط"] },
-  { key: "nose", ar: "الأنف", multi: true, defaultPoints: ["جسر", "طرف"] },
-  { key: "temples", ar: "الصدغين", multi: true, defaultPoints: ["يمين", "يسار"] },
+  { key: "forehead", ar: "الجبهة", en: "Forehead", multi: true, defaultPoints: ["وسط", "يمين", "يسار"] },
+  { key: "glabella", ar: "بين الحاجبين (الجلابيلا)", en: "Glabella", multi: true, defaultPoints: ["وسط", "يمين", "يسار"] },
+  { key: "crows_feet_r", ar: "حول العين يمين", en: "Crow's feet (right)", multi: true, defaultPoints: ["علوي", "أوسط", "سفلي"] },
+  { key: "crows_feet_l", ar: "حول العين يسار", en: "Crow's feet (left)", multi: true, defaultPoints: ["علوي", "أوسط", "سفلي"] },
+  { key: "cheeks", ar: "الخدود", en: "Cheeks", multi: true, defaultPoints: ["يمين", "يسار"] },
+  { key: "lips", ar: "الشفاه", en: "Lips", multi: true, defaultPoints: ["علوي", "سفلي", "زوايا"] },
+  { key: "chin", ar: "الذقن", en: "Chin", multi: true, defaultPoints: ["وسط"] },
+  { key: "jawline", ar: "خط الفك", en: "Jawline", multi: true, defaultPoints: ["يمين", "يسار"] },
+  { key: "neck", ar: "الرقبة", en: "Neck", multi: true, defaultPoints: ["يمين", "يسار", "وسط"] },
+  { key: "nose", ar: "الأنف", en: "Nose", multi: true, defaultPoints: ["جسر", "طرف"] },
+  { key: "temples", ar: "الصدغين", en: "Temples", multi: true, defaultPoints: ["يمين", "يسار"] },
 ] as const;
 
 const PROCEDURES = [
-  { key: "botox", ar: "بوتوكس" },
-  { key: "filler", ar: "فيلر" },
-  { key: "skinbooster", ar: "سكين بوستر" },
-  { key: "laser", ar: "ليزر" },
-  { key: "peel", ar: "تقشير" },
-  { key: "other", ar: "أخرى" },
+  { key: "botox", ar: "بوتوكس", en: "Botox" },
+  { key: "filler", ar: "فيلر", en: "Filler" },
+  { key: "skinbooster", ar: "سكين بوستر", en: "Skin booster" },
+  { key: "laser", ar: "ليزر", en: "Laser" },
+  { key: "peel", ar: "تقشير", en: "Peel" },
+  { key: "other", ar: "أخرى", en: "Other" },
 ] as const;
+
+function regionDisplayLabel(_key: string, ar: string, en: string, locale: Locale) {
+  return locale === "ar" ? ar : en;
+}
 
 /** Map region → approximate face SVG hotspot (viewBox 0 0 200 280) */
 const FACE_HOTSPOTS: Record<string, { cx: number; cy: number; r: number }> = {
@@ -69,20 +75,34 @@ export interface CosmeticPlanData {
 
 function regionMeta(key: string, custom: string[]) {
   const found = REGIONS.find((r) => r.key === key);
-  if (found) return { key: found.key, ar: found.ar, multi: found.multi, defaultPoints: [...found.defaultPoints] };
+  if (found) {
+    return {
+      key: found.key,
+      ar: found.ar,
+      en: found.en,
+      multi: found.multi,
+      defaultPoints: [...found.defaultPoints],
+    };
+  }
   if (custom.includes(key) || key.startsWith("custom:")) {
     const label = key.startsWith("custom:") ? key.slice(7) : key;
-    return { key, ar: label, multi: true, defaultPoints: ["نقطة 1"] };
+    return { key, ar: label, en: label, multi: true, defaultPoints: ["1"] };
   }
-  return { key, ar: key, multi: true, defaultPoints: ["نقطة 1"] };
+  return { key, ar: key, en: key, multi: true, defaultPoints: ["1"] };
 }
 
-function emptySite(region: string, pointLabel: string, custom: string[] = [], procedure = "botox"): InjectionSite {
+function emptySite(
+  region: string,
+  pointLabel: string,
+  custom: string[] = [],
+  procedure = "botox",
+  locale: Locale = "ar",
+): InjectionSite {
   const meta = regionMeta(region, custom);
   return {
     id: crypto.randomUUID(),
     region: meta.key,
-    region_label: meta.ar,
+    region_label: regionDisplayLabel(meta.key, meta.ar, meta.en, locale),
     point_label: pointLabel,
     procedure,
     product: "",
@@ -135,6 +155,7 @@ export function CosmeticPlan({
   onSave: (data: CosmeticPlanData) => Promise<void>;
   saving?: boolean;
 }) {
+  const { t, locale } = useLocale();
   const [data, setData] = useState<CosmeticPlanData>(() => normalizeInitial(initial));
   const [customName, setCustomName] = useState("");
   const [activeProcedure, setActiveProcedure] = useState("botox");
@@ -152,11 +173,11 @@ export function CosmeticPlan({
   const addPoint = (regionKey: string, pointLabel?: string) => {
     const meta = regionMeta(regionKey, data.custom_regions);
     const existing = sitesByRegion[regionKey] ?? [];
-    const label = pointLabel ?? `نقطة ${existing.length + 1}`;
+    const label = pointLabel ?? `${t.cosmetic.pointN} ${existing.length + 1}`;
     setData((d) => ({
       ...d,
       freeform_mode: false,
-      sites: [...d.sites, emptySite(regionKey, label, d.custom_regions, activeProcedure)],
+      sites: [...d.sites, emptySite(regionKey, label, d.custom_regions, activeProcedure, locale)],
     }));
   };
 
@@ -168,13 +189,13 @@ export function CosmeticPlan({
       addPoint(regionKey);
       return;
     }
-    const points = meta.defaultPoints.length ? meta.defaultPoints : ["نقطة 1"];
+    const points = meta.defaultPoints.length ? meta.defaultPoints : [`${t.cosmetic.pointN} 1`];
     setData((d) => ({
       ...d,
       freeform_mode: false,
       sites: [
         ...d.sites,
-        ...points.map((p) => emptySite(regionKey, p, d.custom_regions, activeProcedure)),
+        ...points.map((p) => emptySite(regionKey, p, d.custom_regions, activeProcedure, locale)),
       ],
     }));
   };
@@ -196,14 +217,17 @@ export function CosmeticPlan({
       ...d,
       custom_regions: d.custom_regions.includes(key) ? d.custom_regions : [...d.custom_regions, key],
       freeform_mode: false,
-      sites: [...d.sites, emptySite(key, "نقطة 1", [...d.custom_regions, key], activeProcedure)],
+      sites: [...d.sites, emptySite(key, `${t.cosmetic.pointN} 1`, [...d.custom_regions, key], activeProcedure, locale)],
     }));
     setCustomName("");
   };
 
   const allRegionButtons = [
-    ...REGIONS.map((r) => ({ key: r.key, ar: r.ar })),
-    ...data.custom_regions.map((k) => ({ key: k, ar: k.replace(/^custom:/, "") })),
+    ...REGIONS.map((r) => ({ key: r.key, ar: r.ar, en: r.en })),
+    ...data.custom_regions.map((k) => {
+      const label = k.replace(/^custom:/, "");
+      return { key: k, ar: label, en: label };
+    }),
   ];
 
   return (
@@ -216,7 +240,7 @@ export function CosmeticPlan({
           className={clsx("inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold", !data.freeform_mode ? "text-white" : "bg-slate-100 text-slate-600")}
           style={!data.freeform_mode ? { background: accent } : undefined}
         >
-          <MapPin size={12} /> خريطة حقن متعددة النقاط
+          <MapPin size={12} /> {t.cosmetic.mapMode}
         </button>
         <button
           type="button"
@@ -224,19 +248,19 @@ export function CosmeticPlan({
           className={clsx("inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold", data.freeform_mode ? "text-white" : "bg-slate-100 text-slate-600")}
           style={data.freeform_mode ? { background: accent } : undefined}
         >
-          <PenLine size={12} /> ملاحظات يدوية فقط
+          <PenLine size={12} /> {t.cosmetic.freeformMode}
         </button>
       </div>
 
       {data.freeform_mode ? (
         <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900">
-          <h3 className="mb-2 text-sm font-black text-slate-800 dark:text-slate-100">ملاحظات الدكتورة (بدون نقاط إلزامية)</h3>
-          <p className="mb-3 text-xs text-slate-500">اتركِ الخطة فارغة واكتبي ما تريدين — لا حاجة لتحديد مناطق.</p>
+          <h3 className="mb-2 text-sm font-black text-slate-800 dark:text-slate-100">{t.cosmetic.doctorNotes}</h3>
+          <p className="mb-3 text-xs text-slate-500">{t.cosmetic.freeformHint}</p>
           <textarea
             value={data.freeform_notes}
             onChange={(e) => setData({ ...data, freeform_notes: e.target.value })}
             rows={8}
-            placeholder="مثال: بوتوكس جلابيلا ٣ نقاط حسب تقييم اليوم، وحدات حسب الاستجابة السابقة..."
+            placeholder={t.cosmetic.freeformPlaceholder}
             className="w-full rounded-2xl border border-slate-200 px-3 py-3 text-sm dark:border-slate-700 dark:bg-slate-950"
           />
         </div>
@@ -246,16 +270,18 @@ export function CosmeticPlan({
             {/* Interactive face map */}
             <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900">
               <div className="mb-2 flex items-center justify-between">
-                <h3 className="text-sm font-black text-slate-800 dark:text-slate-100">خريطة الوجه</h3>
+                <h3 className="text-sm font-black text-slate-800 dark:text-slate-100">{t.cosmetic.faceMap}</h3>
                 <select
                   value={activeProcedure}
                   onChange={(e) => setActiveProcedure(e.target.value)}
                   className="rounded-lg border border-slate-200 px-2 py-1 text-[11px] font-bold dark:border-slate-700 dark:bg-slate-950"
                 >
-                  {PROCEDURES.map((p) => <option key={p.key} value={p.key}>{p.ar}</option>)}
+                  {PROCEDURES.map((p) => (
+                    <option key={p.key} value={p.key}>{locale === "ar" ? p.ar : p.en}</option>
+                  ))}
                 </select>
               </div>
-              <p className="mb-2 text-[11px] text-slate-500">اضغطي منطقة لإضافة نقاط الحقن (الجلابيلا تضيف عدة نقاط).</p>
+              <p className="mb-2 text-[11px] text-slate-500">{t.cosmetic.clickHint}</p>
               <svg viewBox="0 0 200 280" className="mx-auto w-full max-w-[240px]">
                 {/* Face outline */}
                 <ellipse cx="100" cy="120" rx="70" ry="90" fill="#fdf2f8" stroke="#f9a8d4" strokeWidth="2" />
@@ -311,13 +337,13 @@ export function CosmeticPlan({
                   <circle cx="152" cy="170" r="11" fill={selectedRegions.includes("jawline") ? accent : "transparent"} fillOpacity={0.3} stroke={accent} strokeWidth="1.5" strokeDasharray="3 2" />
                 </g>
               </svg>
-              <p className="mt-2 text-center text-[10px] text-slate-400">الأرقام = عدد نقاط الحقن في المنطقة</p>
+              <p className="mt-2 text-center text-[10px] text-slate-400">{t.cosmetic.pointsCount}</p>
             </div>
 
             {/* Region chips + custom */}
             <div className="space-y-4">
               <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900">
-                <h3 className="mb-3 text-sm font-black text-slate-800 dark:text-slate-100">المناطق / إضافة نقاط</h3>
+                <h3 className="mb-3 text-sm font-black text-slate-800 dark:text-slate-100">{t.cosmetic.regions}</h3>
                 <div className="flex flex-wrap gap-2">
                   {allRegionButtons.map((z) => {
                     const count = sitesByRegion[z.key]?.length ?? 0;
@@ -329,9 +355,9 @@ export function CosmeticPlan({
                         onClick={() => addDefaultCluster(z.key)}
                         className="rounded-full px-3 py-1.5 text-xs font-bold transition"
                         style={on ? { background: accent, color: "#fff" } : { background: "#f1f5f9", color: "#475569" }}
-                        title="اضغط لإضافة نقاط حقن"
+                        title={t.cosmetic.clickHint}
                       >
-                        {z.ar}{count > 0 ? ` · ${count}` : ""}
+                        {locale === "ar" ? z.ar : z.en}{count > 0 ? ` · ${count}` : ""}
                       </button>
                     );
                   })}
@@ -340,11 +366,11 @@ export function CosmeticPlan({
                   <input
                     value={customName}
                     onChange={(e) => setCustomName(e.target.value)}
-                    placeholder="منطقة مخصصة..."
+                    placeholder={t.cosmetic.customRegion}
                     className="min-w-0 flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm dark:border-slate-700 dark:bg-slate-950"
                     onKeyDown={(e) => { if (e.key === "Enter") { e.preventDefault(); addCustomRegion(); } }}
                   />
-                  <Button size="sm" variant="ghost" onClick={addCustomRegion}><Plus size={14} /> مخصصة</Button>
+                  <Button size="sm" variant="ghost" onClick={addCustomRegion}><Plus size={14} /> {t.cosmetic.customAdd}</Button>
                 </div>
               </div>
 
@@ -352,16 +378,16 @@ export function CosmeticPlan({
               <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm dark:border-slate-700 dark:bg-slate-900">
                 <div className="mb-3 flex items-center justify-between">
                   <h3 className="text-sm font-black text-slate-800 dark:text-slate-100">
-                    نقاط الحقن ({data.sites.length})
+                    {t.cosmetic.injectionPoints} ({data.sites.length})
                   </h3>
                   {data.sites.length > 0 && (
-                    <Button size="sm" variant="ghost" onClick={() => setData((d) => ({ ...d, sites: [] }))}>مسح الكل</Button>
+                    <Button size="sm" variant="ghost" onClick={() => setData((d) => ({ ...d, sites: [] }))}>{t.cosmetic.clearAll}</Button>
                   )}
                 </div>
 
                 {data.sites.length === 0 ? (
                   <p className="rounded-2xl bg-slate-50 px-4 py-8 text-center text-sm text-slate-400 dark:bg-slate-800">
-                    لا نقاط بعد — اختاري من الخريطة أو اتركي الخطة فاضية واستخدمي «ملاحظات يدوية»
+                    {t.cosmetic.emptyPoints}
                   </p>
                 ) : (
                   <div className="space-y-4">
@@ -371,15 +397,15 @@ export function CosmeticPlan({
                           <p className="text-xs font-black" style={{ color: accent }}>
                             {sites[0]?.region_label || region}
                             {region === "glabella" && (
-                              <span className="ms-2 font-semibold text-slate-400">· عدة نقاط جلابيلا</span>
+                              <span className="ms-2 font-semibold text-slate-400">· {t.cosmetic.glabellaMulti}</span>
                             )}
                           </p>
                           <div className="flex gap-1">
                             <button type="button" onClick={() => addPoint(region)} className="rounded-lg bg-white px-2 py-1 text-[10px] font-bold text-slate-600 shadow-sm dark:bg-slate-800">
-                              + نقطة
+                              {t.cosmetic.addPoint}
                             </button>
                             <button type="button" onClick={() => clearRegion(region)} className="rounded-lg px-2 py-1 text-[10px] font-bold text-rose-500">
-                              حذف المنطقة
+                              {t.cosmetic.removeRegion}
                             </button>
                           </div>
                         </div>
@@ -389,7 +415,7 @@ export function CosmeticPlan({
                               <input
                                 value={it.point_label}
                                 onChange={(e) => updateSite(it.id, { point_label: e.target.value })}
-                                placeholder="اسم النقطة"
+                                placeholder={t.cosmetic.pointName}
                                 className="rounded-lg border border-slate-200 px-2 py-1.5 text-xs font-bold dark:border-slate-700"
                               />
                               <select
@@ -397,11 +423,13 @@ export function CosmeticPlan({
                                 onChange={(e) => updateSite(it.id, { procedure: e.target.value })}
                                 className="rounded-lg border border-slate-200 px-2 py-1.5 text-xs dark:border-slate-700 dark:bg-slate-950"
                               >
-                                {PROCEDURES.map((p) => <option key={p.key} value={p.key}>{p.ar}</option>)}
+                                {PROCEDURES.map((p) => (
+                                  <option key={p.key} value={p.key}>{locale === "ar" ? p.ar : p.en}</option>
+                                ))}
                               </select>
-                              <input placeholder="المنتج" value={it.product} onChange={(e) => updateSite(it.id, { product: e.target.value })} className="rounded-lg border border-slate-200 px-2 py-1.5 text-xs dark:border-slate-700" />
-                              <input placeholder="الوحدات" value={it.units} onChange={(e) => updateSite(it.id, { units: e.target.value })} className="rounded-lg border border-slate-200 px-2 py-1.5 text-xs dark:border-slate-700" />
-                              <input placeholder="ملاحظات النقطة" value={it.notes} onChange={(e) => updateSite(it.id, { notes: e.target.value })} className="rounded-lg border border-slate-200 px-2 py-1.5 text-xs sm:col-span-2 dark:border-slate-700" />
+                              <input placeholder={t.cosmetic.product} value={it.product} onChange={(e) => updateSite(it.id, { product: e.target.value })} className="rounded-lg border border-slate-200 px-2 py-1.5 text-xs dark:border-slate-700" />
+                              <input placeholder={t.cosmetic.units} value={it.units} onChange={(e) => updateSite(it.id, { units: e.target.value })} className="rounded-lg border border-slate-200 px-2 py-1.5 text-xs dark:border-slate-700" />
+                              <input placeholder={t.cosmetic.pointNotes} value={it.notes} onChange={(e) => updateSite(it.id, { notes: e.target.value })} className="rounded-lg border border-slate-200 px-2 py-1.5 text-xs sm:col-span-2 dark:border-slate-700" />
                               <button type="button" onClick={() => removeSite(it.id)} className="text-rose-500">
                                 <Trash2 size={14} className="mx-auto" />
                               </button>
@@ -422,33 +450,33 @@ export function CosmeticPlan({
         <p className="mb-2 text-xs font-black uppercase tracking-wide text-pink-600">Before / After</p>
         <div className="grid gap-3 sm:grid-cols-2">
           <div className="rounded-2xl border border-dashed border-pink-200 bg-white/80 p-3 text-center text-xs text-slate-400 dark:bg-slate-900">
-            Before — عبر وحدة الملفات
+            {t.cosmetic.beforeViaFiles}
           </div>
           <div className="rounded-2xl border border-dashed border-pink-200 bg-white/80 p-3 text-center text-xs text-slate-400 dark:bg-slate-900">
-            After — عبر وحدة الملفات
+            {t.cosmetic.afterViaFiles}
           </div>
         </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block text-sm">
-          <span className="mb-1 block font-semibold text-slate-600">ملاحظات قبل</span>
+          <span className="mb-1 block font-semibold text-slate-600">{t.cosmetic.beforeNotes}</span>
           <textarea value={data.before_notes} onChange={(e) => setData({ ...data, before_notes: e.target.value })} rows={3} className="w-full rounded-2xl border border-slate-200 px-3 py-2 dark:border-slate-700 dark:bg-slate-900" />
         </label>
         <label className="block text-sm">
-          <span className="mb-1 block font-semibold text-slate-600">ملاحظات بعد</span>
+          <span className="mb-1 block font-semibold text-slate-600">{t.cosmetic.afterNotes}</span>
           <textarea value={data.after_notes} onChange={(e) => setData({ ...data, after_notes: e.target.value })} rows={3} className="w-full rounded-2xl border border-slate-200 px-3 py-2 dark:border-slate-700 dark:bg-slate-900" />
         </label>
         <label className="block text-sm">
-          <span className="mb-1 block font-semibold text-slate-600">التشخيص (اختياري)</span>
+          <span className="mb-1 block font-semibold text-slate-600">{t.cosmetic.optionalDiagnosis}</span>
           <input value={data.diagnosis} onChange={(e) => setData({ ...data, diagnosis: e.target.value })} className="w-full rounded-2xl border border-slate-200 px-3 py-2 dark:border-slate-700 dark:bg-slate-900" />
         </label>
         <label className="block text-sm">
-          <span className="mb-1 block font-semibold text-slate-600">الجلسة القادمة</span>
+          <span className="mb-1 block font-semibold text-slate-600">{t.cosmetic.nextSession}</span>
           <input type="date" dir="ltr" value={data.next_session} onChange={(e) => setData({ ...data, next_session: e.target.value })} className="w-full rounded-2xl border border-slate-200 px-3 py-2 dark:border-slate-700 dark:bg-slate-900" />
         </label>
         <label className="block text-sm sm:col-span-2">
-          <span className="mb-1 block font-semibold text-slate-600">الخطة العلاجية (اختياري — يمكن تركها فارغة)</span>
+          <span className="mb-1 block font-semibold text-slate-600">{t.cosmetic.optionalPlan}</span>
           <textarea
             value={data.plan}
             onChange={(e) => setData({ ...data, plan: e.target.value })}
@@ -468,7 +496,7 @@ export function CosmeticPlan({
         })}
         style={{ background: accent }}
       >
-        <Save size={16} /> حفظ الخطة
+        <Save size={16} /> {t.cosmetic.savePlan}
       </Button>
     </div>
   );

@@ -8,13 +8,15 @@ interface LocaleContextValue {
   dir: "rtl" | "ltr";
   t: Messages;
   setLocale: (locale: Locale) => void;
+  toggleLocale: () => void;
 }
 
 const LocaleContext = createContext<LocaleContextValue>({
   locale: "ar",
   dir: "rtl",
-  t: messages.ar,
+  t: messages.ar as Messages,
   setLocale: () => {},
+  toggleLocale: () => {},
 });
 
 function readStoredLocale(): Locale {
@@ -26,12 +28,23 @@ function readStoredLocale(): Locale {
   return "ar";
 }
 
+function applyDocumentLocale(locale: Locale) {
+  const dir = locale === "ar" ? "rtl" : "ltr";
+  document.documentElement.lang = locale;
+  document.documentElement.dir = dir;
+  document.body.dir = dir;
+  document.body.style.textAlign = locale === "ar" ? "right" : "left";
+  document.documentElement.style.setProperty("--locale-dir", dir);
+}
+
 export function LocaleProvider({ children }: { children: React.ReactNode }) {
   const [locale, setLocaleState] = useState<Locale>("ar");
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
-    setLocaleState(readStoredLocale());
+    const initial = readStoredLocale();
+    setLocaleState(initial);
+    applyDocumentLocale(initial);
     setReady(true);
   }, []);
 
@@ -39,15 +52,16 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
     setLocaleState(next);
     localStorage.setItem(LOCALE_COOKIE, next);
     document.cookie = `${LOCALE_COOKIE}=${next}; path=/; max-age=${60 * 60 * 24 * 365}; SameSite=Lax`;
+    applyDocumentLocale(next);
   }, []);
+
+  const toggleLocale = useCallback(() => {
+    setLocale(locale === "ar" ? "en" : "ar");
+  }, [locale, setLocale]);
 
   useEffect(() => {
     if (!ready) return;
-    const dir = locale === "ar" ? "rtl" : "ltr";
-    document.documentElement.lang = locale;
-    document.documentElement.dir = dir;
-    document.body.dir = dir;
-    document.body.style.textAlign = locale === "ar" ? "right" : "left";
+    applyDocumentLocale(locale);
   }, [locale, ready]);
 
   const value = useMemo<LocaleContextValue>(
@@ -56,8 +70,9 @@ export function LocaleProvider({ children }: { children: React.ReactNode }) {
       dir: locale === "ar" ? "rtl" : "ltr",
       t: messages[locale] as Messages,
       setLocale,
+      toggleLocale,
     }),
-    [locale, setLocale],
+    [locale, setLocale, toggleLocale],
   );
 
   return <LocaleContext.Provider value={value}>{children}</LocaleContext.Provider>;

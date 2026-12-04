@@ -13,9 +13,11 @@ import type { Appointment } from "@/lib/types/database";
 import { Plus } from "lucide-react";
 import { format } from "date-fns";
 import { QuickBookButton } from "@/components/appointments/quick-book-modal";
+import { useLocale } from "@/lib/i18n/locale";
 
 export default function AppointmentsPage() {
   const { clinic } = useClinic();
+  const { t } = useLocale();
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(true);
   const supabase = createClient();
@@ -43,18 +45,18 @@ export default function AppointmentsPage() {
 
   return (
     <div>
-      <PageHeader title="المواعيد" description="إدارة وجدولة المواعيد"
+      <PageHeader title={t.appointments.title} description={t.appointments.description}
         action={
           <div className="flex flex-wrap gap-2">
             <QuickBookButton />
-            <Link href="/appointments/calendar"><Button variant="ghost" size="sm">التقويم</Button></Link>
-            <Link href="/appointments/new"><Button size="sm"><Plus size={16} className="ml-1 inline" />موعد</Button></Link>
+            <Link href="/appointments/calendar"><Button variant="ghost" size="sm">{t.appointments.calendar}</Button></Link>
+            <Link href="/appointments/new"><Button size="sm"><Plus size={16} className="inline" /> {t.appointments.new}</Button></Link>
           </div>
         } />
 
       <Card>
         {loading ? <TableSkeleton /> : appointments.length === 0 ? (
-          <EmptyState title="لا مواعيد قادمة" action={<Link href="/appointments/new"><Button>حجز موعد</Button></Link>} />
+          <EmptyState title={t.appointments.empty} action={<Link href="/appointments/new"><Button>{t.appointments.book}</Button></Link>} />
         ) : (
           <div className="space-y-2">
             {appointments.map((a) => {

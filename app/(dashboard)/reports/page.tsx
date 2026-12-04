@@ -7,9 +7,11 @@ import { PageHeader, Card, StatCard } from "@/components/ui/card";
 import { StatSkeleton } from "@/components/ui/dialog";
 import { Users, Calendar, TrendingUp, FileText } from "lucide-react";
 import { format, subMonths } from "date-fns";
-import { ar } from "date-fns/locale";
+import { ar, enUS } from "date-fns/locale";
+import { useLocale } from "@/lib/i18n/locale";
 
 export default function ReportsPage() {
+  const { t, locale } = useLocale();
   const { clinic } = useClinic();
   const [loading, setLoading] = useState(true);
   const [data, setData] = useState({
@@ -44,7 +46,7 @@ export default function ReportsPage() {
     });
   }, [clinic, supabase, monthStart]);
 
-  const monthLabel = format(new Date(), "MMMM yyyy", { locale: ar });
+  const monthLabel = format(new Date(), "MMMM yyyy", { locale: locale === "ar" ? ar : enUS });
 
   const exportCsv = () => {
     const rows = [
@@ -60,7 +62,7 @@ export default function ReportsPage() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = `asnany-report-${monthStart}.csv`;
+    a.download = `clinic-ps-report-${monthStart}.csv`;
     a.click();
     URL.revokeObjectURL(url);
   };
@@ -68,7 +70,7 @@ export default function ReportsPage() {
   return (
     <div>
       <PageHeader
-        title="التقارير"
+        title={t.reports.title}
         description={`إحصائيات ${monthLabel}`}
         action={<button type="button" onClick={exportCsv} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-slate-700 shadow-sm hover:bg-slate-50">تصدير CSV</button>}
       />

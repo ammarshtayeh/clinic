@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import type { Patient } from "@/lib/types/database";
 import { toast } from "@/lib/toast-store";
 import { FileSignature, Plus } from "lucide-react";
+import { useLocale } from "@/lib/i18n/locale";
 
 interface ConsentFormRow {
   id: string;
@@ -28,6 +29,7 @@ interface ConsentFormRow {
 }
 
 function ConsentFormsContent() {
+  const { t, locale } = useLocale();
   const { clinic, membership, profile, loading: clinicLoading } = useClinic();
   const searchParams = useSearchParams();
   const supabase = createClient();
@@ -101,20 +103,24 @@ function ConsentFormsContent() {
     };
   }, [clinic?.name, profile?.full_name, patient]);
 
+  const specialtyLabel = locale === "ar" ? spec.label_ar : spec.label_en;
+
+  const consentKindTitle =
+    formKind === "aesthetic"
+      ? t.consent.aestheticKind
+      : formKind === "dental"
+        ? t.consent.dentalKind
+        : formKind === "ophthalmology"
+          ? t.consent.eyeKind
+          : formKind === "ent"
+            ? t.consent.entKind
+            : t.consent.medicalKind;
+
   const saveForm = async (data: Record<string, unknown>) => {
     if (!clinic) return;
     setSaving(true);
     const now = new Date().toISOString();
-    const title =
-      formKind === "aesthetic"
-        ? "موافقة تجميلية / جلدية"
-        : formKind === "dental"
-          ? "موافقة علاج أسنان"
-          : formKind === "ophthalmology"
-            ? "موافقة طب عيون"
-            : formKind === "ent"
-              ? "موافقة أ.أ.ح"
-              : "موافقة طبية";
+    const title = consentKindTitle;
 
     const { error } = await supabase.from("consent_forms").insert({
       clinic_id: clinic.id,
@@ -128,27 +134,27 @@ function ConsentFormsContent() {
     });
     setSaving(false);
     if (error) {
-      toast.error("فشل حفظ الاستمارة");
+      toast.error(t.consent.saveFail);
       return;
     }
-    toast.success("تم حفظ استمارة الموافقة");
+    toast.success(t.consent.saveOk);
     setMode("list");
     await loadForms();
   };
 
   if (clinicLoading) {
-    return <div className="p-8 text-center text-slate-400">جاري التحميل…</div>;
+    return <div className="p-8 text-center text-slate-400">{t.loading}</div>;
   }
 
   if (mode === "new") {
     return (
       <div>
         <PageHeader
-          title="استمارة موافقة جديدة"
-          description={spec.label_ar}
+          title={t.consent.newTitle}
+          description={specialtyLabel}
           action={
             <Button variant="ghost" size="sm" onClick={() => setMode("list")}>
-              رجوع للقائمة
+              {t.consent.backList}
             </Button>
           }
         />
@@ -174,8 +180,8 @@ function ConsentFormsContent() {
   return (
     <div>
       <PageHeader
-        title="استمارات الموافقة"
-        description={`نماذج موافقة — ${spec.label_ar}`}
+        title={t.consent.title}
+        description={`${t.consent.title} — ${specialtyLabel}`}
         badge={
           <span
             className="rounded-full px-3 py-1 text-xs font-black"
@@ -186,7 +192,7 @@ function ConsentFormsContent() {
         }
         action={
           <Button onClick={() => setMode("new")} style={{ background: spec.theme.accent }}>
-            <Plus size={16} /> استمارة جديدة
+            <Plus size={16} /> {t.consent.new}
           </Button>
         }
       />
@@ -194,11 +200,11 @@ function ConsentFormsContent() {
       <Card className="mb-4 !p-4">
         <div className="max-w-md">
           <Select
-            label="تصفية حسب المريض"
+            label={t.consent.filterPatient}
             value={selectedPatient}
             onChange={(e) => setSelectedPatient(e.target.value)}
             options={[
-              { value: "", label: "كل المرضى" },
+              { value: "", label: t.consent.allPatients },
               ...patients.map((p) => ({ value: p.id, label: `${p.full_name} (#${p.file_number})` })),
             ]}
           />
@@ -206,14 +212,14 @@ function ConsentFormsContent() {
       </Card>
 
       {loading ? (
-        <Card className="py-12 text-center text-slate-400">جاري التحميل…</Card>
+        <Card className="py-12 text-center text-slate-400">{t.loading}</Card>
       ) : forms.length === 0 ? (
         <Card className="py-16 text-center">
           <FileSignature size={40} className="mx-auto mb-3 text-slate-300" />
-          <p className="font-bold text-slate-700">لا توجد استمارات بعد</p>
-          <p className="mt-1 text-sm text-slate-500">أنشئ استمارة موافقة جديدة للمريض</p>
+          <p className="font-bold text-slate-700">{t.consent.empty}</p>
+          <p className="mt-1 text-sm text-slate-500">{t.consent.create}</p>
           <Button className="mt-4" onClick={() => setMode("new")} style={{ background: spec.theme.accent }}>
-            استمارة جديدة
+            {t.consent.new}
           </Button>
         </Card>
       ) : (
@@ -221,10 +227,10 @@ function ConsentFormsContent() {
           <table className="w-full text-sm">
             <thead>
               <tr className="border-b bg-slate-50">
-                <th className="px-4 py-3 text-right font-bold text-slate-600">العنوان</th>
-                <th className="px-4 py-3 text-right font-bold text-slate-600">المريض</th>
-                <th className="px-4 py-3 text-right font-bold text-slate-600">التاريخ</th>
-                <th className="px-4 py-3 text-right font-bold text-slate-600">الحالة</th>
+                <th className="px-4 py-3 text-start font-bold text-slate-600">{t.consent.colTitle}</th>
+                <th className="px-4 py-3 text-start font-bold text-slate-600">{t.consent.colPatient}</th>
+                <th className="px-4 py-3 text-start font-bold text-slate-600">{t.consent.colDate}</th>
+                <th className="px-4 py-3 text-start font-bold text-slate-600">{t.consent.colStatus}</th>
               </tr>
             </thead>
             <tbody>
@@ -243,11 +249,11 @@ function ConsentFormsContent() {
                     <td className="px-4 py-3">
                       {f.signed_at ? (
                         <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-bold text-emerald-700">
-                          موقّعة
+                          {t.consent.signed}
                         </span>
                       ) : (
                         <span className="rounded-full bg-amber-50 px-2 py-0.5 text-xs font-bold text-amber-700">
-                          مسودة
+                          {t.consent.draft}
                         </span>
                       )}
                     </td>
@@ -262,9 +268,14 @@ function ConsentFormsContent() {
   );
 }
 
+function ConsentFormsFallback() {
+  const { t } = useLocale();
+  return <div className="p-8 text-center text-slate-400">{t.loading}</div>;
+}
+
 export default function ConsentFormsPage() {
   return (
-    <Suspense fallback={<div className="p-8 text-center text-slate-400">جاري التحميل…</div>}>
+    <Suspense fallback={<ConsentFormsFallback />}>
       <ConsentFormsContent />
     </Suspense>
   );

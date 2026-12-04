@@ -10,8 +10,10 @@ import { Input, Select } from "@/components/ui/input";
 import { toast } from "@/lib/toast-store";
 import { ROLE_LABELS, type ClinicMember, type MemberRole } from "@/lib/types/database";
 import { UserPlus } from "lucide-react";
+import { useLocale } from "@/lib/i18n/locale";
 
 export default function TeamPage() {
+  const { t } = useLocale();
   const { clinic, membership } = useClinic();
   const [members, setMembers] = useState<ClinicMember[]>([]);
   const [showForm, setShowForm] = useState(false);
@@ -48,7 +50,7 @@ export default function TeamPage() {
 
   return (
     <div>
-      <PageHeader title="الفريق" description="إدارة أعضاء عيادتك"
+      <PageHeader title={t.team.title} description="إدارة أعضاء عيادتك"
         action={isOwner && <Button onClick={() => setShowForm(!showForm)} size="sm"><UserPlus size={16} className="ml-1 inline" />إضافة</Button>} />
 
       {showForm && isOwner && (

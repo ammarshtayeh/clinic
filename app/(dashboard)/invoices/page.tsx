@@ -10,8 +10,10 @@ import { Button } from "@/components/ui/button";
 import { TableSkeleton } from "@/components/ui/dialog";
 import type { Invoice } from "@/lib/types/database";
 import { Plus } from "lucide-react";
+import { useLocale } from "@/lib/i18n/locale";
 
 export default function InvoicesPage() {
+  const { t } = useLocale();
   const { clinic } = useClinic();
   const [invoices, setInvoices] = useState<Invoice[]>([]);
   const [loading, setLoading] = useState(true);
@@ -26,10 +28,10 @@ export default function InvoicesPage() {
 
   return (
     <div>
-      <PageHeader title="الفواتير" action={<Link href="/invoices/new"><Button size="sm"><Plus size={16} className="ml-1 inline" />فاتورة</Button></Link>} />
+      <PageHeader title={t.invoices.title} action={<Link href="/invoices/new"><Button size="sm"><Plus size={16} className="ml-1 inline" />{t.invoices.new}</Button></Link>} />
       <Card>
         {loading ? <TableSkeleton /> : invoices.length === 0 ? (
-          <EmptyState title="لا فواتير" />
+          <EmptyState title={t.invoices.empty} />
         ) : (
           <div className="space-y-2">
             {invoices.map((inv) => (
