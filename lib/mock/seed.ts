@@ -279,11 +279,14 @@ function createSeedDb() {
     { id: "tooth-004", clinic_id: CLINIC_ID, patient_id: "patient-001", tooth_number: 46, condition: "root_canal", surfaces: null, notes: "علاج عصب — جلسة 2", recorded_at: now },
     { id: "tooth-005", clinic_id: CLINIC_ID, patient_id: "patient-001", tooth_number: 11, condition: "crown", surfaces: null, notes: "تاج زيركون", recorded_at: now },
     { id: "tooth-006", clinic_id: CLINIC_ID, patient_id: "patient-002", tooth_number: 26, condition: "root_canal", surfaces: "O", notes: "جلسة ثانية", recorded_at: now },
-    { id: "tooth-007", clinic_id: CLINIC_ID, patient_id: "patient-002", tooth_number: 38, condition: "missing", surfaces: null, notes: "مخلوع سابقاً", recorded_at: now },
+    { id: "tooth-007", clinic_id: CLINIC_ID, patient_id: "patient-002", tooth_number: 38, condition: "missing", surfaces: null, notes: "Extracted: 12/3/2022", recorded_at: "2022-03-12T10:00:00.000Z" },
     { id: "tooth-008", clinic_id: CLINIC_ID, patient_id: "patient-004", tooth_number: 25, condition: "filling", surfaces: "O", notes: "حشوة أمس", recorded_at: now },
     { id: "tooth-009", clinic_id: CLINIC_ID, patient_id: "patient-007", tooth_number: 48, condition: "cavity", surfaces: "O,D,B", notes: "ضرس عقل — مرشح للخلع", recorded_at: now },
     { id: "tooth-010", clinic_id: CLINIC_ID, patient_id: "patient-005", tooth_number: 14, condition: "filling", surfaces: "M", notes: null, recorded_at: now },
     { id: "tooth-011", clinic_id: CLINIC_ID, patient_id: "patient-005", tooth_number: 24, condition: "crown", surfaces: null, notes: "تاج قديم", recorded_at: now },
+    { id: "tooth-012", clinic_id: CLINIC_ID, patient_id: "patient-001", tooth_number: 18, condition: "missing", surfaces: null, notes: "Extracted: 4/5/2020", recorded_at: "2020-05-04T10:00:00.000Z" },
+    { id: "tooth-013", clinic_id: CLINIC_ID, patient_id: "patient-001", tooth_number: 28, condition: "missing", surfaces: null, notes: "Extracted: 4/5/2020", recorded_at: "2020-05-04T10:00:00.000Z" },
+    { id: "tooth-014", clinic_id: CLINIC_ID, patient_id: "patient-001", tooth_number: 21, condition: "extraction", surfaces: null, notes: "Extracted: 2/4/2020", recorded_at: "2020-04-02T10:00:00.000Z" },
   ];
 
   const prescriptions: Prescription[] = [
@@ -403,7 +406,7 @@ function createSeedDb() {
 
 export type MockDb = ReturnType<typeof createSeedDb>;
 
-const STORAGE_KEY = "nexclin_mock_db_v9";
+const STORAGE_KEY = "nexclin_mock_db_v10";
 
 export function loadDb(): MockDb {
   if (typeof window === "undefined") return createSeedDb();

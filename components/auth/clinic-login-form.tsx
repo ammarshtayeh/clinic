@@ -39,7 +39,7 @@ export function ClinicLoginForm() {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#03070c]" dir={dir}>
+    <div className="page-enter flex min-h-screen bg-[#03070c]" dir={dir}>
       <div className="relative hidden w-[52%] flex-col justify-between overflow-hidden p-12 lg:flex">
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#050b12] via-[#082E47] to-[#031820]" />
         <div className="pointer-events-none absolute -start-16 top-20 h-72 w-72 rounded-full bg-[#00C2CB]/20 blur-3xl" />

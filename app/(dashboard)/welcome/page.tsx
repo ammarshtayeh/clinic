@@ -40,7 +40,7 @@ export default function SpecialtyWelcomePage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="page-enter-stagger space-y-6">
       <div className="relative overflow-hidden rounded-[1.75rem] border border-slate-200/80 bg-white shadow-lg dark:border-slate-800 dark:bg-slate-950">
         <div
           className="absolute inset-0 opacity-95"

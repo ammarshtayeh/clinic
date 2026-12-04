@@ -219,10 +219,10 @@ export function OcclusalTooth({
         condition={condition}
         selected={selected}
       />
-      {isMissing && (
-        <g stroke="#94a3b8" strokeWidth={2} strokeLinecap="round" opacity={0.9}>
-          <line x1={-10} y1={-10} x2={10} y2={10} />
-          <line x1={10} y1={-10} x2={-10} y2={10} />
+      {(isMissing || condition === "extraction") && (
+        <g stroke={condition === "extraction" ? "#dc2626" : "#64748b"} strokeWidth={2.6} strokeLinecap="round" opacity={0.95}>
+          <line x1={-11} y1={-11} x2={11} y2={11} />
+          <line x1={11} y1={-11} x2={-11} y2={11} />
         </g>
       )}
       {condition === "implant" && !isMissing && (

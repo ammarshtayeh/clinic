@@ -101,6 +101,82 @@ function SurfacePicker({
   );
 }
 
+function formatChartDate(iso: string | null | undefined, locale: "ar" | "en") {
+  if (!iso) return "—";
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return iso.slice(0, 10);
+  return d.toLocaleDateString(locale === "ar" ? "ar-PS" : "en-GB");
+}
+
+/** Open-Dental-style clinical note strip: extractions / missing summary */
+function ClinicalNotesPanel({ records }: { records: ToothRecord[] }) {
+  const { locale } = useLocale();
+  const notable = useMemo(() => {
+    return records
+      .filter((r) => r.condition === "missing" || r.condition === "extraction" || r.condition === "implant" || r.condition === "root_canal" || r.condition === "crown")
+      .sort((a, b) => a.tooth_number - b.tooth_number);
+  }, [records]);
+
+  const extracted = notable.filter((r) => r.condition === "missing" || r.condition === "extraction");
+  const other = notable.filter((r) => r.condition !== "missing" && r.condition !== "extraction");
+
+  if (notable.length === 0) {
+    return (
+      <div className="rounded-2xl border border-[color:var(--line)] bg-[var(--surface)] px-4 py-3 text-sm text-slate-500">
+        {locale === "ar" ? "لا ملاحظات سريرية مسجّلة بعد على المخطط." : "No clinical chart notes yet."}
+      </div>
+    );
+  }
+
+  const groupByDate = (rows: ToothRecord[]) => {
+    const map = new Map<string, ToothRecord[]>();
+    for (const r of rows) {
+      const key = (r.recorded_at ?? "").slice(0, 10) || "unknown";
+      if (!map.has(key)) map.set(key, []);
+      map.get(key)!.push(r);
+    }
+    return [...map.entries()].sort((a, b) => b[0].localeCompare(a[0]));
+  };
+
+  return (
+    <div className="rounded-2xl border border-[color:var(--line-strong)] bg-[var(--surface)] p-4 shadow-sm">
+      <div className="mb-3 flex items-center justify-between gap-2">
+        <p className="text-sm font-black text-slate-800 dark:text-slate-100">
+          {locale === "ar" ? "ملاحظات المخطط السريري" : "Chart clinical notes"}
+        </p>
+        <span className="rounded-full bg-rose-50 px-2 py-0.5 text-[10px] font-bold text-rose-700 dark:bg-rose-950/40 dark:text-rose-300">
+          {extracted.length} {locale === "ar" ? "خلع / مفقود" : "extracted / missing"}
+        </span>
+      </div>
+
+      {groupByDate(extracted).map(([date, rows]) => (
+        <div key={`ex-${date}`} className="mb-3 border-s-2 border-rose-400 ps-3">
+          <p className="mb-1 text-[11px] font-bold text-slate-400" dir="ltr">{formatChartDate(date, locale)}</p>
+          <p className="text-sm font-semibold text-slate-800 dark:text-slate-100" dir="ltr">
+            #{rows.map((r) => r.tooth_number).join(", ")}{" "}
+            {locale === "ar" ? "مخلوع" : "Extracted"}
+            {rows.some((r) => r.notes) ? `: ${rows.map((r) => r.notes).filter(Boolean).join(" · ")}` : ""}
+          </p>
+        </div>
+      ))}
+
+      {other.length > 0 && (
+        <div className="mt-2 space-y-2 border-t border-[color:var(--line)] pt-3">
+          {other.map((r) => (
+            <div key={r.id} className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
+              <span className="font-semibold text-slate-700 dark:text-slate-200" dir="ltr">
+                #{r.tooth_number} · {toothConditionLabel(r.condition, locale)}
+              </span>
+              <span className="text-xs text-slate-400" dir="ltr">{formatChartDate(r.recorded_at, locale)}</span>
+              {r.notes && <p className="w-full text-xs text-slate-500">{r.notes}</p>}
+            </div>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function ChartStats({ records }: { records: ToothRecord[] }) {
   const { t, locale } = useLocale();
   const stats = useMemo(() => {
@@ -256,20 +332,23 @@ export function DentalChart({ records, onUpdate, treatments = [] }: DentalChartP
       </div>
 
       <div className="grid gap-6 xl:grid-cols-[1fr_320px]">
-        {/* Odontogram */}
-        <div className="relative">
-          <OdontogramCanvas
-            records={records}
-            selectedTooth={selectedTooth}
-            filter={filter}
-            onToothClick={handleToothClick}
-          />
+        {/* Odontogram + clinical notes (Open Dental-style strip) */}
+        <div className="space-y-4">
+          <div className="relative">
+            <OdontogramCanvas
+              records={records}
+              selectedTooth={selectedTooth}
+              filter={filter}
+              onToothClick={handleToothClick}
+            />
 
-          {saving && (
-            <div className="absolute inset-0 flex items-center justify-center rounded-2xl bg-white/60 backdrop-blur-[1px]">
-              <div className="h-8 w-8 animate-spin rounded-full border-2 border-cyan-500 border-t-transparent" />
-            </div>
-          )}
+            {saving && (
+              <div className="absolute inset-0 flex items-center justify-center rounded-2xl bg-white/60 backdrop-blur-[1px]">
+                <div className="h-8 w-8 animate-spin rounded-full border-2 border-cyan-500 border-t-transparent" />
+              </div>
+            )}
+          </div>
+          <ClinicalNotesPanel records={records} />
         </div>
 
         {/* Inspector panel */}

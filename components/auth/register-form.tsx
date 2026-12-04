@@ -37,7 +37,7 @@ export function RegisterForm() {
 
   return (
     <div className="auth-bg flex min-h-screen items-center justify-center p-6">
-      <div className="w-full max-w-lg premium-card">
+      <div className="page-enter w-full max-w-lg premium-card">
         <div className="mb-6 text-center">
           <div className="mx-auto mb-3 flex justify-center">
             <NexclinLogo variant="compact" href={null} className="!h-14 !w-14" />

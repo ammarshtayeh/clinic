@@ -64,23 +64,23 @@ export function HomeLanding() {
       </header>
 
       <main className="relative z-10">
-        <section className="mx-auto flex min-h-[calc(100vh-5.5rem)] max-w-5xl flex-col items-center justify-center px-6 pb-16 pt-4 text-center md:pb-20">
-          <div className="animate-[fadeRise_0.9s_ease-out_both]">
+        <section className="page-enter-stagger mx-auto flex min-h-[calc(100vh-5.5rem)] max-w-5xl flex-col items-center justify-center px-6 pb-16 pt-4 text-center md:pb-20">
+          <div>
             <NexclinLogo variant="full" href={null} priority className="mx-auto drop-shadow-[0_0_48px_rgba(0,194,203,0.25)]" />
           </div>
 
-          <h1 className="mt-8 max-w-2xl animate-[fadeRise_1s_ease-out_0.12s_both] text-2xl font-semibold leading-relaxed tracking-tight text-slate-100 md:text-3xl">
+          <h1 className="mt-8 max-w-2xl text-2xl font-semibold leading-relaxed tracking-tight text-slate-100 md:text-3xl">
             {t.home.heroLine1}{" "}
             <span className="bg-gradient-to-l from-[#7ef0f6] via-[#00C2CB] to-[#a8dde3] bg-clip-text text-transparent">
               {t.home.heroLine2}
             </span>
           </h1>
 
-          <p className="mt-4 max-w-xl animate-[fadeRise_1s_ease-out_0.2s_both] text-base text-slate-400 md:text-lg">
+          <p className="mt-4 max-w-xl text-base text-slate-400 md:text-lg">
             {t.home.heroSub}
           </p>
 
-          <div className="mt-10 flex flex-col items-center gap-4 animate-[fadeRise_1s_ease-out_0.28s_both]">
+          <div className="mt-10 flex flex-col items-center gap-4">
             <Link
               href="/login"
               className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-l from-[#00C2CB] to-[#0891a8] px-8 py-3.5 text-sm font-bold text-[#031016] shadow-[0_12px_40px_-12px_rgba(0,194,203,0.55)] transition hover:brightness-110"
@@ -97,7 +97,7 @@ export function HomeLanding() {
           </div>
         </section>
 
-        <div className="mx-auto max-w-6xl px-6 pb-20">
+        <div className="page-enter-stagger mx-auto max-w-6xl px-6 pb-20">
           <ClinicDayPreview />
 
           <section className="mb-20">

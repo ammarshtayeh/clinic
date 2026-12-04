@@ -9,6 +9,7 @@ import { BRAND } from "@/lib/brand";
 import { NexclinLogo } from "@/components/brand/nexclin-logo";
 import { MockBanner } from "@/components/ui/mock-banner";
 import { LocaleThemeControls } from "@/components/layout/locale-theme-controls";
+import { PageEnter } from "@/components/ui/page-enter";
 import { useLocale } from "@/lib/i18n/locale";
 
 function AdminSidebarContent({ onNavigate }: { onNavigate?: () => void }) {
@@ -115,7 +116,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             </div>
           </header>
           <MockBanner />
-          <div className="mt-4 animate-fade-in">{children}</div>
+          <PageEnter className="mt-4">{children}</PageEnter>
         </div>
       </main>
     </div>

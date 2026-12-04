@@ -56,7 +56,7 @@ export function AdminLoginForm() {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#03070c]">
+    <div className="page-enter flex min-h-screen bg-[#03070c]">
       {/* Admin hero */}
       <div className="hidden w-[52%] flex-col justify-between bg-gradient-to-br from-[#12100c] via-[#0a0f14] to-[#03070c] p-12 lg:flex">
         <div>

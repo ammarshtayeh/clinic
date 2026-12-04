@@ -8,6 +8,7 @@ import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 import { MockBanner } from "@/components/ui/mock-banner";
 import { ImpersonationBanner } from "@/components/layout/impersonation-banner";
 import { KeyboardShortcuts } from "@/components/layout/keyboard-shortcuts";
+import { PageEnter } from "@/components/ui/page-enter";
 import { useClinic } from "@/lib/hooks/use-clinic";
 import { useSpecialtyTheme } from "@/lib/specialties/theme";
 import { getSpecialty } from "@/lib/specialties/registry";
@@ -48,7 +49,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           <Topbar onMenuClick={() => setMobileOpen(true)} />
           <ImpersonationBanner />
           <MockBanner />
-          <div className="mt-6 animate-fade-in">{children}</div>
+          <PageEnter className="mt-6">{children}</PageEnter>
         </div>
       </main>
       <MobileBottomNav />
