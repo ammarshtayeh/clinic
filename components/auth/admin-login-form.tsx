@@ -9,8 +9,11 @@ import { BRAND, MOCK_ACCOUNTS } from "@/lib/brand";
 import { isMockMode } from "@/lib/mock/config";
 import { createClient } from "@/lib/supabase/client";
 import { Shield, Building2, BarChart3, Lock, ArrowRight } from "lucide-react";
+import { LocaleThemeControls } from "@/components/layout/locale-theme-controls";
+import { useLocale } from "@/lib/i18n/locale";
 
 export function AdminLoginForm() {
+  const { t, locale } = useLocale();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -58,7 +61,7 @@ export function AdminLoginForm() {
         <div>
           <Link href="/" className="inline-flex items-center gap-2 text-sm font-semibold text-amber-200/60 hover:text-amber-200">
             <ArrowRight size={16} />
-            العودة للرئيسية
+            {t.auth.backHome}
           </Link>
           <div className="mt-10 flex items-center gap-3">
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-slate-900 shadow-lg shadow-amber-500/20">
@@ -104,14 +107,17 @@ export function AdminLoginForm() {
           </div>
 
           <div className="rounded-3xl border border-amber-500/15 bg-slate-900/80 p-8 shadow-2xl backdrop-blur">
-            <div className="mb-6 flex items-center gap-3">
-              <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500/15 text-amber-400">
-                <Shield size={22} />
+            <div className="mb-6 flex items-start justify-between gap-3">
+              <div className="flex items-center gap-3">
+                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-500/15 text-amber-400">
+                  <Shield size={22} />
+                </div>
+                <div>
+                  <h2 className="text-xl font-black text-white">{t.auth.adminLogin}</h2>
+                  <p className="text-xs text-slate-500">Super Admin · {BRAND.name}</p>
+                </div>
               </div>
-              <div>
-                <h2 className="text-xl font-black text-white">دخول المنصة</h2>
-                <p className="text-xs text-slate-500">Super Admin · Asnany Platform</p>
-              </div>
+              <LocaleThemeControls compact />
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-4">

@@ -26,7 +26,7 @@ function mockUser(userId: string) {
   const profile = db.profiles.find((p) => p.id === userId);
   return {
     id: userId,
-    email: findCredentialByUserId(userId)?.email ?? "demo@asnany.ps",
+    email: findCredentialByUserId(userId)?.email ?? "demo@clinic.ps",
     user_metadata: { full_name: profile?.full_name ?? "مستخدم" },
     app_metadata: {},
     aud: "authenticated",

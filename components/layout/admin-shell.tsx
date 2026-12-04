@@ -98,7 +98,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         <div className="mx-auto max-w-[1400px] p-4 md:p-8">
           <header className="mb-6 flex items-center justify-between">
             <div>
-              <p className="text-xs font-bold uppercase tracking-widest text-amber-500/70">Asnany Platform</p>
+              <p className="text-xs font-bold uppercase tracking-widest text-amber-500/70">{BRAND.name} Platform</p>
               <p className="text-lg font-black text-white">إدارة المنصة</p>
             </div>
             <button

@@ -9,7 +9,15 @@ export const metadata: Metadata = {
     template: `%s | ${BRAND.name}`,
   },
   description: BRAND.description,
-  icons: { icon: "/favicon.ico" },
+  applicationName: BRAND.name,
+  metadataBase: new URL(`https://${BRAND.domain}`),
+  openGraph: {
+    title: BRAND.name,
+    description: BRAND.description,
+    siteName: BRAND.name,
+    locale: "ar_PS",
+    type: "website",
+  },
 };
 
 export const viewport: Viewport = {
