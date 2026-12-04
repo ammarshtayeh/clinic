@@ -253,7 +253,7 @@ export function DentalChart({ records, onUpdate, treatments = [] }: DentalChartP
 
       <div className="grid gap-6 xl:grid-cols-[1fr_320px]">
         {/* Odontogram */}
-        <div className="relative overflow-x-auto rounded-3xl border border-slate-800/80 bg-[#060d18] p-3 sm:p-5 shadow-2xl">
+        <div className="relative">
           <OdontogramCanvas
             records={records}
             selectedTooth={selectedTooth}
@@ -262,8 +262,8 @@ export function DentalChart({ records, onUpdate, treatments = [] }: DentalChartP
           />
 
           {saving && (
-            <div className="absolute inset-0 flex items-center justify-center bg-slate-900/40 backdrop-blur-[1px]">
-              <div className="h-8 w-8 animate-spin rounded-full border-2 border-cyan-400 border-t-transparent" />
+            <div className="absolute inset-0 flex items-center justify-center rounded-2xl bg-white/60 backdrop-blur-[1px]">
+              <div className="h-8 w-8 animate-spin rounded-full border-2 border-cyan-500 border-t-transparent" />
             </div>
           )}
         </div>

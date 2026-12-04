@@ -1,13 +1,13 @@
 "use client";
 
-import clsx from "clsx";
+import { useMemo } from "react";
 import {
-  LOWER_LEFT, LOWER_RIGHT, UPPER_LEFT, UPPER_RIGHT,
-} from "@/lib/dental/fdi";
-import {
-  TOOTH_CONDITION_COLORS, TOOTH_CONDITION_LABELS,
+  TOOTH_CONDITION_LABELS,
   type ToothCondition, type ToothRecord,
 } from "@/lib/types/database";
+import { getToothType } from "@/lib/dental/fdi";
+import { buildArchPositions, VIEW_W, VIEW_H, CX, CY } from "@/lib/dental/arch-positions";
+import { OcclusalTooth } from "@/components/dental/tooth-svg";
 
 interface OdontogramCanvasProps {
   records: ToothRecord[];
@@ -16,131 +16,104 @@ interface OdontogramCanvasProps {
   onToothClick: (n: number) => void;
 }
 
-/** Uniform shield silhouette — matches straight-row clinical chart style */
-const TOOTH_PATH = "M20,3 L33,12 L35,28 L26,46 L14,46 L5,28 L7,12 Z";
+export function OdontogramCanvas({
+  records, selectedTooth, filter, onToothClick,
+}: OdontogramCanvasProps) {
+  const positions = useMemo(() => buildArchPositions(), []);
 
-function StraightTooth({
-  number, condition, selected, dimmed, onClick,
-}: {
-  number: number;
-  condition: ToothCondition;
-  selected: boolean;
-  dimmed?: boolean;
-  onClick: () => void;
-}) {
-  const color = TOOTH_CONDITION_COLORS[condition];
-  const isMissing = condition === "missing";
-  const isHealthy = condition === "healthy";
-
-  const fill = isMissing ? "none" : isHealthy ? "#f5f5f0" : color;
-
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      title={`${number} — ${TOOTH_CONDITION_LABELS[condition]}`}
-      className={clsx(
-        "group flex flex-col items-center gap-1.5 transition-all",
-        dimmed && "opacity-20",
-        selected && "scale-110",
-        !selected && "hover:scale-105",
-      )}
-    >
-      <div className={clsx(
-        "relative rounded-lg p-0.5",
-        selected && "ring-2 ring-cyan-400 ring-offset-2 ring-offset-[#0a1628]",
-      )}>
-        <svg width="38" height="50" viewBox="0 0 40 50" className="drop-shadow-sm">
-          <path
-            d={TOOTH_PATH}
-            fill={fill}
-            fillOpacity={isHealthy || isMissing ? 1 : 0.9}
-            stroke={selected ? "#22d3ee" : isMissing ? "#64748b" : isHealthy ? "#d6d3c9" : color}
-            strokeWidth={selected ? 2 : isMissing ? 1.5 : 1.2}
-            strokeDasharray={isMissing ? "3 2" : undefined}
-          />
-          {isMissing && (
-            <g stroke="#64748b" strokeWidth="1.8" strokeLinecap="round" opacity="0.8">
-              <line x1="13" y1="22" x2="27" y2="32" />
-              <line x1="27" y1="22" x2="13" y2="32" />
-            </g>
-          )}
-          {!isHealthy && !isMissing && (
-            <circle cx="20" cy="8" r="2" fill={color} />
-          )}
-          {isHealthy && (
-            <circle cx="20" cy="8" r="1.8" fill="#22c55e" opacity="0.9" />
-          )}
-        </svg>
-      </div>
-      <span className={clsx(
-        "text-[11px] font-semibold tabular-nums",
-        selected ? "text-cyan-300" : "text-slate-400",
-      )}>
-        {number}
-      </span>
-    </button>
-  );
-}
-
-function ToothRow({
-  rightTeeth, leftTeeth, records, selectedTooth, filter, onToothClick,
-}: {
-  rightTeeth: number[];
-  leftTeeth: number[];
-  records: ToothRecord[];
-  selectedTooth: number | null;
-  filter: ToothCondition | "all";
-  onToothClick: (n: number) => void;
-}) {
-  const getCondition = (n: number) =>
+  const getCondition = (n: number): ToothCondition =>
     records.find((r) => r.tooth_number === n)?.condition ?? "healthy";
 
-  const render = (teeth: number[]) =>
-    teeth.map((num) => (
-      <StraightTooth
-        key={num}
-        number={num}
-        condition={getCondition(num)}
-        selected={selectedTooth === num}
-        dimmed={filter !== "all" && getCondition(num) !== filter}
-        onClick={() => onToothClick(num)}
-      />
-    ));
-
   return (
-    <div className="flex items-center justify-center">
-      <div className="flex items-center gap-0.5 sm:gap-1">{render(rightTeeth)}</div>
-      <div className="mx-2 h-14 w-px shrink-0 border-r border-dashed border-slate-500/50 sm:mx-4" aria-hidden />
-      <div className="flex items-center gap-0.5 sm:gap-1">{render(leftTeeth)}</div>
-    </div>
-  );
-}
+    <div className="relative mx-auto w-full max-w-[960px] overflow-hidden rounded-2xl border border-slate-200/80 bg-white shadow-[0_8px_40px_-16px_rgba(15,23,42,0.12)]">
+      {/* Title */}
+      <div className="border-b border-slate-100 px-4 py-3 text-center">
+        <h3 className="text-lg font-black tracking-tight text-slate-800 md:text-xl">
+          Odontogram
+        </h3>
+        <p className="text-[11px] font-semibold text-slate-400">نظام FDI · ISO 3950</p>
+      </div>
 
-export function OdontogramCanvas({ records, selectedTooth, filter, onToothClick }: OdontogramCanvasProps) {
-  return (
-    <div className="relative mx-auto w-full max-w-[820px] rounded-2xl bg-[#0a1628] px-3 py-8 sm:px-6 sm:py-10">
-      <span className="absolute left-4 top-4 rounded-full bg-cyan-950/60 px-3 py-1 text-[10px] font-bold text-cyan-400/90 ring-1 ring-cyan-800/40">
-        صفوف مستقيمة
-      </span>
+      <div className="relative px-2 pb-4 pt-2 sm:px-4">
+        <svg
+          viewBox={`0 0 ${VIEW_W} ${VIEW_H}`}
+          className="mx-auto h-auto w-full select-none"
+          role="img"
+          aria-label="مخطط سني تفاعلي"
+        >
+          {/* Soft radial atmosphere */}
+          <defs>
+            <radialGradient id="odoGlow" cx="50%" cy="50%" r="55%">
+              <stop offset="0%" stopColor="#e0f2fe" stopOpacity="0.45" />
+              <stop offset="100%" stopColor="#ffffff" stopOpacity="0" />
+            </radialGradient>
+          </defs>
+          <rect width={VIEW_W} height={VIEW_H} fill="url(#odoGlow)" />
 
-      <div className="mt-6 space-y-10 sm:space-y-12">
-        <ToothRow
-          rightTeeth={UPPER_RIGHT}
-          leftTeeth={UPPER_LEFT}
-          records={records}
-          selectedTooth={selectedTooth}
-          filter={filter}
-          onToothClick={onToothClick}
-        />
-        <ToothRow
-          rightTeeth={LOWER_RIGHT}
-          leftTeeth={LOWER_LEFT}
-          records={records}
-          selectedTooth={selectedTooth}
-          filter={filter}
-          onToothClick={onToothClick}
-        />
+          {/* Arch guide ellipses (subtle) */}
+          <ellipse
+            cx={CX} cy={CY - 28} rx={340} ry={195}
+            fill="none" stroke="#e2e8f0" strokeWidth={1} strokeDasharray="4 6" opacity={0.7}
+          />
+          <ellipse
+            cx={CX} cy={CY + 28} rx={340} ry={195}
+            fill="none" stroke="#e2e8f0" strokeWidth={1} strokeDasharray="4 6" opacity={0.7}
+          />
+
+          {/* Quadrant crosshair */}
+          <line x1={CX} y1={40} x2={CX} y2={VIEW_H - 40}
+            stroke="#cbd5e1" strokeWidth={1.2} strokeDasharray="5 5" />
+          <line x1={70} y1={CY} x2={VIEW_W - 70} y2={CY}
+            stroke="#cbd5e1" strokeWidth={1.2} strokeDasharray="5 5" />
+          <circle cx={CX} cy={CY} r={5} fill="#e2e8f0" />
+
+          {/* Quadrant hints */}
+          <text x={CX - 120} y={CY - 12} textAnchor="middle" fontSize={11} fill="#94a3b8" fontWeight={600}>UR</text>
+          <text x={CX + 120} y={CY - 12} textAnchor="middle" fontSize={11} fill="#94a3b8" fontWeight={600}>UL</text>
+          <text x={CX - 120} y={CY + 22} textAnchor="middle" fontSize={11} fill="#94a3b8" fontWeight={600}>LR</text>
+          <text x={CX + 120} y={CY + 22} textAnchor="middle" fontSize={11} fill="#94a3b8" fontWeight={600}>LL</text>
+
+          {/* Teeth + labels */}
+          {positions.map((p) => {
+            const condition = getCondition(p.number);
+            const selected = selectedTooth === p.number;
+            const dimmed = filter !== "all" && condition !== filter;
+            // Scale by tooth type so molars read larger like the reference
+            const type = getToothType(p.number);
+            const scale = type === "molar" ? 1.05 : type === "premolar" ? 0.92 : type === "canine" ? 0.88 : 0.82;
+
+            return (
+              <g key={p.number}>
+                {/* FDI number outside the arch */}
+                <text
+                  x={p.labelX}
+                  y={p.labelY}
+                  textAnchor="middle"
+                  dominantBaseline="middle"
+                  fontSize={selected ? 15 : 13}
+                  fontWeight={selected ? 800 : 600}
+                  fill={selected ? "#1d4ed8" : "#475569"}
+                  className="pointer-events-none"
+                  style={{ fontFamily: "ui-sans-serif, system-ui, sans-serif" }}
+                >
+                  {p.number}
+                </text>
+
+                {/* Tooth glyph — rotate to follow arch */}
+                <g transform={`translate(${p.x}, ${p.y}) rotate(${p.rotate}) scale(${scale})`}>
+                  <title>{`${p.number} — ${TOOTH_CONDITION_LABELS[condition]}`}</title>
+                  <OcclusalTooth
+                    number={p.number}
+                    condition={condition}
+                    selected={selected}
+                    dimmed={dimmed}
+                    onClick={() => onToothClick(p.number)}
+                  />
+                </g>
+              </g>
+            );
+          })}
+        </svg>
       </div>
     </div>
   );
