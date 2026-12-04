@@ -31,7 +31,7 @@ export function OdontogramCanvas({
         <h3 className="text-lg font-black tracking-tight text-slate-800 md:text-xl">
           Odontogram
         </h3>
-        <p className="text-[11px] font-semibold text-slate-400">نظام FDI · ISO 3950</p>
+        <p className="text-[11px] font-semibold text-slate-400">FDI · ISO 3950 · إطلالة إطباقية تشريحية</p>
       </div>
 
       <div className="relative px-2 pb-4 pt-2 sm:px-4">
