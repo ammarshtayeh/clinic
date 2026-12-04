@@ -9,15 +9,15 @@ const VB = 52;
 
 function fillFor(condition: ToothCondition, selected: boolean): string {
   if (selected) return "#bfdbfe";
-  if (condition === "healthy") return "#fffdf8";
+  if (condition === "healthy") return "#ffffff";
   if (condition === "missing") return "none";
   return TOOTH_CONDITION_COLORS[condition];
 }
 
 function strokeFor(condition: ToothCondition, selected: boolean): string {
   if (selected) return "#1d4ed8";
-  if (condition === "missing") return "#94a3b8";
-  if (condition === "healthy") return "#64748b";
+  if (condition === "missing") return "#64748b";
+  if (condition === "healthy") return "#334155";
   return TOOTH_CONDITION_COLORS[condition];
 }
 
@@ -43,9 +43,9 @@ function ToothGlyph({
 }) {
   const dash = dashed ? "3 2.5" : undefined;
   const gid = enamelGradientId(type, condition, selected);
-  const groove = selected ? "#1e40af" : condition === "healthy" ? "#94a3b8" : stroke;
-  const rootFill = condition === "missing" ? "none" : "#f1e7d8";
-  const rootStroke = "#a8a29e";
+  const groove = selected ? "#1e40af" : condition === "healthy" ? "#475569" : stroke;
+  const rootFill = condition === "missing" ? "none" : "#e7d5c0";
+  const rootStroke = "#78716c";
 
   return (
     <g>
@@ -61,18 +61,18 @@ function ToothGlyph({
         </radialGradient>
       </defs>
 
-      {/* Soft root stubs (facial context under occlusal crown) */}
+      {/* Root stubs — higher contrast so they read on white */}
       {condition !== "missing" && type === "molar" && (
-        <g opacity={0.55}>
-          <path d="M-10,12 Q-12,26 -9,34 Q-6,28 -4,18 Z" fill={rootFill} stroke={rootStroke} strokeWidth={0.8} />
-          <path d="M-2,14 Q-1,28 0,36 Q1,28 2,14 Z" fill={rootFill} stroke={rootStroke} strokeWidth={0.8} />
-          <path d="M4,18 Q6,28 9,34 Q12,26 10,12 Z" fill={rootFill} stroke={rootStroke} strokeWidth={0.8} />
+        <g opacity={0.9}>
+          <path d="M-10,12 Q-12,26 -9,34 Q-6,28 -4,18 Z" fill={rootFill} stroke={rootStroke} strokeWidth={1.2} />
+          <path d="M-2,14 Q-1,28 0,36 Q1,28 2,14 Z" fill={rootFill} stroke={rootStroke} strokeWidth={1.2} />
+          <path d="M4,18 Q6,28 9,34 Q12,26 10,12 Z" fill={rootFill} stroke={rootStroke} strokeWidth={1.2} />
         </g>
       )}
       {condition !== "missing" && type === "premolar" && (
-        <g opacity={0.55}>
-          <path d="M-6,12 Q-8,28 -5,34 Q-2,26 0,14 Z" fill={rootFill} stroke={rootStroke} strokeWidth={0.8} />
-          <path d="M0,14 Q2,26 5,34 Q8,28 6,12 Z" fill={rootFill} stroke={rootStroke} strokeWidth={0.8} />
+        <g opacity={0.9}>
+          <path d="M-6,12 Q-8,28 -5,34 Q-2,26 0,14 Z" fill={rootFill} stroke={rootStroke} strokeWidth={1.2} />
+          <path d="M0,14 Q2,26 5,34 Q8,28 6,12 Z" fill={rootFill} stroke={rootStroke} strokeWidth={1.2} />
         </g>
       )}
       {condition !== "missing" && (type === "canine" || type === "incisor") && (
@@ -80,8 +80,8 @@ function ToothGlyph({
           d="M-3,12 Q-2,30 0,38 Q2,30 3,12 Z"
           fill={rootFill}
           stroke={rootStroke}
-          strokeWidth={0.8}
-          opacity={0.55}
+          strokeWidth={1.2}
+          opacity={0.9}
         />
       )}
 
@@ -103,20 +103,20 @@ function ToothGlyph({
           />
           <ellipse cx="0" cy="-2" rx="14" ry="13" fill={`url(#${gid}-shine)`} />
           {/* Four cusps */}
-          <ellipse cx={-7} cy={-7} rx={4.2} ry={3.6} fill="none" stroke={groove} strokeWidth={1} opacity={0.55} />
-          <ellipse cx={7} cy={-7} rx={4.2} ry={3.6} fill="none" stroke={groove} strokeWidth={1} opacity={0.55} />
-          <ellipse cx={-7} cy={6} rx={4.2} ry={3.6} fill="none" stroke={groove} strokeWidth={1} opacity={0.55} />
-          <ellipse cx={7} cy={6} rx={4.2} ry={3.6} fill="none" stroke={groove} strokeWidth={1} opacity={0.55} />
+          <ellipse cx={-7} cy={-7} rx={4.2} ry={3.6} fill="none" stroke={groove} strokeWidth={1.35} opacity={0.85} />
+          <ellipse cx={7} cy={-7} rx={4.2} ry={3.6} fill="none" stroke={groove} strokeWidth={1.35} opacity={0.85} />
+          <ellipse cx={-7} cy={6} rx={4.2} ry={3.6} fill="none" stroke={groove} strokeWidth={1.35} opacity={0.85} />
+          <ellipse cx={7} cy={6} rx={4.2} ry={3.6} fill="none" stroke={groove} strokeWidth={1.35} opacity={0.85} />
           {/* Central fossa + developmental grooves */}
           <path
             d="M-9,-1 Q0,-4 9,-1 M0,-10 L0,10 M-11,0 Q0,2 11,0"
             fill="none"
             stroke={groove}
-            strokeWidth={1.15}
+            strokeWidth={1.45}
             strokeLinecap="round"
-            opacity={0.65}
+            opacity={0.9}
           />
-          <circle cx="0" cy="0" r="2.2" fill={groove} opacity={0.25} />
+          <circle cx="0" cy="0" r="2.2" fill={groove} opacity={0.45} />
         </g>
       )}
 
@@ -134,9 +134,9 @@ function ToothGlyph({
             strokeDasharray={dash}
           />
           <ellipse cx="0" cy="-1" rx="10" ry="12" fill={`url(#${gid}-shine)`} />
-          <ellipse cx="0" cy={-6} rx={3.5} ry={3} fill="none" stroke={groove} strokeWidth={1} opacity={0.5} />
-          <ellipse cx="0" cy={6} rx={3.5} ry={3} fill="none" stroke={groove} strokeWidth={1} opacity={0.5} />
-          <path d="M0,-11 L0,11 M-7,0 Q0,1 7,0" fill="none" stroke={groove} strokeWidth={1.1} strokeLinecap="round" opacity={0.6} />
+          <ellipse cx="0" cy={-6} rx={3.5} ry={3} fill="none" stroke={groove} strokeWidth={1.35} opacity={0.85} />
+          <ellipse cx="0" cy={6} rx={3.5} ry={3} fill="none" stroke={groove} strokeWidth={1.35} opacity={0.85} />
+          <path d="M0,-11 L0,11 M-7,0 Q0,1 7,0" fill="none" stroke={groove} strokeWidth={1.4} strokeLinecap="round" opacity={0.9} />
         </g>
       )}
 
@@ -154,10 +154,10 @@ function ToothGlyph({
             strokeDasharray={dash}
           />
           <ellipse cx="0" cy="-2" rx="9" ry="12" fill={`url(#${gid}-shine)`} />
-          <path d="M0,-12 L0,10" fill="none" stroke={groove} strokeWidth={1.15} strokeLinecap="round" opacity={0.55} />
-          <path d="M-5,2 Q0,6 5,2" fill="none" stroke={groove} strokeWidth={0.9} opacity={0.4} />
+          <path d="M0,-12 L0,10" fill="none" stroke={groove} strokeWidth={1.45} strokeLinecap="round" opacity={0.9} />
+          <path d="M-5,2 Q0,6 5,2" fill="none" stroke={groove} strokeWidth={1.2} opacity={0.75} />
           {/* Cusp tip */}
-          <circle cx="0" cy="-12" r="1.6" fill={groove} opacity={0.35} />
+          <circle cx="0" cy="-12" r="1.6" fill={groove} opacity={0.7} />
         </g>
       )}
 
@@ -176,24 +176,10 @@ function ToothGlyph({
           />
           <ellipse cx="0" cy="-1" rx="7.5" ry="12" fill={`url(#${gid}-shine)`} />
           {/* Incisal edge + mamelon hints */}
-          <path d="M-6,-14 Q0,-16 6,-14" fill="none" stroke={groove} strokeWidth={1.2} strokeLinecap="round" opacity={0.55} />
-          <path d="M-3,-14 L-3,-6 M0,-15 L0,-5 M3,-14 L3,-6" fill="none" stroke={groove} strokeWidth={0.7} opacity={0.35} />
-          <path d="M-5,8 Q0,11 5,8" fill="none" stroke={groove} strokeWidth={0.9} opacity={0.35} />
+          <path d="M-6,-14 Q0,-16 6,-14" fill="none" stroke={groove} strokeWidth={1.5} strokeLinecap="round" opacity={0.9} />
+          <path d="M-3,-14 L-3,-6 M0,-15 L0,-5 M3,-14 L3,-6" fill="none" stroke={groove} strokeWidth={1.1} opacity={0.7} />
+          <path d="M-5,8 Q0,11 5,8" fill="none" stroke={groove} strokeWidth={1.2} opacity={0.7} />
         </g>
-      )}
-
-      {/* Crown rim highlight */}
-      {condition !== "missing" && (
-        <ellipse
-          cx="0"
-          cy={type === "molar" ? -1 : -2}
-          rx={type === "molar" ? 13 : type === "premolar" ? 9 : 7}
-          ry={type === "molar" ? 12 : type === "premolar" ? 11 : 11}
-          fill="none"
-          stroke="#ffffff"
-          strokeWidth={0.7}
-          opacity={0.35}
-        />
       )}
     </g>
   );
@@ -212,7 +198,7 @@ export function OcclusalTooth({
   const isMissing = condition === "missing";
   const fill = fillFor(condition, selected);
   const stroke = strokeFor(condition, selected);
-  const strokeWidth = selected ? 2.4 : 1.5;
+  const strokeWidth = selected ? 2.8 : 2;
   const dashed = !selected && (condition === "extraction" || condition === "other");
 
   return (
@@ -221,7 +207,7 @@ export function OcclusalTooth({
       tabIndex={0}
       onClick={onClick}
       onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") onClick(); }}
-      style={{ cursor: "pointer", opacity: dimmed ? 0.18 : 1 }}
+      style={{ cursor: "pointer", opacity: dimmed ? 0.28 : 1 }}
       className="transition-opacity"
     >
       <ToothGlyph

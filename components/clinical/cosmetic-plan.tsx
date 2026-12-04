@@ -136,7 +136,7 @@ function FaceSketch({
   const strokes = live.split("|").filter(Boolean);
 
   return (
-    <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-sm dark:border-slate-700 dark:bg-slate-900">
+    <div className="clinical-svg-frame p-4">
       <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
         <h3 className="text-sm font-black text-slate-800 dark:text-slate-100">{drawHint}</h3>
         <div className="flex gap-2">
@@ -144,8 +144,10 @@ function FaceSketch({
             type="button"
             onClick={onToggleGlabella}
             className={clsx(
-              "inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-[11px] font-black transition",
-              glabellaOn ? "text-white" : "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300",
+              "inline-flex items-center gap-1 rounded-full border px-3 py-1.5 text-[11px] font-black transition",
+              glabellaOn
+                ? "border-transparent text-white"
+                : "border-slate-300 bg-slate-100 text-slate-700 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200",
             )}
             style={glabellaOn ? { background: accent } : undefined}
           >
@@ -154,7 +156,7 @@ function FaceSketch({
           <button
             type="button"
             onClick={() => { onPathsChange(""); setLive(""); }}
-            className="inline-flex items-center gap-1 rounded-full bg-slate-100 px-3 py-1.5 text-[11px] font-bold text-slate-600 dark:bg-slate-800 dark:text-slate-300"
+            className="inline-flex items-center gap-1 rounded-full border border-slate-300 bg-slate-100 px-3 py-1.5 text-[11px] font-bold text-slate-700 dark:border-slate-600 dark:bg-slate-800 dark:text-slate-200"
           >
             <Eraser size={12} />
           </button>
@@ -164,20 +166,20 @@ function FaceSketch({
       <svg
         ref={svgRef}
         viewBox="0 0 200 280"
-        className="mx-auto w-full max-w-[280px] touch-none cursor-crosshair"
+        className="mx-auto w-full max-w-[280px] touch-none cursor-crosshair rounded-2xl bg-rose-50/40 dark:bg-slate-950"
         onPointerDown={onPointerDown}
         onPointerMove={onPointerMove}
         onPointerUp={endStroke}
         onPointerLeave={endStroke}
       >
-        <ellipse cx="100" cy="120" rx="70" ry="90" fill="#fff7fb" stroke="#f9a8d4" strokeWidth="2" />
-        <ellipse cx="100" cy="230" rx="28" ry="22" fill="#fff7fb" stroke="#f9a8d4" strokeWidth="1.5" />
-        <path d="M55 85 Q75 75 90 82" fill="none" stroke="#94a3b8" strokeWidth="3" strokeLinecap="round" />
-        <path d="M110 82 Q125 75 145 85" fill="none" stroke="#94a3b8" strokeWidth="3" strokeLinecap="round" />
-        <ellipse cx="72" cy="100" rx="12" ry="7" fill="#fff" stroke="#cbd5e1" />
-        <ellipse cx="128" cy="100" rx="12" ry="7" fill="#fff" stroke="#cbd5e1" />
-        <path d="M100 105 L95 130 Q100 138 105 130 Z" fill="#fce7f3" stroke="#f9a8d4" />
-        <ellipse cx="100" cy="155" rx="18" ry="7" fill="#fda4af" opacity="0.45" />
+        <ellipse cx="100" cy="120" rx="70" ry="90" fill="#fff1f2" stroke="#db2777" strokeWidth="2.5" />
+        <ellipse cx="100" cy="230" rx="28" ry="22" fill="#fff1f2" stroke="#db2777" strokeWidth="2" />
+        <path d="M55 85 Q75 75 90 82" fill="none" stroke="#475569" strokeWidth="3.5" strokeLinecap="round" />
+        <path d="M110 82 Q125 75 145 85" fill="none" stroke="#475569" strokeWidth="3.5" strokeLinecap="round" />
+        <ellipse cx="72" cy="100" rx="12" ry="7" fill="#fff" stroke="#64748b" strokeWidth="1.5" />
+        <ellipse cx="128" cy="100" rx="12" ry="7" fill="#fff" stroke="#64748b" strokeWidth="1.5" />
+        <path d="M100 105 L95 130 Q100 138 105 130 Z" fill="#fda4af" stroke="#db2777" strokeWidth="1.5" />
+        <ellipse cx="100" cy="155" rx="18" ry="7" fill="#fb7185" opacity="0.7" stroke="#be185d" strokeWidth="1" />
 
         {/* Forehead / glabella quick zone — area mark only, no points */}
         <ellipse
@@ -185,20 +187,20 @@ function FaceSketch({
           cy="68"
           rx="34"
           ry="22"
-          fill={glabellaOn ? accent : "transparent"}
-          fillOpacity={glabellaOn ? 0.28 : 0}
-          stroke={glabellaOn ? accent : "#e2e8f0"}
-          strokeWidth={glabellaOn ? 2 : 1}
-          strokeDasharray={glabellaOn ? undefined : "4 3"}
+          fill={glabellaOn ? accent : "#fda4af"}
+          fillOpacity={glabellaOn ? 0.35 : 0.12}
+          stroke={glabellaOn ? accent : "#be185d"}
+          strokeWidth={glabellaOn ? 2.5 : 1.75}
+          strokeDasharray={glabellaOn ? undefined : "5 3"}
           className="cursor-pointer"
           onClick={(e) => { e.stopPropagation(); onToggleGlabella(); }}
         />
-        <text x="100" y="72" textAnchor="middle" fontSize="8" fontWeight="700" fill={glabellaOn ? accent : "#94a3b8"} className="pointer-events-none">
+        <text x="100" y="72" textAnchor="middle" fontSize="9" fontWeight="800" fill={glabellaOn ? accent : "#9f1239"} className="pointer-events-none">
           {glabellaLabel}
         </text>
 
         {strokes.map((d, i) => (
-          <path key={i} d={d} fill="none" stroke={accent} strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" opacity={0.9} />
+          <path key={i} d={d} fill="none" stroke={accent} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" opacity={1} />
         ))}
       </svg>
     </div>
@@ -228,7 +230,7 @@ export function CosmeticPlan({
     });
   }, []);
 
-  const glabellaLabel = locale === "ar" ? "فرر / جلابيلا" : "Forehead / glabella";
+  const glabellaLabel = t.cosmetic.glabellaLabel;
 
   return (
     <div className="space-y-6">
@@ -271,9 +273,7 @@ export function CosmeticPlan({
             />
             {data.marked_regions.includes("glabella") && (
               <p className="mt-3 rounded-2xl px-3 py-2 text-xs font-bold text-white" style={{ background: accent }}>
-                {locale === "ar"
-                  ? "تم تمييز منطقة الفرر/الجلابيلا — بدون نقاط إلزامية"
-                  : "Forehead/glabella marked — no mandatory points"}
+                {t.cosmetic.glabellaMarked}
               </p>
             )}
           </div>
@@ -281,12 +281,12 @@ export function CosmeticPlan({
           {data.sites.length > 0 && (
             <div className="rounded-3xl border border-amber-200 bg-amber-50 p-4 text-xs text-amber-900 dark:border-amber-900 dark:bg-amber-950/30 dark:text-amber-100">
               <div className="mb-2 flex items-center justify-between">
-                <p className="font-black">{locale === "ar" ? "سجل قديم لنقاط حقن (اختياري)" : "Legacy injection points (optional)"}</p>
+                <p className="font-black">{t.cosmetic.legacyPoints}</p>
                 <button type="button" onClick={() => setData((d) => ({ ...d, sites: [] }))} className="font-bold text-rose-500">
                   <Trash2 size={14} className="inline" /> {t.cosmetic.clearAll}
                 </button>
               </div>
-              <p>{data.sites.length} {locale === "ar" ? "نقطة محفوظة سابقاً — يمكن مسحها" : "previously saved points — can be cleared"}</p>
+              <p>{data.sites.length} {t.cosmetic.legacyCleared}</p>
             </div>
           )}
         </div>

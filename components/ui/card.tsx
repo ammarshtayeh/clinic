@@ -88,7 +88,7 @@ export function QuickAction({ href, label, icon, color }: {
   return (
     <a
       href={href}
-      className="group flex flex-col items-center gap-3 rounded-2xl border border-slate-100 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
+      className="group flex flex-col items-center gap-3 rounded-2xl border border-slate-300 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg dark:border-slate-600 dark:bg-slate-900"
     >
       <div className="flex h-12 w-12 items-center justify-center rounded-2xl text-white shadow-md transition group-hover:scale-110" style={{ background: color }}>
         {icon}
