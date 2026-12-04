@@ -7,6 +7,7 @@ import { createClient } from "@/lib/supabase/client";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { BRAND } from "@/lib/brand";
+import { NexclinLogo } from "@/components/brand/nexclin-logo";
 import { toast } from "@/lib/toast-store";
 import { useLocale } from "@/lib/i18n/locale";
 
@@ -38,8 +39,10 @@ export function RegisterForm() {
     <div className="auth-bg flex min-h-screen items-center justify-center p-6">
       <div className="w-full max-w-lg premium-card">
         <div className="mb-6 text-center">
-          <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400 to-cyan-600 text-2xl font-black text-white">A</div>
-          <h1 className="text-2xl font-black">{BRAND.name}</h1>
+          <div className="mx-auto mb-3 flex justify-center">
+            <NexclinLogo variant="compact" href={null} className="!h-14 !w-14" />
+          </div>
+          <h1 className="text-2xl font-black tracking-[0.06em]">{BRAND.name}</h1>
           <p className="text-sm text-slate-500">{t.auth.registerSub}</p>
         </div>
         <form onSubmit={handleSubmit} className="space-y-4">

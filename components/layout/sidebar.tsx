@@ -14,6 +14,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useClinic } from "@/lib/hooks/use-clinic";
 import { canAccess, type Permission } from "@/lib/permissions";
 import { BRAND } from "@/lib/brand";
+import { NexclinLogo } from "@/components/brand/nexclin-logo";
 import { getSpecialty, specialtyPrimaryHref, type SpecialtyModule } from "@/lib/specialties/registry";
 import { useLocale } from "@/lib/i18n/locale";
 import type { Messages } from "@/lib/i18n/messages";
@@ -120,16 +121,11 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   return (
     <>
       <div className="border-b border-white/10 p-5">
-        <div className="mb-4 flex items-center gap-2">
-          <div
-            className="flex h-9 w-9 items-center justify-center rounded-xl text-sm font-black text-white"
-            style={{ background: `linear-gradient(135deg, ${spec.theme.accentLight}, ${spec.theme.accentDark})` }}
-          >
-            {BRAND.mark}
-          </div>
-          <div>
-            <p className="text-sm font-black text-white">{BRAND.name}</p>
-            <p className="text-[10px] text-slate-500">{spec.short_ar}</p>
+        <div className="mb-4 flex items-center gap-3">
+          <NexclinLogo variant="compact" href="/welcome" className="!h-10 !w-10 ring-1 ring-[#00C2CB]/25" />
+          <div className="min-w-0">
+            <p className="text-sm font-black tracking-[0.06em] text-white">{BRAND.name}</p>
+            <p className="truncate text-[10px] text-[#5ec8d1]/80">{spec.short_ar}</p>
           </div>
         </div>
         <div className="flex items-center gap-3 rounded-2xl bg-white/5 p-3">

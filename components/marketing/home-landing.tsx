@@ -2,20 +2,21 @@
 
 import Link from "next/link";
 import {
-  Stethoscope, Shield, ArrowLeft, ArrowRight, Sparkles, Users, CalendarCheck,
-  Smile, Eye, Ear, Flower2, FileText, BarChart3, ShieldCheck, Zap, Clock,
+  Stethoscope, Shield, ArrowLeft, ArrowRight,
+  Smile, Eye, Ear, Flower2, FileText, BarChart3, ShieldCheck, Zap, Clock, Users, CalendarCheck,
 } from "lucide-react";
 import { BRAND } from "@/lib/brand";
 import { isMockMode } from "@/lib/mock/config";
 import { useLocale } from "@/lib/i18n/locale";
 import { LocaleThemeControls } from "@/components/layout/locale-theme-controls";
+import { NexclinLogo } from "@/components/brand/nexclin-logo";
 
 export function HomeLanding() {
   const { t, locale, dir } = useLocale();
   const Arrow = locale === "ar" ? ArrowLeft : ArrowRight;
 
   const specialties = [
-    { icon: Smile, title: t.home.dental, desc: t.home.dentalDesc, color: "#0891b2" },
+    { icon: Smile, title: t.home.dental, desc: t.home.dentalDesc, color: "#00C2CB" },
     { icon: Flower2, title: t.home.cosmetic, desc: t.home.cosmeticDesc, color: "#db2777" },
     { icon: Eye, title: t.home.eyes, desc: t.home.eyesDesc, color: "#2563eb" },
     { icon: Ear, title: t.home.ent, desc: t.home.entDesc, color: "#059669" },
@@ -32,192 +33,189 @@ export function HomeLanding() {
   ];
 
   return (
-    <div className="relative min-h-screen overflow-hidden bg-[#050b14]" dir={dir}>
+    <div className="relative min-h-screen overflow-hidden bg-[#03070c] text-white" dir={dir}>
       <div className="pointer-events-none absolute inset-0">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_90%_55%_at_50%_-5%,rgba(6,182,212,0.28),transparent)]" />
-        <div className="absolute -start-24 top-24 h-[28rem] w-[28rem] rounded-full bg-cyan-500/15 blur-3xl" />
-        <div className="absolute -end-20 bottom-10 h-[24rem] w-[24rem] rounded-full bg-teal-500/12 blur-3xl" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_85%_50%_at_50%_-8%,rgba(0,194,203,0.22),transparent_55%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_50%_40%_at_80%_70%,rgba(8,46,71,0.55),transparent)]" />
+        <div className="absolute -start-32 top-40 h-[32rem] w-[32rem] rounded-full bg-[#00C2CB]/12 blur-[120px]" />
+        <div className="absolute -end-24 bottom-0 h-[28rem] w-[28rem] rounded-full bg-[#082E47]/70 blur-[100px]" />
         <div
-          className="absolute inset-0 opacity-[0.06]"
+          className="absolute inset-0 opacity-[0.035]"
           style={{
             backgroundImage:
-              "linear-gradient(rgba(148,163,184,0.4) 1px, transparent 1px), linear-gradient(90deg, rgba(148,163,184,0.4) 1px, transparent 1px)",
-            backgroundSize: "56px 56px",
+              "linear-gradient(rgba(168,221,227,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(168,221,227,0.5) 1px, transparent 1px)",
+            backgroundSize: "72px 72px",
           }}
         />
       </div>
 
-      <header className="relative z-10 flex flex-wrap items-center justify-between gap-4 px-6 py-6 md:px-12">
-        <div className="flex items-center gap-3">
-          <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400 to-cyan-700 text-xl font-black text-white shadow-lg shadow-cyan-500/30">
-            {BRAND.mark}
-          </div>
-          <div>
-            <p className="text-xl font-black tracking-tight text-white">{BRAND.name}</p>
-            <p className="text-xs text-slate-500">{BRAND.domain}</p>
-          </div>
-        </div>
+      <header className="relative z-10 flex flex-wrap items-center justify-between gap-4 px-6 py-5 md:px-12">
+        <NexclinLogo variant="wordmark" priority className="!h-10 !w-[9.5rem] rounded-lg" />
         <div className="flex items-center gap-3">
           {isMockMode() && (
-            <span className="rounded-full border border-amber-500/30 bg-amber-500/10 px-3 py-1 text-xs font-bold text-amber-300">
+            <span className="rounded-full border border-amber-400/25 bg-amber-500/10 px-3 py-1 text-[11px] font-semibold text-amber-200/90">
               {t.home.mockBadge}
             </span>
           )}
           <LocaleThemeControls compact />
           <Link
             href="/login"
-            className="hidden rounded-xl bg-white/10 px-4 py-2 text-sm font-bold text-white ring-1 ring-white/15 transition hover:bg-white/15 sm:inline-flex"
+            className="hidden rounded-xl border border-white/10 bg-white/[0.04] px-4 py-2 text-sm font-semibold text-white/90 transition hover:border-[#00C2CB]/40 hover:bg-[#00C2CB]/10 sm:inline-flex"
           >
             {t.home.enterClinic}
           </Link>
         </div>
       </header>
 
-      <main className="relative z-10 mx-auto max-w-6xl px-6 pb-20 pt-6 md:pt-10">
-        {/* Hero: brand first */}
-        <section className="mb-16 text-center">
-          <p className="mb-4 text-5xl font-black tracking-tight text-white md:text-7xl">
-            {BRAND.name}
-          </p>
-          <p className="mb-3 text-lg font-semibold text-cyan-300 md:text-xl">
-            {locale === "ar" ? BRAND.tagline : BRAND.taglineEn}
-          </p>
-          <h1 className="mx-auto max-w-3xl text-2xl font-bold leading-snug text-slate-200 md:text-3xl">
+      <main className="relative z-10">
+        {/* Hero — brand first, one composition */}
+        <section className="mx-auto flex min-h-[calc(100vh-5.5rem)] max-w-5xl flex-col items-center justify-center px-6 pb-16 pt-4 text-center md:pb-24">
+          <div className="animate-[fadeRise_0.9s_ease-out_both]">
+            <NexclinLogo variant="full" href={null} priority className="mx-auto drop-shadow-[0_0_48px_rgba(0,194,203,0.25)]" />
+          </div>
+
+          <h1 className="mt-8 max-w-2xl animate-[fadeRise_1s_ease-out_0.12s_both] text-2xl font-semibold leading-relaxed tracking-tight text-slate-100 md:text-3xl">
             {t.home.heroLine1}{" "}
-            <span className="bg-gradient-to-l from-cyan-300 via-teal-300 to-cyan-100 bg-clip-text text-transparent">
+            <span className="bg-gradient-to-l from-[#7ef0f6] via-[#00C2CB] to-[#a8dde3] bg-clip-text text-transparent">
               {t.home.heroLine2}
             </span>
           </h1>
-          <p className="mx-auto mt-4 max-w-2xl text-base text-slate-400 md:text-lg">{t.home.heroSub}</p>
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+
+          <p className="mt-4 max-w-xl animate-[fadeRise_1s_ease-out_0.2s_both] text-base text-slate-400 md:text-lg">
+            {t.home.heroSub}
+          </p>
+
+          <div className="mt-10 flex flex-wrap items-center justify-center gap-3 animate-[fadeRise_1s_ease-out_0.28s_both]">
             <Link
               href="/login"
-              className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-l from-cyan-400 to-cyan-600 px-7 py-3.5 text-sm font-black text-slate-950 shadow-lg shadow-cyan-500/25 transition hover:brightness-110"
+              className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-l from-[#00C2CB] to-[#0891a8] px-8 py-3.5 text-sm font-bold text-[#031016] shadow-[0_12px_40px_-12px_rgba(0,194,203,0.55)] transition hover:brightness-110"
             >
               {t.home.enterClinic}
               <Arrow size={16} />
             </Link>
             <Link
               href="/admin/login"
-              className="inline-flex items-center gap-2 rounded-2xl border border-white/20 bg-white/5 px-7 py-3.5 text-sm font-bold text-white backdrop-blur transition hover:border-amber-400/40 hover:bg-amber-500/10"
+              className="inline-flex items-center gap-2 rounded-2xl border border-white/15 bg-white/[0.03] px-8 py-3.5 text-sm font-semibold text-white/90 backdrop-blur transition hover:border-amber-400/35 hover:bg-amber-500/10"
             >
               {t.home.enterAdmin}
             </Link>
           </div>
         </section>
 
-        <section className="mb-16">
-          <div className="mb-8 text-center">
-            <h2 className="text-2xl font-black text-white md:text-3xl">{t.home.specialtiesTitle}</h2>
-            <p className="mt-2 text-sm text-slate-400">{t.home.specialtiesSub}</p>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            {specialties.map(({ icon: Icon, title, desc, color }) => (
-              <div
-                key={title}
-                className="group rounded-3xl border border-white/10 bg-white/[0.04] p-5 transition duration-300 hover:-translate-y-1 hover:border-white/25 hover:bg-white/[0.07]"
-              >
+        <div className="mx-auto max-w-6xl px-6 pb-20">
+          <section className="mb-20">
+            <div className="mb-10 text-center">
+              <h2 className="font-display text-2xl font-bold tracking-tight text-white md:text-3xl">{t.home.specialtiesTitle}</h2>
+              <p className="mt-2 text-sm text-slate-400">{t.home.specialtiesSub}</p>
+            </div>
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+              {specialties.map(({ icon: Icon, title, desc, color }) => (
                 <div
-                  className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl text-white shadow-lg transition group-hover:scale-110"
-                  style={{ background: color }}
+                  key={title}
+                  className="group border-b border-white/[0.08] bg-gradient-to-b from-white/[0.04] to-transparent px-5 py-6 transition duration-300 hover:border-[#00C2CB]/35 hover:from-[#00C2CB]/08"
                 >
-                  <Icon size={22} />
+                  <div
+                    className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl text-white shadow-lg transition group-hover:scale-105"
+                    style={{ background: `linear-gradient(135deg, ${color}, ${color}cc)` }}
+                  >
+                    <Icon size={20} />
+                  </div>
+                  <h3 className="font-bold text-white">{title}</h3>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-400">{desc}</p>
                 </div>
-                <h3 className="font-black text-white">{title}</h3>
-                <p className="mt-1 text-xs leading-relaxed text-slate-400">{desc}</p>
+              ))}
+            </div>
+          </section>
+
+          <section className="mb-20 grid gap-4 md:grid-cols-2">
+            <Link
+              href="/login"
+              className="group relative overflow-hidden border border-[#00C2CB]/25 bg-gradient-to-br from-[#071820] to-[#03070c] p-8 transition hover:border-[#00C2CB]/50 hover:shadow-[0_24px_60px_-24px_rgba(0,194,203,0.35)]"
+            >
+              <div className="absolute -start-12 -top-12 h-44 w-44 rounded-full bg-[#00C2CB]/15 blur-3xl transition group-hover:bg-[#00C2CB]/25" />
+              <div className="relative">
+                <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-[#2DE0EA] to-[#0A7A84] text-[#031016] shadow-lg shadow-cyan-500/20">
+                  <Stethoscope size={26} />
+                </div>
+                <h2 className="text-2xl font-bold text-white">
+                  {locale === "ar" ? BRAND.clinicPortal.title : BRAND.clinicPortal.titleEn}
+                </h2>
+                <p className="mt-2 text-sm text-slate-400">
+                  {locale === "ar" ? BRAND.clinicPortal.subtitle : BRAND.clinicPortal.subtitleEn}
+                </p>
+                <span className="mt-8 inline-flex items-center gap-2 text-sm font-bold text-[#00C2CB]">
+                  {t.home.bookCta}
+                  <Arrow size={16} />
+                </span>
+              </div>
+            </Link>
+
+            <Link
+              href="/admin/login"
+              className="group relative overflow-hidden border border-amber-500/20 bg-gradient-to-br from-[#12100c] to-[#03070c] p-8 transition hover:border-amber-400/40 hover:shadow-[0_24px_60px_-24px_rgba(245,158,11,0.25)]"
+            >
+              <div className="absolute -end-12 -top-12 h-44 w-44 rounded-full bg-amber-500/10 blur-3xl transition group-hover:bg-amber-500/20" />
+              <div className="relative">
+                <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-300 to-amber-600 text-slate-900 shadow-lg shadow-amber-500/20">
+                  <Shield size={26} />
+                </div>
+                <h2 className="text-2xl font-bold text-white">
+                  {locale === "ar" ? BRAND.adminPortal.title : BRAND.adminPortal.titleEn}
+                </h2>
+                <p className="mt-2 text-sm text-slate-400">
+                  {locale === "ar" ? BRAND.adminPortal.subtitle : BRAND.adminPortal.subtitleEn}
+                </p>
+                <span className="mt-8 inline-flex items-center gap-2 text-sm font-bold text-amber-400">
+                  {t.home.adminCta}
+                  <Arrow size={16} />
+                </span>
+              </div>
+            </Link>
+          </section>
+
+          <section className="mb-16">
+            <div className="mb-10 text-center">
+              <h2 className="text-2xl font-bold tracking-tight text-white md:text-3xl">{t.home.featuresTitle}</h2>
+              <p className="mt-2 text-sm text-slate-400">{t.home.featuresSub}</p>
+            </div>
+            <div className="grid gap-px overflow-hidden rounded-sm bg-white/[0.06] sm:grid-cols-2 lg:grid-cols-3">
+              {features.map(({ icon: Icon, title, desc }) => (
+                <div key={title} className="bg-[#03070c] p-6 transition hover:bg-[#071018]">
+                  <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-[#00C2CB]/12 text-[#7ef0f6]">
+                    <Icon size={20} />
+                  </div>
+                  <h3 className="font-semibold text-white">{title}</h3>
+                  <p className="mt-1 text-sm text-slate-400">{desc}</p>
+                </div>
+              ))}
+            </div>
+          </section>
+
+          <section className="grid gap-8 border-t border-white/[0.08] py-10 sm:grid-cols-3">
+            {[
+              { icon: ShieldCheck, title: t.home.secure, desc: t.home.secureDesc },
+              { icon: Zap, title: t.home.fast, desc: t.home.fastDesc },
+              { icon: Clock, title: t.home.savesTime, desc: t.home.savesTimeDesc },
+            ].map(({ icon: Icon, title, desc }) => (
+              <div key={title} className="flex items-start gap-3">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#00C2CB]/12 text-[#00C2CB]">
+                  <Icon size={18} />
+                </span>
+                <div>
+                  <p className="font-semibold text-white">{title}</p>
+                  <p className="text-xs text-slate-400">{desc}</p>
+                </div>
               </div>
             ))}
-          </div>
-        </section>
+          </section>
 
-        <section className="mb-16 grid gap-6 md:grid-cols-2">
-          <Link
-            href="/login"
-            className="group relative overflow-hidden rounded-[1.75rem] border border-cyan-500/30 bg-gradient-to-br from-slate-900 to-slate-950 p-8 transition hover:border-cyan-400/55 hover:shadow-2xl hover:shadow-cyan-500/10"
-          >
-            <div className="absolute -start-10 -top-10 h-40 w-40 rounded-full bg-cyan-500/15 blur-3xl transition group-hover:bg-cyan-500/25" />
-            <div className="relative">
-              <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400 to-cyan-700 text-white shadow-lg">
-                <Stethoscope size={26} />
-              </div>
-              <h2 className="text-2xl font-black text-white">
-                {locale === "ar" ? BRAND.clinicPortal.title : BRAND.clinicPortal.titleEn}
-              </h2>
-              <p className="mt-2 text-sm text-slate-400">
-                {locale === "ar" ? BRAND.clinicPortal.subtitle : BRAND.clinicPortal.subtitleEn}
-              </p>
-              <span className="mt-8 inline-flex items-center gap-2 text-sm font-bold text-cyan-400">
-                {t.home.bookCta}
-                <Arrow size={16} />
-              </span>
-            </div>
-          </Link>
-
-          <Link
-            href="/admin/login"
-            className="group relative overflow-hidden rounded-[1.75rem] border border-amber-500/25 bg-gradient-to-br from-slate-900 to-[#16110a] p-8 transition hover:border-amber-400/45 hover:shadow-2xl hover:shadow-amber-500/10"
-          >
-            <div className="absolute -end-10 -top-10 h-40 w-40 rounded-full bg-amber-500/10 blur-3xl transition group-hover:bg-amber-500/20" />
-            <div className="relative">
-              <div className="mb-6 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-slate-900 shadow-lg">
-                <Shield size={26} />
-              </div>
-              <h2 className="text-2xl font-black text-white">
-                {locale === "ar" ? BRAND.adminPortal.title : BRAND.adminPortal.titleEn}
-              </h2>
-              <p className="mt-2 text-sm text-slate-400">
-                {locale === "ar" ? BRAND.adminPortal.subtitle : BRAND.adminPortal.subtitleEn}
-              </p>
-              <span className="mt-8 inline-flex items-center gap-2 text-sm font-bold text-amber-400">
-                {t.home.adminCta}
-                <Arrow size={16} />
-              </span>
-            </div>
-          </Link>
-        </section>
-
-        <section className="mb-16">
-          <div className="mb-8 text-center">
-            <h2 className="text-2xl font-black text-white md:text-3xl">{t.home.featuresTitle}</h2>
-            <p className="mt-2 text-sm text-slate-400">{t.home.featuresSub}</p>
-          </div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {features.map(({ icon: Icon, title, desc }) => (
-              <div
-                key={title}
-                className="rounded-3xl border border-white/10 bg-white/[0.03] p-6 transition hover:border-cyan-400/30 hover:bg-white/[0.05]"
-              >
-                <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-2xl bg-cyan-500/15 text-cyan-300">
-                  <Icon size={22} />
-                </div>
-                <h3 className="font-bold text-white">{title}</h3>
-                <p className="mt-1 text-sm text-slate-400">{desc}</p>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        <section className="grid gap-4 rounded-[1.75rem] border border-white/10 bg-white/[0.03] p-8 sm:grid-cols-3">
-          {[
-            { icon: ShieldCheck, title: t.home.secure, desc: t.home.secureDesc },
-            { icon: Zap, title: t.home.fast, desc: t.home.fastDesc },
-            { icon: Clock, title: t.home.savesTime, desc: t.home.savesTimeDesc },
-          ].map(({ icon: Icon, title, desc }) => (
-            <div key={title} className="flex items-start gap-3">
-              <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-500/15 text-teal-300">
-                <Icon size={20} />
-              </span>
-              <div>
-                <p className="font-bold text-white">{title}</p>
-                <p className="text-xs text-slate-400">{desc}</p>
-              </div>
-            </div>
-          ))}
-        </section>
-
-        <p className="mt-12 text-center text-xs text-slate-600">
-          © {new Date().getFullYear()} {BRAND.name} · {BRAND.domain} · {t.home.footerNote}
-        </p>
+          <footer className="mt-8 border-t border-white/[0.06] pt-8 text-center">
+            <NexclinLogo variant="wordmark" href={null} className="mx-auto !h-9 !w-[8.5rem] opacity-90" />
+            <p className="mt-4 text-xs text-slate-600">
+              © {new Date().getFullYear()} {BRAND.name} · {BRAND.domain} · {t.home.footerNote}
+            </p>
+          </footer>
+        </div>
       </main>
     </div>
   );

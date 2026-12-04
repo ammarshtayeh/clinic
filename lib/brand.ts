@@ -1,12 +1,23 @@
 export const BRAND = {
-  name: "nexclin",
+  name: "NEXCLIN",
   shortName: "nexclin",
+  displayName: "NEXCLIN",
   domain: "nexclin.ps",
   mark: "N",
-  tagline: "منصة طبية متعددة التخصصات",
-  taglineEn: "Multi-specialty clinic platform",
-  description: "منصة احترافية لعيادات الأسنان والتجميل والعيون والأنف والأذن والجلدية",
-  descriptionEn: "A professional platform for dental, cosmetic, ophthalmology, ENT, and dermatology clinics",
+  logo: "/nexclin-logo.png",
+  /** Official Arabic tagline from brand mark */
+  tagline: "كل عيادتك .. بنظام واحد",
+  taglineEn: "Your whole clinic .. in one system",
+  description: "منصة احترافية لعيادات الأسنان والتجميل والعيون والأنف والأذن والجلدية — نظام واحد يدير عيادتك بالكامل",
+  descriptionEn: "A professional platform for dental, cosmetic, ophthalmology, ENT, and dermatology — your whole clinic in one system",
+  colors: {
+    teal: "#00C2CB",
+    tealBright: "#2DE0EA",
+    tealDeep: "#0A7A84",
+    navy: "#082E47",
+    ink: "#050B12",
+    mist: "#A8DDE3",
+  },
   clinicPortal: {
     title: "بوابة العيادة",
     titleEn: "Clinic portal",

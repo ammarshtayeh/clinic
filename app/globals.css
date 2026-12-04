@@ -2,25 +2,32 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap');
 
 :root {
   color-scheme: light;
-  --bg: #f4f7fb;
+  --bg: #f3f7f9;
   --surface: #ffffff;
-  --sidebar: #0f172a;
-  --sidebar-hover: #1e293b;
-  --accent: #0891b2;
-  --accent-light: #06b6d4;
+  --sidebar: #050b12;
+  --sidebar-hover: #0c1824;
+  --accent: #00C2CB;
+  --accent-light: #2DE0EA;
+  --accent-deep: #0A7A84;
+  --accent-navy: #082E47;
   --accent-gold: #f59e0b;
-  --admin-bg: #0a0f18;
-  --text: #0f172a;
-  --muted: #475569;
+  --admin-bg: #050b12;
+  --text: #082E47;
+  --muted: #4a6678;
   --panel: rgba(255, 255, 255, 0.95);
-  --line: rgba(100, 116, 139, 0.45);
-  --line-strong: rgba(71, 85, 105, 0.55);
+  --line: rgba(8, 46, 71, 0.22);
+  --line-strong: rgba(8, 46, 71, 0.38);
   --input-bg: #ffffff;
   --radius: 16px;
+}
+
+@keyframes fadeRise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
 }
 
 * { box-sizing: border-box; }
@@ -32,7 +39,11 @@ body {
   min-height: 100vh;
   background: var(--bg);
   color: var(--text);
-  font-family: "IBM Plex Sans Arabic", Inter, "Segoe UI", Tahoma, sans-serif;
+  font-family: "IBM Plex Sans Arabic", Outfit, "Segoe UI", Tahoma, sans-serif;
+}
+
+.font-display {
+  font-family: Outfit, "IBM Plex Sans Arabic", sans-serif;
 }
 
 html[dir="rtl"] body { direction: rtl; text-align: right; }
@@ -40,14 +51,14 @@ html[dir="ltr"] body { direction: ltr; text-align: left; }
 
 html.dark {
   color-scheme: dark;
-  --bg: #0b1220;
-  --surface: #111827;
-  --text: #f1f5f9;
-  --muted: #94a3b8;
-  --line: rgba(148, 163, 184, 0.42);
-  --line-strong: rgba(203, 213, 225, 0.35);
-  --input-bg: #0f172a;
-  --panel: rgba(17, 24, 39, 0.95);
+  --bg: #050b12;
+  --surface: #0c1520;
+  --text: #e8f4f6;
+  --muted: #8aa3b0;
+  --line: rgba(0, 194, 203, 0.22);
+  --line-strong: rgba(168, 221, 227, 0.28);
+  --input-bg: #081018;
+  --panel: rgba(12, 21, 32, 0.95);
 }
 
 html.dark body { background: var(--bg); color: var(--text); }
@@ -109,9 +120,9 @@ button:active:not(:disabled) { transform: translateY(0); }
   .section-shell { @apply premium-card; }
 
   .soft-button {
-    @apply rounded-2xl px-5 py-2.5 text-sm font-bold text-white;
-    background: var(--specialty-soft-button, linear-gradient(135deg, #06b6d4 0%, #0891b2 50%, #0e7490 100%));
-    box-shadow: 0 8px 24px -8px color-mix(in srgb, var(--accent-light, #06b6d4) 50%, transparent);
+    @apply rounded-2xl px-5 py-2.5 text-sm font-bold text-[#031016];
+    background: var(--specialty-soft-button, linear-gradient(135deg, #2DE0EA 0%, #00C2CB 50%, #0A7A84 100%));
+    box-shadow: 0 8px 24px -8px color-mix(in srgb, var(--accent-light, #00C2CB) 55%, transparent);
   }
 
   .gold-button {
@@ -135,9 +146,9 @@ button:active:not(:disabled) { transform: translateY(0); }
 
   .auth-bg {
     background:
-      radial-gradient(ellipse 80% 60% at 20% 10%, rgba(6, 182, 212, 0.18), transparent),
-      radial-gradient(ellipse 60% 50% at 80% 90%, rgba(245, 158, 11, 0.1), transparent),
-      linear-gradient(160deg, #f8fafc 0%, #e2e8f0 100%);
+      radial-gradient(ellipse 80% 60% at 20% 10%, rgba(0, 194, 203, 0.16), transparent),
+      radial-gradient(ellipse 60% 50% at 80% 90%, rgba(8, 46, 71, 0.12), transparent),
+      linear-gradient(160deg, #f3f7f9 0%, #dce8ee 100%);
   }
 
   .sidebar-link {
@@ -146,7 +157,7 @@ button:active:not(:disabled) { transform: translateY(0); }
 
   .sidebar-link-active {
     @apply bg-gradient-to-l from-cyan-500/20 to-transparent text-white;
-    box-shadow: inset 3px 0 0 #06b6d4;
+    box-shadow: inset 3px 0 0 #00C2CB;
   }
 
   .stat-glow {

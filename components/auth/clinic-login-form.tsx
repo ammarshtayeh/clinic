@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { BRAND, MOCK_ACCOUNTS } from "@/lib/brand";
 import { isMockMode } from "@/lib/mock/config";
 import { LocaleThemeControls } from "@/components/layout/locale-theme-controls";
+import { NexclinLogo } from "@/components/brand/nexclin-logo";
 import { useLocale } from "@/lib/i18n/locale";
 import { Stethoscope, Users, Calendar, FileText, ArrowLeft, ArrowRight, Sparkles } from "lucide-react";
 
@@ -37,45 +38,40 @@ export function ClinicLoginForm() {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#071018]" dir={dir}>
+    <div className="flex min-h-screen bg-[#03070c]" dir={dir}>
       <div className="relative hidden w-[52%] flex-col justify-between overflow-hidden p-12 lg:flex">
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#0b3a4f] via-[#0e7490] to-[#134e4a]" />
-        <div className="pointer-events-none absolute -start-16 top-20 h-72 w-72 rounded-full bg-cyan-300/20 blur-3xl" />
-        <div className="pointer-events-none absolute -end-10 bottom-10 h-64 w-64 rounded-full bg-teal-400/15 blur-3xl" />
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#050b12] via-[#082E47] to-[#031820]" />
+        <div className="pointer-events-none absolute -start-16 top-20 h-72 w-72 rounded-full bg-[#00C2CB]/20 blur-3xl" />
+        <div className="pointer-events-none absolute -end-10 bottom-10 h-64 w-64 rounded-full bg-[#2DE0EA]/10 blur-3xl" />
         <div
-          className="pointer-events-none absolute inset-0 opacity-10"
+          className="pointer-events-none absolute inset-0 opacity-[0.06]"
           style={{
             backgroundImage:
-              "linear-gradient(rgba(255,255,255,0.35) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.35) 1px, transparent 1px)",
-            backgroundSize: "40px 40px",
+              "linear-gradient(rgba(168,221,227,0.45) 1px, transparent 1px), linear-gradient(90deg, rgba(168,221,227,0.45) 1px, transparent 1px)",
+            backgroundSize: "48px 48px",
           }}
         />
 
         <div className="relative z-10">
-          <Link href="/" className="inline-flex items-center gap-2 text-sm font-semibold text-cyan-100/80 hover:text-white">
+          <Link href="/" className="inline-flex items-center gap-2 text-sm font-semibold text-[#a8dde3]/80 hover:text-white">
             <BackArrow size={16} />
             {t.auth.backHome}
           </Link>
-          <div className="mt-10 flex items-center gap-3">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-white/15 text-2xl font-black text-white backdrop-blur">
-              {BRAND.mark}
-            </div>
-            <div>
-              <p className="text-2xl font-black text-white">{BRAND.name}</p>
-              <p className="text-sm text-cyan-100/70">
-                {locale === "ar" ? BRAND.clinicPortal.title : BRAND.clinicPortal.titleEn}
-              </p>
-            </div>
+          <div className="mt-10">
+            <NexclinLogo variant="full" href={null} className="!w-[18rem]" />
+            <p className="mt-3 text-sm text-[#5ec8d1]/80">
+              {locale === "ar" ? BRAND.clinicPortal.title : BRAND.clinicPortal.titleEn}
+            </p>
           </div>
         </div>
 
         <div className="relative z-10">
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-xs font-bold text-cyan-100">
+          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-[#00C2CB]/25 bg-[#00C2CB]/10 px-3 py-1 text-xs font-bold text-[#7ef0f6]">
             <Sparkles size={12} />
             {locale === "ar" ? BRAND.tagline : BRAND.taglineEn}
           </div>
-          <h2 className="text-4xl font-black leading-tight text-white">{t.auth.clinicUnderControl}</h2>
-          <p className="mt-4 max-w-md text-cyan-50/80">
+          <h2 className="font-display text-4xl font-bold leading-tight text-white">{t.auth.clinicUnderControl}</h2>
+          <p className="mt-4 max-w-md text-slate-300/85">
             {locale === "ar" ? BRAND.description : BRAND.descriptionEn}
           </p>
           <div className="mt-10 grid grid-cols-2 gap-3">
@@ -100,11 +96,9 @@ export function ClinicLoginForm() {
         <div className="w-full max-w-md">
           <div className="mb-8 flex items-center justify-between lg:hidden">
             <div className="flex items-center gap-3">
-              <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-500 to-cyan-700 text-xl font-black text-white">
-                {BRAND.mark}
-              </div>
+              <NexclinLogo variant="compact" className="!h-12 !w-12" />
               <div>
-                <p className="font-black text-slate-900 dark:text-white">{BRAND.name}</p>
+                <p className="font-black tracking-[0.06em] text-slate-900 dark:text-white">{BRAND.name}</p>
                 <p className="text-xs text-slate-500">{locale === "ar" ? BRAND.clinicPortal.title : BRAND.clinicPortal.titleEn}</p>
               </div>
             </div>

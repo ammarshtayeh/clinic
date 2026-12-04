@@ -3,9 +3,10 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Building2, CreditCard, LayoutDashboard, LogOut, Activity, Shield, X } from "lucide-react";
+import { Building2, CreditCard, LayoutDashboard, LogOut, Activity, X } from "lucide-react";
 import clsx from "clsx";
 import { BRAND } from "@/lib/brand";
+import { NexclinLogo } from "@/components/brand/nexclin-logo";
 import { MockBanner } from "@/components/ui/mock-banner";
 import { LocaleThemeControls } from "@/components/layout/locale-theme-controls";
 import { useLocale } from "@/lib/i18n/locale";
@@ -32,11 +33,9 @@ function AdminSidebarContent({ onNavigate }: { onNavigate?: () => void }) {
     <>
       <div className="border-b border-amber-500/10 p-5">
         <div className="flex items-center gap-3">
-          <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-slate-900 shadow-lg shadow-amber-500/20">
-            <Shield size={22} />
-          </div>
+          <NexclinLogo variant="compact" href="/admin" className="!h-11 !w-11 ring-1 ring-amber-400/30" />
           <div>
-            <p className="text-sm font-black text-white">{BRAND.name}</p>
+            <p className="text-sm font-black tracking-[0.06em] text-white">{BRAND.name}</p>
             <p className="text-[10px] font-semibold text-amber-400/80">{t.admin.superAdmin} · Platform</p>
           </div>
         </div>

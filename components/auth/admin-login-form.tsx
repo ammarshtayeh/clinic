@@ -10,6 +10,7 @@ import { isMockMode } from "@/lib/mock/config";
 import { createClient } from "@/lib/supabase/client";
 import { Shield, Building2, BarChart3, Lock, ArrowRight } from "lucide-react";
 import { LocaleThemeControls } from "@/components/layout/locale-theme-controls";
+import { NexclinLogo } from "@/components/brand/nexclin-logo";
 import { useLocale } from "@/lib/i18n/locale";
 
 export function AdminLoginForm() {
@@ -55,22 +56,17 @@ export function AdminLoginForm() {
   };
 
   return (
-    <div className="flex min-h-screen bg-[#0a0f18]">
+    <div className="flex min-h-screen bg-[#03070c]">
       {/* Admin hero */}
-      <div className="hidden w-[52%] flex-col justify-between bg-gradient-to-br from-[#1c1408] via-[#292017] to-[#0a0f18] p-12 lg:flex">
+      <div className="hidden w-[52%] flex-col justify-between bg-gradient-to-br from-[#12100c] via-[#0a0f14] to-[#03070c] p-12 lg:flex">
         <div>
           <Link href="/" className="inline-flex items-center gap-2 text-sm font-semibold text-amber-200/60 hover:text-amber-200">
             <ArrowRight size={16} />
             {t.auth.backHome}
           </Link>
-          <div className="mt-10 flex items-center gap-3">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-slate-900 shadow-lg shadow-amber-500/20">
-              <Shield size={26} />
-            </div>
-            <div>
-              <p className="text-2xl font-black text-white">{BRAND.name}</p>
-              <p className="text-sm text-amber-200/60">{BRAND.adminPortal.title}</p>
-            </div>
+          <div className="mt-10">
+            <NexclinLogo variant="full" href={null} className="!w-[16rem]" />
+            <p className="mt-3 text-sm text-amber-200/70">{BRAND.adminPortal.title}</p>
           </div>
         </div>
 
@@ -99,11 +95,9 @@ export function AdminLoginForm() {
 
       <div className="flex flex-1 items-center justify-center p-6">
         <div className="w-full max-w-md">
-          <div className="mb-8 lg:hidden text-center">
-            <div className="mx-auto mb-3 flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 text-slate-900">
-              <Shield size={26} />
-            </div>
-            <h1 className="text-xl font-black text-white">{BRAND.adminPortal.title}</h1>
+          <div className="mb-8 flex flex-col items-center lg:hidden">
+            <NexclinLogo variant="compact" href="/" className="!h-14 !w-14" />
+            <h1 className="mt-3 text-xl font-black text-white">{BRAND.adminPortal.title}</h1>
           </div>
 
           <div className="rounded-3xl border border-amber-500/15 bg-slate-900/80 p-8 shadow-2xl backdrop-blur">
