@@ -1,4 +1,4 @@
-/** Aesthetic / Dermatology bilingual consent & intake form definition */
+/** Aesthetic / Dermatology bilingual consent & intake — matches clinic reference form images */
 
 export type Yn = "yes" | "no" | null;
 
@@ -44,10 +44,12 @@ export interface AestheticConsentData {
   device_product: string;
   session_number: string;
   practitioner_name: string;
-  // Consent
-  patient_signature: string;
-  practitioner_signature: string;
+  // 9. Consent / signatures
   consent_acknowledged: boolean;
+  patient_signature: string;
+  patient_sign_date: string;
+  practitioner_signature: string;
+  practitioner_sign_date: string;
 }
 
 export const MEDICAL_CONDITIONS = [
@@ -159,9 +161,11 @@ export function emptyAestheticConsent(clinicName = "", practitioner = ""): Aesth
     device_product: "",
     session_number: "",
     practitioner_name: practitioner,
-    patient_signature: "",
-    practitioner_signature: "",
     consent_acknowledged: false,
+    patient_signature: "",
+    patient_sign_date: "",
+    practitioner_signature: "",
+    practitioner_sign_date: "",
   };
 }
 
