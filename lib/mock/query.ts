@@ -60,6 +60,7 @@ class MockQuery {
   private isMaybeSingle = false;
   private pendingInsert: Row | Row[] | null = null;
   private pendingUpdate: Row | null = null;
+  private pendingDelete = false;
 
   constructor(table: string) {
     this.table = table;
@@ -79,6 +80,11 @@ class MockQuery {
 
   update(data: Row) {
     this.pendingUpdate = data;
+    return this;
+  }
+
+  delete() {
+    this.pendingDelete = true;
     return this;
   }
 
@@ -162,6 +168,13 @@ class MockQuery {
     if (this.pendingUpdate) {
       let table = getTable(db, this.table);
       table = table.map((r) => (this.filters.every((f) => f(r)) ? { ...r, ...this.pendingUpdate } : r));
+      setTable(db, this.table, table);
+      saveDb(db);
+      return { data: null, error: null };
+    }
+
+    if (this.pendingDelete) {
+      const table = getTable(db, this.table).filter((r) => !this.filters.every((f) => f(r)));
       setTable(db, this.table, table);
       saveDb(db);
       return { data: null, error: null };

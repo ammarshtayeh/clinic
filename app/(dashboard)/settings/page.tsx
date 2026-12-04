@@ -108,6 +108,28 @@ export default function SettingsPage() {
           </form>
         </Card>
 
+        {isOwner && (
+          <Card title="التشغيل" className="lg:col-span-2">
+            <div className="grid gap-4 sm:grid-cols-3">
+              <div className="rounded-2xl bg-slate-50 p-4 text-sm dark:bg-slate-800">
+                <p className="font-bold text-slate-700 dark:text-slate-200">ساعات العمل</p>
+                <p className="mt-1 text-slate-500">أحد–خميس 09:00–17:00</p>
+              </div>
+              <div className="rounded-2xl bg-slate-50 p-4 text-sm dark:bg-slate-800">
+                <p className="font-bold text-slate-700 dark:text-slate-200">الغرف</p>
+                <p className="mt-1 text-slate-500">غرفة 1 · غرفة 2</p>
+              </div>
+              <div className="rounded-2xl bg-slate-50 p-4 text-sm dark:bg-slate-800">
+                <p className="font-bold text-slate-700 dark:text-slate-200">عملة / منطقة</p>
+                <p className="mt-1 text-slate-500">ILS · Asia/Hebron</p>
+              </div>
+            </div>
+            <div className="mt-4">
+              <a href="/onboarding" className="text-sm font-bold text-cyan-600 hover:underline">إعادة معالج الإعداد ←</a>
+            </div>
+          </Card>
+        )}
+
         <Card title="عن المنصة" className="lg:col-span-2">
           <div className="flex items-center gap-4 rounded-2xl bg-gradient-to-l from-slate-900 to-slate-800 p-6 text-white">
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-gradient-to-br from-cyan-400 to-cyan-600 text-xl font-black">A</div>

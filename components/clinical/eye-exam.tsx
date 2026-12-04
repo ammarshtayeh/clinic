@@ -111,9 +111,12 @@ export function EyeExam({
         </label>
       </div>
 
-      <Button loading={saving} onClick={() => onSave(data)} style={{ background: accent }}>
-        <Save size={16} /> حفظ الفحص
-      </Button>
+      <div className="flex flex-wrap gap-3">
+        <Button loading={saving} onClick={() => onSave(data)} style={{ background: accent }}>
+          <Save size={16} /> حفظ الفحص
+        </Button>
+        <Button variant="ghost" onClick={() => window.print()}>طباعة تقرير OD/OS</Button>
+      </div>
     </div>
   );
 }

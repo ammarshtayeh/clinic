@@ -17,8 +17,9 @@ import type { Clinic, PlanTier, SpecialtyCode, SubscriptionStatus } from "@/lib/
 import { SPECIALTY_LIST, getSpecialty } from "@/lib/specialties/registry";
 import {
   Search, Plus, Power, PowerOff, X, MapPin, Phone, Mail, Users, CalendarCheck,
-  UserCog, CreditCard, Building2, Minus, KeyRound, Copy, Check, Stethoscope,
+  UserCog, CreditCard, Building2, Minus, KeyRound, Copy, Check, Stethoscope, ShieldAlert,
 } from "lucide-react";
+import { startImpersonation } from "@/lib/admin/impersonation";
 
 type StatusFilter = "all" | SubscriptionStatus;
 
@@ -268,6 +269,24 @@ function ClinicDrawer({
           <Row icon={Phone} label="الهاتف" value={clinic.phone ?? "—"} ltr />
           <Row icon={Mail} label="البريد" value={clinic.email ?? "—"} ltr />
         </div>
+
+        <button
+          type="button"
+          className="mb-5 flex w-full items-center justify-center gap-2 rounded-2xl border border-rose-500/30 bg-rose-500/10 px-4 py-3 text-sm font-bold text-rose-300 transition hover:bg-rose-500/20"
+          onClick={() => {
+            if (!confirm(`بدء تمثيل عيادة «${clinic.name}»؟`)) return;
+            startImpersonation({
+              clinicId: clinic.id,
+              clinicName: clinic.name,
+              startedAt: new Date().toISOString(),
+              adminEmail: "admin",
+            });
+            toast.success("تم تفعيل وضع التمثيل — افتح بوابة العيادة");
+            window.open("/dashboard", "_blank");
+          }}
+        >
+          <ShieldAlert size={16} /> دخول كعيادة (تمثيل دعم)
+        </button>
 
         <div className="mb-5 grid grid-cols-3 gap-3">
           <Metric icon={Users} label="مرضى" value={clinic.patients_count} />

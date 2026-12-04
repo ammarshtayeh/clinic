@@ -12,16 +12,19 @@ export type Permission =
   | "clinical_chart"
   | "dental_chart" // alias for backward compatibility
   | "consent_forms"
+  | "consultation"
+  | "files"
+  | "notifications"
   | "reports"
   | "team"
   | "settings"
   | "admin";
 
 const ROLE_PERMISSIONS: Record<MemberRole, Permission[]> = {
-  owner: ["dashboard", "patients", "appointments", "calendar", "treatments", "procedures", "prescriptions", "invoices", "clinical_chart", "dental_chart", "consent_forms", "reports", "team", "settings"],
-  doctor: ["dashboard", "patients", "appointments", "calendar", "treatments", "procedures", "prescriptions", "clinical_chart", "dental_chart", "consent_forms", "reports"],
-  receptionist: ["dashboard", "patients", "appointments", "calendar", "consent_forms"],
-  accountant: ["dashboard", "patients", "invoices", "reports"],
+  owner: ["dashboard", "patients", "appointments", "calendar", "treatments", "procedures", "prescriptions", "invoices", "clinical_chart", "dental_chart", "consent_forms", "consultation", "files", "notifications", "reports", "team", "settings"],
+  doctor: ["dashboard", "patients", "appointments", "calendar", "treatments", "procedures", "prescriptions", "clinical_chart", "dental_chart", "consent_forms", "consultation", "files", "notifications", "reports"],
+  receptionist: ["dashboard", "patients", "appointments", "calendar", "consent_forms", "notifications", "files"],
+  accountant: ["dashboard", "patients", "invoices", "reports", "notifications"],
 };
 
 export function canAccess(role: MemberRole | undefined, permission: Permission): boolean {

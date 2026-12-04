@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { AudiogramChart, emptyAudiogram, type AudiogramData } from "@/components/clinical/audiogram";
 
 export interface EntExamData {
   ear_r_canal: string;
@@ -17,6 +18,7 @@ export interface EntExamData {
   throat: string;
   larynx: string;
   hearing: string;
+  audiogram: AudiogramData;
   diagnosis: string;
   plan: string;
 }
@@ -26,7 +28,7 @@ export function emptyEntExam(): EntExamData {
     ear_r_canal: "", ear_r_tm: "", ear_r_findings: "",
     ear_l_canal: "", ear_l_tm: "", ear_l_findings: "",
     nose_septum: "", nose_turbinates: "", nose_discharge: "",
-    throat: "", larynx: "", hearing: "", diagnosis: "", plan: "",
+    throat: "", larynx: "", hearing: "", audiogram: emptyAudiogram(), diagnosis: "", plan: "",
   };
 }
 
@@ -80,6 +82,11 @@ export function EntExam({
           <Field label="إفرازات" value={data.nose_discharge} onChange={(v) => set("nose_discharge", v)} />
         </div>
       </div>
+      <AudiogramChart
+        value={data.audiogram ?? emptyAudiogram()}
+        onChange={(v) => setData((d) => ({ ...d, audiogram: v }))}
+        accent={accent}
+      />
       <div className="grid gap-4 sm:grid-cols-2">
         <Field label="الحلق" value={data.throat} onChange={(v) => set("throat", v)} rows={2} />
         <Field label="الحنجرة" value={data.larynx} onChange={(v) => set("larynx", v)} rows={2} />

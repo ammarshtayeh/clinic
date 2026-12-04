@@ -275,11 +275,38 @@ function createSeedDb() {
   ];
 
   const consent_forms: Record<string, unknown>[] = [];
+  const consultations: Record<string, unknown>[] = [];
+  const patient_files: Record<string, unknown>[] = [
+    {
+      id: "file-001", clinic_id: CLINIC_ID, patient_id: "patient-001", name: "xray-16.jpg",
+      category: "image", mime: "image/jpeg", size: 240000, url: null, uploaded_by: DOCTOR_ID, created_at: now,
+    },
+  ];
+  const notifications: Record<string, unknown>[] = [
+    {
+      id: "notif-001", clinic_id: CLINIC_ID, user_id: OWNER_ID, title: "موعد جديد",
+      body: "موعد لمحمد أحمد اليوم 09:00", type: "appointment", read: false, created_at: now,
+    },
+    {
+      id: "notif-002", clinic_id: CLINIC_ID, user_id: OWNER_ID, title: "دفعة مستلمة",
+      body: "تم استلام 150₪ على فاتورة 2026-0001", type: "payment", read: false, created_at: now,
+    },
+  ];
+  const clinic_settings: Record<string, unknown>[] = [
+    {
+      id: "settings-001", clinic_id: CLINIC_ID,
+      working_hours: { sun: ["09:00", "17:00"], mon: ["09:00", "17:00"], tue: ["09:00", "17:00"], wed: ["09:00", "17:00"], thu: ["09:00", "14:00"] },
+      rooms: ["غرفة 1", "غرفة 2"],
+      currency: "ILS",
+      timezone: "Asia/Hebron",
+    },
+  ];
 
   return {
     profiles, clinics, clinic_members, patients, procedures,
     appointments, treatments, invoices, invoice_items, payments,
     tooth_records, prescriptions, clinical_records, consent_forms,
+    consultations, patient_files, notifications, clinic_settings,
     audit_logs: [] as Record<string, unknown>[],
     credentials: [] as Credential[],
     sessionUserId: null as string | null,
@@ -288,7 +315,7 @@ function createSeedDb() {
 
 export type MockDb = ReturnType<typeof createSeedDb>;
 
-const STORAGE_KEY = "asnany_mock_db_v5";
+const STORAGE_KEY = "asnany_mock_db_v6";
 
 export function loadDb(): MockDb {
   if (typeof window === "undefined") return createSeedDb();

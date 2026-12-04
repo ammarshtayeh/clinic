@@ -30,9 +30,27 @@ body {
   min-height: 100vh;
   background: var(--bg);
   color: var(--text);
-  font-family: "IBM Plex Sans Arabic", "Segoe UI", Tahoma, sans-serif;
-  direction: rtl;
-  text-align: right;
+  font-family: "IBM Plex Sans Arabic", Inter, "Segoe UI", Tahoma, sans-serif;
+}
+
+html[dir="rtl"] body { direction: rtl; text-align: right; }
+html[dir="ltr"] body { direction: ltr; text-align: left; }
+
+html.dark {
+  color-scheme: dark;
+  --bg: #0b1220;
+  --surface: #111827;
+  --text: #f1f5f9;
+  --muted: #94a3b8;
+  --line: rgba(148, 163, 184, 0.22);
+  --panel: rgba(17, 24, 39, 0.95);
+}
+
+html.dark body { background: var(--bg); color: var(--text); }
+html.dark .premium-card {
+  border-color: rgba(51, 65, 85, 0.6);
+  background: #0f172a;
+  color: #f1f5f9;
 }
 
 a { color: inherit; text-decoration: none; }

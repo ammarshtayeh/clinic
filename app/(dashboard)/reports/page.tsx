@@ -46,9 +46,32 @@ export default function ReportsPage() {
 
   const monthLabel = format(new Date(), "MMMM yyyy", { locale: ar });
 
+  const exportCsv = () => {
+    const rows = [
+      ["metric", "value"],
+      ["patients", String(data.totalPatients)],
+      ["appointments_month", String(data.monthAppointments)],
+      ["revenue_month", String(data.monthRevenue)],
+      ["invoices_month", String(data.monthInvoices)],
+      ...data.topProcedures.map((p) => [`procedure:${p.name}`, String(p.count)]),
+    ];
+    const csv = rows.map((r) => r.map((c) => `"${c.replace(/"/g, '""')}"`).join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `asnany-report-${monthStart}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div>
-      <PageHeader title="التقارير" description={`إحصائيات ${monthLabel}`} />
+      <PageHeader
+        title="التقارير"
+        description={`إحصائيات ${monthLabel}`}
+        action={<button type="button" onClick={exportCsv} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-slate-700 shadow-sm hover:bg-slate-50">تصدير CSV</button>}
+      />
 
       {loading ? (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">

@@ -6,6 +6,7 @@ import {
   LayoutDashboard, Users, Calendar, Stethoscope, FileText,
   Settings, LogOut, ClipboardList, UserCog, Smile, BarChart3,
   CalendarDays, Pill, X, Menu, Sparkles, Eye, Ear, Scan, FileSignature,
+  ClipboardPlus, FolderOpen, Bell,
 } from "lucide-react";
 import clsx from "clsx";
 import Image from "next/image";
@@ -14,6 +15,8 @@ import { useClinic } from "@/lib/hooks/use-clinic";
 import { canAccess, type Permission } from "@/lib/permissions";
 import { BRAND } from "@/lib/brand";
 import { getSpecialty, type SpecialtyModule } from "@/lib/specialties/registry";
+import { useLocale } from "@/lib/i18n/locale";
+import type { Messages } from "@/lib/i18n/messages";
 import type { LucideIcon } from "lucide-react";
 
 interface NavItem {
@@ -34,50 +37,56 @@ function chartIconFor(specialty: string): LucideIcon {
   }
 }
 
-function buildNavGroups(specialtyCode: string) {
+function buildNavGroups(specialtyCode: string, t: Messages, locale: string) {
   const spec = getSpecialty(specialtyCode);
   const ChartIcon = chartIconFor(spec.id);
+  const chartLabel = locale === "en" ? (spec.label_en + " chart") : spec.chartLabel;
 
   const groups: { title: string; items: NavItem[] }[] = [
     {
-      title: "الرئيسية",
-      items: [{ href: "/dashboard", label: "لوحة التحكم", icon: LayoutDashboard, permission: "dashboard", module: "dashboard" }],
-    },
-    {
-      title: "المرضى",
+      title: t.nav.home,
       items: [
-        { href: "/patients", label: "قائمة المرضى", icon: Users, permission: "patients", module: "patients" },
-        { href: "/clinical-chart", label: spec.chartLabel, icon: ChartIcon, permission: "clinical_chart", module: "clinical_chart" },
-        { href: "/consent-forms", label: "استمارات الموافقة", icon: FileSignature, permission: "consent_forms", module: "consent_forms" },
+        { href: "/dashboard", label: t.nav.dashboard, icon: LayoutDashboard, permission: "dashboard", module: "dashboard" },
+        { href: "/notifications", label: t.nav.notifications, icon: Bell, permission: "notifications", module: "notifications" },
       ],
     },
     {
-      title: "الجدولة",
+      title: t.nav.patients,
       items: [
-        { href: "/appointments", label: "المواعيد", icon: Calendar, permission: "appointments", module: "appointments" },
-        { href: "/appointments/calendar", label: "التقويم", icon: CalendarDays, permission: "calendar", module: "calendar" },
+        { href: "/patients", label: t.nav.patients, icon: Users, permission: "patients", module: "patients" },
+        { href: "/clinical-chart", label: chartLabel, icon: ChartIcon, permission: "clinical_chart", module: "clinical_chart" },
+        { href: "/consultation", label: t.nav.consultation, icon: ClipboardPlus, permission: "consultation", module: "consultation" },
+        { href: "/consent-forms", label: t.nav.consentForms, icon: FileSignature, permission: "consent_forms", module: "consent_forms" },
+        { href: "/files", label: t.nav.files, icon: FolderOpen, permission: "files", module: "files" },
       ],
     },
     {
-      title: "العلاج",
+      title: t.nav.appointments,
       items: [
-        { href: "/treatments", label: "العلاجات", icon: Stethoscope, permission: "treatments", module: "treatments" },
-        { href: "/prescriptions", label: "الوصفات الطبية", icon: Pill, permission: "prescriptions", module: "prescriptions" },
-        { href: "/procedures", label: "الإجراءات", icon: ClipboardList, permission: "procedures", module: "procedures" },
+        { href: "/appointments", label: t.nav.appointments, icon: Calendar, permission: "appointments", module: "appointments" },
+        { href: "/appointments/calendar", label: t.nav.calendar, icon: CalendarDays, permission: "calendar", module: "calendar" },
       ],
     },
     {
-      title: "المالية",
+      title: t.nav.treatments,
       items: [
-        { href: "/invoices", label: "الفواتير", icon: FileText, permission: "invoices", module: "invoices" },
-        { href: "/reports", label: "التقارير", icon: BarChart3, permission: "reports", module: "reports" },
+        { href: "/treatments", label: t.nav.treatments, icon: Stethoscope, permission: "treatments", module: "treatments" },
+        { href: "/prescriptions", label: t.nav.prescriptions, icon: Pill, permission: "prescriptions", module: "prescriptions" },
+        { href: "/procedures", label: t.nav.procedures, icon: ClipboardList, permission: "procedures", module: "procedures" },
       ],
     },
     {
-      title: "الإدارة",
+      title: t.nav.invoices,
       items: [
-        { href: "/team", label: "الفريق", icon: UserCog, permission: "team", module: "team" },
-        { href: "/settings", label: "الإعدادات", icon: Settings, permission: "settings", module: "settings" },
+        { href: "/invoices", label: t.nav.invoices, icon: FileText, permission: "invoices", module: "invoices" },
+        { href: "/reports", label: t.nav.reports, icon: BarChart3, permission: "reports", module: "reports" },
+      ],
+    },
+    {
+      title: t.nav.settings,
+      items: [
+        { href: "/team", label: t.nav.team, icon: UserCog, permission: "team", module: "team" },
+        { href: "/settings", label: t.nav.settings, icon: Settings, permission: "settings", module: "settings" },
       ],
     },
   ];
@@ -94,11 +103,12 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const router = useRouter();
   const { clinic, membership } = useClinic();
+  const { t, locale } = useLocale();
   const supabase = createClient();
   const role = membership?.role;
   const specialty = clinic?.specialty ?? "dental";
   const spec = getSpecialty(specialty);
-  const navGroups = buildNavGroups(specialty);
+  const navGroups = buildNavGroups(specialty, t, locale);
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
@@ -172,7 +182,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       <div className="border-t border-white/10 p-4">
         <button onClick={handleLogout} className="sidebar-link w-full text-rose-400 hover:text-rose-300">
           <LogOut size={18} />
-          تسجيل الخروج
+          {t.logout}
         </button>
       </div>
     </>

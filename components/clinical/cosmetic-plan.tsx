@@ -118,6 +118,18 @@ export function CosmeticPlan({
         </div>
       </div>
 
+      <div className="rounded-3xl border border-slate-200 bg-gradient-to-l from-pink-50 to-white p-4 dark:from-pink-950/20 dark:to-slate-900">
+        <p className="mb-2 text-xs font-black uppercase tracking-wide text-pink-600">Before / After comparison notes</p>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="rounded-2xl border border-dashed border-pink-200 bg-white/80 p-3 text-center text-xs text-slate-400 dark:bg-slate-900">
+            Before photo slot — link via Files module
+          </div>
+          <div className="rounded-2xl border border-dashed border-pink-200 bg-white/80 p-3 text-center text-xs text-slate-400 dark:bg-slate-900">
+            After photo slot — link via Files module
+          </div>
+        </div>
+      </div>
+
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block text-sm">
           <span className="mb-1 block font-semibold text-slate-600">ملاحظات قبل</span>

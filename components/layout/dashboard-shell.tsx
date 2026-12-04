@@ -4,13 +4,17 @@ import { useState } from "react";
 import { Sidebar, MobileSidebar } from "@/components/layout/sidebar";
 import { Topbar } from "@/components/layout/topbar";
 import { ClinicBlocked } from "@/components/layout/clinic-blocked";
+import { MobileBottomNav } from "@/components/layout/mobile-bottom-nav";
 import { MockBanner } from "@/components/ui/mock-banner";
+import { ImpersonationBanner } from "@/components/layout/impersonation-banner";
 import { useClinic } from "@/lib/hooks/use-clinic";
 import { useSpecialtyTheme } from "@/lib/specialties/theme";
 import { getSpecialty } from "@/lib/specialties/registry";
+import { useLocale } from "@/lib/i18n/locale";
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const { loading, clinic, isSuperAdmin } = useClinic();
+  const { t, dir } = useLocale();
   const [mobileOpen, setMobileOpen] = useState(false);
   const specialty = clinic?.specialty ?? "dental";
   useSpecialtyTheme(specialty);
@@ -18,13 +22,13 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-slate-50">
+      <div className="flex min-h-screen items-center justify-center bg-slate-50 dark:bg-slate-950">
         <div className="text-center">
           <div
             className="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-4 border-t-transparent"
             style={{ borderColor: `${spec.theme.accent}33`, borderTopColor: spec.theme.accent }}
           />
-          <p className="text-sm font-medium text-slate-500">جاري التحميل...</p>
+          <p className="text-sm font-medium text-slate-500">{t.loading}</p>
         </div>
       </div>
     );
@@ -35,16 +39,18 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="flex min-h-screen bg-[#f4f7fb]" data-specialty={specialty}>
+    <div className="flex min-h-screen bg-[var(--bg)]" data-specialty={specialty} data-dir={dir}>
       <Sidebar />
       <MobileSidebar open={mobileOpen} onClose={() => setMobileOpen(false)} />
-      <main className="flex-1 overflow-x-hidden">
+      <main className="flex-1 overflow-x-hidden pb-20 lg:pb-0">
         <div className="mx-auto max-w-[1440px] p-4 md:p-6 lg:p-8">
           <Topbar onMenuClick={() => setMobileOpen(true)} />
+          <ImpersonationBanner />
           <MockBanner />
           <div className="mt-6 animate-fade-in">{children}</div>
         </div>
       </main>
+      <MobileBottomNav />
     </div>
   );
 }

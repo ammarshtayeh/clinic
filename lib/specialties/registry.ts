@@ -18,6 +18,9 @@ export type SpecialtyModule =
   | "invoices"
   | "clinical_chart"
   | "consent_forms"
+  | "consultation"
+  | "files"
+  | "notifications"
   | "reports"
   | "team"
   | "settings";
@@ -56,7 +59,7 @@ export interface SpecialtyDef {
 const SHARED_MODULES: SpecialtyModule[] = [
   "dashboard", "patients", "appointments", "calendar", "treatments",
   "procedures", "prescriptions", "invoices", "clinical_chart", "consent_forms",
-  "reports", "team", "settings",
+  "consultation", "files", "notifications", "reports", "team", "settings",
 ];
 
 export const SPECIALTIES: Record<SpecialtyCode, SpecialtyDef> = {
@@ -210,7 +213,5 @@ export function specialtyHasModule(code: SpecialtyCode | string | null | undefin
 
 /** Map specialty modules to existing permission keys */
 export function moduleToPermission(module: SpecialtyModule): Permission {
-  if (module === "clinical_chart") return "clinical_chart";
-  if (module === "consent_forms") return "consent_forms";
   return module as Permission;
 }

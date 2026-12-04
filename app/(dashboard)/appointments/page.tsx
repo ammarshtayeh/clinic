@@ -12,6 +12,7 @@ import { toast } from "@/lib/toast-store";
 import type { Appointment } from "@/lib/types/database";
 import { Plus } from "lucide-react";
 import { format } from "date-fns";
+import { QuickBookButton } from "@/components/appointments/quick-book-modal";
 
 export default function AppointmentsPage() {
   const { clinic } = useClinic();
@@ -44,7 +45,8 @@ export default function AppointmentsPage() {
     <div>
       <PageHeader title="المواعيد" description="إدارة وجدولة المواعيد"
         action={
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            <QuickBookButton />
             <Link href="/appointments/calendar"><Button variant="ghost" size="sm">التقويم</Button></Link>
             <Link href="/appointments/new"><Button size="sm"><Plus size={16} className="ml-1 inline" />موعد</Button></Link>
           </div>
