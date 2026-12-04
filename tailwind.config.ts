@@ -8,10 +8,16 @@ const config: Config = {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ["var(--font-sans)", "Segoe UI", "Tahoma", "sans-serif"],
+        display: ["var(--font-display)", "var(--font-sans)", "sans-serif"],
+      },
       colors: {
         brand: {
-          cyan: "#06b6d4",
-          dark: "#0f172a",
+          cyan: "#00C2CB",
+          navy: "#0B3D56",
+          deep: "#0A7A84",
+          dark: "#050b12",
           gold: "#f59e0b",
         },
       },

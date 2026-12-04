@@ -84,10 +84,10 @@ export function AdvancedOdontogram({
     <div className={clsx("space-y-4", className)}>
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <p className="text-sm font-black text-slate-800 dark:text-slate-100">
+          <p className="font-display text-sm font-black text-heading">
             {locale === "ar" ? "مخطط الأسنان المتقدم" : "Advanced odontogram"}
           </p>
-          <p className="text-xs text-slate-500">
+          <p className="text-xs text-muted-brand">
             {locale === "ar"
               ? "React Advanced Odontogram · نظام FDI · انقر سنًا للتسجيل السريري"
               : "React Advanced Odontogram · FDI · click a tooth to chart"}

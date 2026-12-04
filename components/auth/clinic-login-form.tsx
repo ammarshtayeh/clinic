@@ -96,18 +96,18 @@ export function ClinicLoginForm() {
             <div className="flex items-center gap-3">
               <NexclinLogo variant="compact" className="!h-12 !w-12" />
               <div>
-                <p className="font-black tracking-[0.06em] text-slate-900 dark:text-white">{BRAND.name}</p>
-                <p className="text-xs text-slate-500">{locale === "ar" ? BRAND.clinicPortal.title : BRAND.clinicPortal.titleEn}</p>
+                <p className="font-display font-black tracking-[0.06em] text-heading">{BRAND.name}</p>
+                <p className="text-xs text-muted-brand">{locale === "ar" ? BRAND.clinicPortal.title : BRAND.clinicPortal.titleEn}</p>
               </div>
             </div>
             <LocaleThemeControls compact />
           </div>
 
-          <div className="rounded-[1.75rem] border border-slate-200/80 bg-white/95 p-8 shadow-2xl shadow-slate-300/40 backdrop-blur dark:border-slate-700 dark:bg-slate-900/95 dark:shadow-black/40">
+          <div className="rounded-[1.75rem] border-2 border-[color:var(--line)] bg-white/95 p-8 shadow-2xl shadow-slate-300/40 backdrop-blur dark:border-slate-700 dark:bg-slate-900/95 dark:shadow-black/40">
             <div className="mb-6 flex items-start justify-between gap-3">
               <div>
-                <h2 className="text-xl font-black text-slate-900 dark:text-white">{t.auth.clinicLogin}</h2>
-                <p className="mt-1 text-xs text-slate-500">{t.auth.loginScenario}</p>
+                <h2 className="font-display text-xl font-black text-heading">{t.auth.clinicLogin}</h2>
+                <p className="mt-1 text-xs text-muted-brand">{t.auth.loginScenario}</p>
               </div>
               <div className="hidden lg:block">
                 <LocaleThemeControls compact />

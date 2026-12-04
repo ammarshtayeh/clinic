@@ -11,7 +11,7 @@ export function Card({ children, className, title, action, dark }: {
     <div className={clsx(dark ? "premium-card-dark" : "premium-card", className)}>
       {(title || action) && (
         <div className="mb-5 flex items-center justify-between gap-4">
-          {title && <h2 className={clsx("text-lg font-bold", dark ? "text-white" : "text-slate-800")}>{title}</h2>}
+          {title && <h2 className={clsx("font-display text-lg font-bold", dark ? "text-white" : "text-heading")}>{title}</h2>}
           {action}
         </div>
       )}
@@ -69,10 +69,10 @@ export function PageHeader({ title, description, action, badge, dark }: {
     <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
       <div>
         <div className="flex items-center gap-3">
-          <h1 className={clsx("text-2xl font-black tracking-tight md:text-3xl", dark ? "text-white" : "text-slate-900")}>{title}</h1>
+          <h1 className={clsx("font-display text-2xl font-black tracking-tight md:text-3xl", dark ? "text-white" : "text-heading")}>{title}</h1>
           {badge}
         </div>
-        {description && <p className={clsx("mt-2 text-sm", dark ? "text-slate-400" : "text-slate-500")}>{description}</p>}
+        {description && <p className={clsx("mt-2 text-sm", dark ? "text-slate-300" : "text-muted-brand")}>{description}</p>}
       </div>
       {action}
     </div>

@@ -16,7 +16,7 @@ function Frame({
     <div className={`overflow-hidden rounded-2xl border border-white/10 bg-[#071018] shadow-[0_24px_60px_-28px_rgba(0,194,203,0.35)] ${className}`}>
       <div className="flex items-center gap-2 border-b border-white/[0.06] px-4 py-2.5">
         <span className="h-2 w-2 rounded-full bg-[#00C2CB]/80" />
-        <span className="text-[11px] font-semibold tracking-wide text-slate-400">{title}</span>
+        <span className="font-display text-[11px] font-semibold tracking-wide text-slate-300">{title}</span>
       </div>
       <div className="p-4">{children}</div>
     </div>
@@ -44,12 +44,12 @@ export function ClinicDayPreview() {
     <section className="mb-20">
       <div className="mb-10 text-center">
         <h2 className="font-display text-2xl font-bold tracking-tight text-white md:text-3xl">{t.home.dayTitle}</h2>
-        <p className="mt-2 text-sm text-slate-400">{t.home.daySub}</p>
+        <p className="mt-2 text-sm text-slate-300">{t.home.daySub}</p>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
         <Frame title={t.home.daySchedule}>
-          <p className="mb-3 text-[11px] text-slate-500">{t.home.dayScheduleDesc}</p>
+          <p className="mb-3 text-[11px] text-slate-400">{t.home.dayScheduleDesc}</p>
           <div className="space-y-2">
             {slots.map((s) => (
               <div key={s.time} className="flex items-center gap-3 rounded-xl bg-white/[0.03] px-3 py-2.5">
@@ -62,7 +62,7 @@ export function ClinicDayPreview() {
         </Frame>
 
         <Frame title={t.home.dayChart}>
-          <p className="mb-3 text-[11px] text-slate-500">{t.home.dayChartDesc}</p>
+          <p className="mb-3 text-[11px] text-slate-400">{t.home.dayChartDesc}</p>
           <div className="rounded-xl border border-white/10 bg-[#050b12] p-3">
             <div className="mb-2 flex justify-center gap-1">
               {Array.from({ length: 8 }).map((_, i) => (
@@ -91,7 +91,7 @@ export function ClinicDayPreview() {
         </Frame>
 
         <Frame title={t.home.dayBilling}>
-          <p className="mb-3 text-[11px] text-slate-500">{t.home.dayBillingDesc}</p>
+          <p className="mb-3 text-[11px] text-slate-400">{t.home.dayBillingDesc}</p>
           <div className="space-y-3 rounded-xl border border-white/10 bg-[#050b12] p-3">
             <div className="flex items-center justify-between text-sm">
               <span className="text-slate-300">{locale === "ar" ? "موافقة علاج" : "Consent"}</span>

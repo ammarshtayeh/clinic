@@ -54,12 +54,12 @@ export default function SpecialtyWelcomePage() {
               <Sparkles size={14} />
               {locale === "ar" ? spec.label_ar : spec.label_en}
             </div>
-            <h1 className="text-3xl font-black leading-tight md:text-4xl">
+            <h1 className="font-display text-3xl font-black leading-tight md:text-4xl">
               {t.welcome.title}
               {firstName ? `، ${firstName}` : ""}
             </h1>
-            <p className="mt-3 max-w-xl text-base text-white/75">{t.welcome.subtitle}</p>
-            <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/60">{blurb}</p>
+            <p className="mt-3 max-w-xl text-base text-white/85">{t.welcome.subtitle}</p>
+            <p className="mt-3 max-w-xl text-sm leading-relaxed text-white/70">{blurb}</p>
 
             <div className="mt-8 flex flex-wrap gap-3">
               <Link href={primaryHref}>
@@ -95,22 +95,22 @@ export default function SpecialtyWelcomePage() {
       </div>
 
       <div>
-        <p className="mb-3 text-xs font-bold uppercase tracking-widest text-slate-400">{t.welcome.secondary}</p>
+        <p className="mb-3 text-xs font-bold uppercase tracking-widest text-muted-brand">{t.welcome.secondary}</p>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           {path.map(({ href, label, icon: Icon }, i) => (
             <Link
               key={href}
               href={href}
-              className="group flex items-center gap-3 rounded-2xl border border-slate-200 bg-white p-4 transition hover:border-[#00C2CB]/40 hover:shadow-md dark:border-slate-800 dark:bg-slate-950 dark:hover:border-[#00C2CB]/35"
+              className="group flex items-center gap-3 rounded-2xl border-2 border-[color:var(--line)] bg-[var(--surface)] p-4 transition hover:border-[#00C2CB]/50 hover:shadow-md"
             >
-              <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#00C2CB]/10 text-[#0A7A84] group-hover:bg-[#00C2CB]/15 dark:text-[#7ef0f6]">
-                <Icon size={18} />
+              <span className="ui-step-num ui-step-num-active group-hover:brightness-110">
+                <Icon size={16} />
               </span>
               <div className="min-w-0">
-                <p className="text-[10px] font-bold text-slate-400">0{i + 1}</p>
-                <p className="truncate text-sm font-bold text-slate-800 dark:text-white">{label}</p>
+                <p className="text-[11px] font-black text-[#0A7A84] dark:text-[#7ef0f6]">0{i + 1}</p>
+                <p className="truncate text-sm font-bold text-heading">{label}</p>
               </div>
-              <Arrow size={14} className="ms-auto shrink-0 text-slate-300 group-hover:text-[#00C2CB]" />
+              <Arrow size={14} className="ms-auto shrink-0 text-[color:var(--muted)] group-hover:text-[#00C2CB]" />
             </Link>
           ))}
         </div>

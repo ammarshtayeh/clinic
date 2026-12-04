@@ -14,7 +14,11 @@ const STEPS = 5;
 
 export default function OnboardingPage() {
   const { clinic, refresh } = useClinic();
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
+  const stepLabels =
+    locale === "ar"
+      ? ["عيادة", "تخصص", "ساعات", "إعدادات", "تأكيد"]
+      : ["Clinic", "Specialty", "Hours", "Settings", "Confirm"];
   const router = useRouter();
   const supabase = createClient();
   const [step, setStep] = useState(1);
@@ -50,6 +54,18 @@ export default function OnboardingPage() {
   return (
     <div className="mx-auto max-w-xl">
       <PageHeader title={t.onboarding.title} description={`${step} / ${STEPS}`} />
+      <div className="mb-4 flex flex-wrap gap-2">
+        {Array.from({ length: STEPS }, (_, i) => {
+          const n = i + 1;
+          const state = n === step ? "ui-step-active" : n < step ? "ui-step-done" : "ui-step-idle";
+          return (
+            <span key={n} className={`ui-step ${state}`}>
+              <span className="opacity-70">{n}</span>
+              <span>{stepLabels[i]}</span>
+            </span>
+          );
+        })}
+      </div>
       <Card>
         {step === 1 && (
           <div className="space-y-3">

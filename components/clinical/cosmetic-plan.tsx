@@ -114,7 +114,7 @@ export function CosmeticPlan({
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="mb-3 text-sm font-black text-slate-800 dark:text-slate-100">
+        <h3 className="mb-3 font-display text-sm font-black text-heading">
           {locale === "ar" ? "فئة العلاج" : "Treatment category"}
         </h3>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -129,7 +129,7 @@ export function CosmeticPlan({
                   "rounded-2xl border-2 p-4 text-start transition",
                   active
                     ? "border-transparent text-white shadow-lg"
-                    : "border-[color:var(--line)] bg-[var(--surface)] hover:border-pink-400 dark:hover:border-pink-500/50",
+                    : "border-[color:var(--line)] bg-[var(--surface)] text-heading hover:border-pink-400 dark:hover:border-pink-500/50",
                 )}
                 style={active ? { background: accent, boxShadow: `0 12px 28px -12px ${accent}` } : undefined}
               >
@@ -137,7 +137,7 @@ export function CosmeticPlan({
                   <Sparkles size={14} className={active ? "opacity-90" : "opacity-50"} />
                   {locale === "ar" ? p.ar : p.en}
                 </span>
-                <span className={clsx("mt-1 block text-xs", active ? "text-white/80" : "text-slate-500")}>
+                <span className={clsx("mt-1 block text-xs", active ? "text-white/85" : "text-muted-brand")}>
                   {locale === "ar" ? p.hintAr : p.hintEn}
                 </span>
               </button>
@@ -147,7 +147,7 @@ export function CosmeticPlan({
       </div>
 
       <div className="rounded-3xl border-2 border-[color:var(--line-strong)] bg-[var(--surface)] p-5">
-        <h3 className="mb-3 text-sm font-black text-slate-800 dark:text-slate-100">
+        <h3 className="mb-3 font-display text-sm font-black text-heading">
           {locale === "ar" ? "شكاوى الجلد الحالية" : "Current skin concerns"}
         </h3>
         <div className="flex flex-wrap gap-2">
@@ -172,11 +172,11 @@ export function CosmeticPlan({
       </div>
 
       <div className="grid gap-4 rounded-3xl border-2 border-[color:var(--line-strong)] bg-[var(--surface)] p-5 sm:grid-cols-2">
-        <h3 className="sm:col-span-2 border-b-2 border-[color:var(--line)] pb-3 text-sm font-black text-slate-800 dark:text-slate-100">
+        <h3 className="sm:col-span-2 border-b-2 border-[color:var(--line)] pb-3 font-display text-sm font-black text-heading">
           {locale === "ar" ? "معلومات الإجراء" : "Treatment information"}
         </h3>
         <label className="block text-sm">
-          <span className="mb-1.5 block font-semibold text-slate-700 dark:text-slate-200">
+          <span className="mb-1.5 block font-semibold text-body">
             {locale === "ar" ? "منطقة العلاج" : "Treatment area"}
           </span>
           <input
@@ -187,7 +187,7 @@ export function CosmeticPlan({
           />
         </label>
         <label className="block text-sm">
-          <span className="mb-1.5 block font-semibold text-slate-700 dark:text-slate-200">
+          <span className="mb-1.5 block font-semibold text-body">
             {locale === "ar" ? "الجهاز / المنتج" : "Device / product"}
           </span>
           <input
@@ -198,7 +198,7 @@ export function CosmeticPlan({
           />
         </label>
         <label className="block text-sm">
-          <span className="mb-1.5 block font-semibold text-slate-700 dark:text-slate-200">
+          <span className="mb-1.5 block font-semibold text-body">
             {locale === "ar" ? "رقم الجلسة" : "Session number"}
           </span>
           <input
@@ -209,7 +209,7 @@ export function CosmeticPlan({
           />
         </label>
         <label className="block text-sm">
-          <span className="mb-1.5 block font-semibold text-slate-700 dark:text-slate-200">{t.cosmetic.nextSession}</span>
+          <span className="mb-1.5 block font-semibold text-body">{t.cosmetic.nextSession}</span>
           <input
             type="date"
             dir="ltr"
@@ -221,8 +221,8 @@ export function CosmeticPlan({
       </div>
 
       <div className="rounded-3xl border-2 border-[color:var(--line-strong)] bg-[var(--surface)] p-5">
-        <h3 className="mb-2 border-b-2 border-[color:var(--line)] pb-3 text-sm font-black text-slate-800 dark:text-slate-100">{t.cosmetic.doctorNotes}</h3>
-        <p className="mb-3 text-xs text-slate-600 dark:text-slate-400">{t.cosmetic.freeformHint}</p>
+        <h3 className="mb-2 border-b-2 border-[color:var(--line)] pb-3 font-display text-sm font-black text-heading">{t.cosmetic.doctorNotes}</h3>
+        <p className="mb-3 text-xs text-muted-brand">{t.cosmetic.freeformHint}</p>
         <textarea
           value={data.freeform_notes}
           onChange={(e) => setData({ ...data, freeform_notes: e.target.value })}
@@ -258,19 +258,19 @@ export function CosmeticPlan({
 
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block text-sm">
-          <span className="mb-1.5 block font-semibold text-slate-700 dark:text-slate-200">{t.cosmetic.beforeNotes}</span>
+          <span className="mb-1.5 block font-semibold text-body">{t.cosmetic.beforeNotes}</span>
           <textarea value={data.before_notes} onChange={(e) => setData({ ...data, before_notes: e.target.value })} rows={3} className="w-full rounded-2xl border-2 border-[color:var(--line)] bg-[var(--input-bg)] px-3 py-2.5" />
         </label>
         <label className="block text-sm">
-          <span className="mb-1.5 block font-semibold text-slate-700 dark:text-slate-200">{t.cosmetic.afterNotes}</span>
+          <span className="mb-1.5 block font-semibold text-body">{t.cosmetic.afterNotes}</span>
           <textarea value={data.after_notes} onChange={(e) => setData({ ...data, after_notes: e.target.value })} rows={3} className="w-full rounded-2xl border-2 border-[color:var(--line)] bg-[var(--input-bg)] px-3 py-2.5" />
         </label>
         <label className="block text-sm">
-          <span className="mb-1.5 block font-semibold text-slate-700 dark:text-slate-200">{t.cosmetic.optionalDiagnosis}</span>
+          <span className="mb-1.5 block font-semibold text-body">{t.cosmetic.optionalDiagnosis}</span>
           <input value={data.diagnosis} onChange={(e) => setData({ ...data, diagnosis: e.target.value })} className="w-full rounded-2xl border-2 border-[color:var(--line)] bg-[var(--input-bg)] px-3 py-2.5" />
         </label>
         <label className="block text-sm sm:col-span-2">
-          <span className="mb-1.5 block font-semibold text-slate-700 dark:text-slate-200">{t.cosmetic.optionalPlan}</span>
+          <span className="mb-1.5 block font-semibold text-body">{t.cosmetic.optionalPlan}</span>
           <textarea
             value={data.plan}
             onChange={(e) => setData({ ...data, plan: e.target.value })}

@@ -67,7 +67,7 @@ export function DentalChart({
 
   return (
     <div className="space-y-4">
-      <p className="text-xs text-slate-500">
+      <p className="text-xs text-muted-brand">
         {locale === "ar"
           ? "مخطط أسنان تفاعلي احترافي (React Advanced Odontogram) مع ترقيم FDI، لثة، ترميمات، وتصدير FHIR."
           : "Professional interactive chart (React Advanced Odontogram) with FDI numbering, perio, restorations, and FHIR export."}

@@ -1,7 +1,22 @@
 ﻿import type { Metadata, Viewport } from "next";
+import { IBM_Plex_Sans_Arabic, Outfit } from "next/font/google";
 import "./globals.css";
 import { AppProviders } from "@/components/ui/app-providers";
 import { BRAND } from "@/lib/brand";
+
+const fontSans = IBM_Plex_Sans_Arabic({
+  subsets: ["arabic", "latin"],
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-sans",
+  display: "swap",
+});
+
+const fontDisplay = Outfit({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-display",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: {
@@ -42,8 +57,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="ar" dir="rtl">
-      <body className="antialiased">
+    <html lang="ar" dir="rtl" className={`${fontSans.variable} ${fontDisplay.variable}`}>
+      <body className={`${fontSans.className} antialiased`}>
         <AppProviders>{children}</AppProviders>
       </body>
     </html>

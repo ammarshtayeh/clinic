@@ -96,15 +96,18 @@ function QuickBookModal({ onClose }: { onClose: () => void }) {
   return (
     <div className="fixed inset-0 z-[80] flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
-      <div className="relative w-full max-w-md rounded-3xl border border-slate-200 bg-white p-6 shadow-2xl dark:border-slate-700 dark:bg-slate-900">
-        <button type="button" onClick={onClose} className="absolute end-4 top-4 text-slate-400"><X size={20} /></button>
-        <h2 className="text-lg font-black text-slate-900 dark:text-white">{t.booking.title}</h2>
-        <div className="mt-3 flex gap-2 text-xs font-bold">
-          {[1, 2, 3].map((s) => (
-            <span key={s} className={`rounded-full px-3 py-1 ${step === s ? "bg-cyan-600 text-white" : "bg-slate-100 text-slate-500 dark:bg-slate-800"}`}>
-              {s === 1 ? t.booking.stepPatient : s === 2 ? t.booking.stepSlot : t.booking.stepConfirm}
-            </span>
-          ))}
+      <div className="relative w-full max-w-md rounded-3xl border-2 border-[color:var(--line-strong)] bg-[var(--surface)] p-6 shadow-2xl">
+        <button type="button" onClick={onClose} className="absolute end-4 top-4 text-muted-brand hover:text-heading"><X size={20} /></button>
+        <h2 className="font-display text-lg font-black text-heading">{t.booking.title}</h2>
+        <div className="mt-3 flex flex-wrap gap-2">
+          {[1, 2, 3].map((s) => {
+            const state = s === step ? "ui-step-active" : s < step ? "ui-step-done" : "ui-step-idle";
+            return (
+              <span key={s} className={`ui-step ${state}`}>
+                {s === 1 ? t.booking.stepPatient : s === 2 ? t.booking.stepSlot : t.booking.stepConfirm}
+              </span>
+            );
+          })}
         </div>
 
         {step === 1 && (

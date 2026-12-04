@@ -2,8 +2,6 @@
 @tailwind components;
 @tailwind utilities;
 
-@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Outfit:wght@400;500;600;700;800&display=swap');
-
 :root {
   color-scheme: light;
   --bg: #f3f7f9;
@@ -16,13 +14,20 @@
   --accent-navy: #0B3D56;
   --accent-gold: #f59e0b;
   --admin-bg: #050b12;
-  --text: #0B3D56;
-  --muted: #3d5a6c;
+  --text: #0a2f42;
+  --muted: #3a5568;
+  --heading: #062433;
   --panel: rgba(255, 255, 255, 0.95);
   --line: rgba(11, 61, 86, 0.48);
   --line-strong: rgba(11, 61, 86, 0.68);
   --input-bg: #ffffff;
   --radius: 16px;
+  --step-active-bg: #00C2CB;
+  --step-active-fg: #031016;
+  --step-idle-bg: rgba(11, 61, 86, 0.08);
+  --step-idle-fg: #3a5568;
+  --step-done-bg: rgba(0, 194, 203, 0.16);
+  --step-done-fg: #0A7A84;
 }
 
 @keyframes fadeRise {
@@ -78,27 +83,47 @@ body {
   min-height: 100vh;
   background: var(--bg);
   color: var(--text);
-  font-family: "IBM Plex Sans Arabic", Outfit, "Segoe UI", Tahoma, sans-serif;
+  font-family: var(--font-sans), "Segoe UI", Tahoma, sans-serif;
+  font-feature-settings: "kern" 1;
+  -webkit-font-smoothing: antialiased;
 }
 
 .font-display {
-  font-family: Outfit, "IBM Plex Sans Arabic", sans-serif;
+  font-family: var(--font-display), var(--font-sans), sans-serif;
+  letter-spacing: -0.02em;
 }
 
 html[dir="rtl"] body { direction: rtl; text-align: right; }
 html[dir="ltr"] body { direction: ltr; text-align: left; }
+
+@layer base {
+  h1, h2, h3, h4 {
+    font-family: var(--font-display), var(--font-sans), sans-serif;
+  }
+  .text-heading { color: var(--heading); }
+  .text-body { color: var(--text); }
+  .text-muted-brand { color: var(--muted); }
+}
 
 html.dark {
   color-scheme: dark;
   --bg: #050b12;
   --surface: #0c1520;
   --text: #e8f4f6;
-  --muted: #9db4c0;
+  --muted: #a8c0cc;
+  --heading: #f3fbfd;
   --line: rgba(168, 221, 227, 0.52);
   --line-strong: rgba(168, 221, 227, 0.72);
   --input-bg: #081018;
   --panel: rgba(12, 21, 32, 0.95);
+  --step-active-bg: #00C2CB;
+  --step-active-fg: #031016;
+  --step-idle-bg: rgba(168, 221, 227, 0.12);
+  --step-idle-fg: #a8c0cc;
+  --step-done-bg: rgba(0, 194, 203, 0.22);
+  --step-done-fg: #7ef0f6;
 }
+
 
 html.dark body { background: var(--bg); color: var(--text); }
 html.dark .premium-card {
@@ -148,6 +173,32 @@ button:active:not(:disabled) { transform: translateY(0); }
 ::-webkit-scrollbar-track { background: transparent; }
 
 @layer components {
+  .ui-step {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-full px-3 py-1 text-xs font-bold transition;
+  }
+  .ui-step-active {
+    background: var(--step-active-bg);
+    color: var(--step-active-fg);
+    box-shadow: 0 6px 16px -8px rgba(0, 194, 203, 0.65);
+  }
+  .ui-step-idle {
+    background: var(--step-idle-bg);
+    color: var(--step-idle-fg);
+  }
+  .ui-step-done {
+    background: var(--step-done-bg);
+    color: var(--step-done-fg);
+  }
+  .ui-step-num {
+    @apply inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-black;
+    background: var(--step-done-bg);
+    color: var(--step-done-fg);
+  }
+  .ui-step-num-active {
+    background: var(--step-active-bg);
+    color: var(--step-active-fg);
+  }
+
   .premium-card {
     @apply rounded-3xl border-2 border-slate-300 bg-[var(--surface)] p-5 shadow-[0_4px_32px_-8px_rgba(15,23,42,0.1)] md:p-6;
   }
@@ -171,8 +222,14 @@ button:active:not(:disabled) { transform: translateY(0); }
   }
 
   .ghost-button {
-    @apply rounded-2xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50;
+    @apply rounded-2xl border-2 border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50;
   }
+  html.dark .ghost-button {
+    border-color: rgba(148, 163, 184, 0.45);
+    background: #0f172a;
+    color: #e2e8f0;
+  }
+  html.dark .ghost-button:hover { background: #1e293b; }
 
   .table-shell {
     @apply overflow-hidden rounded-2xl border border-slate-200 bg-white;

@@ -69,14 +69,14 @@ export function HomeLanding() {
             <NexclinLogo variant="full" href={null} priority className="mx-auto drop-shadow-[0_0_48px_rgba(0,194,203,0.25)]" />
           </div>
 
-          <h1 className="mt-8 max-w-2xl text-2xl font-semibold leading-relaxed tracking-tight text-slate-100 md:text-3xl">
+          <h1 className="font-display mt-8 max-w-2xl text-2xl font-semibold leading-relaxed tracking-tight text-white md:text-3xl">
             {t.home.heroLine1}{" "}
             <span className="bg-gradient-to-l from-[#7ef0f6] via-[#00C2CB] to-[#a8dde3] bg-clip-text text-transparent">
               {t.home.heroLine2}
             </span>
           </h1>
 
-          <p className="mt-4 max-w-xl text-base text-slate-400 md:text-lg">
+          <p className="mt-4 max-w-xl text-base text-slate-300 md:text-lg">
             {t.home.heroSub}
           </p>
 
@@ -103,7 +103,7 @@ export function HomeLanding() {
           <section className="mb-20">
             <div className="mb-8 text-center">
               <h2 className="font-display text-2xl font-bold tracking-tight text-white md:text-3xl">{t.home.specialtiesTitle}</h2>
-              <p className="mt-2 text-sm text-slate-400">{t.home.specialtiesSub}</p>
+              <p className="mt-2 text-sm text-slate-300">{t.home.specialtiesSub}</p>
             </div>
             <div className="flex flex-col divide-y divide-white/[0.06] border-y border-white/[0.08] sm:flex-row sm:divide-x sm:divide-y-0 sm:divide-white/[0.06]">
               {specialties.map(({ icon: Icon, title, desc, color }) => (
@@ -117,8 +117,8 @@ export function HomeLanding() {
                   >
                     <Icon size={18} />
                   </div>
-                  <h3 className="text-sm font-bold text-white">{title}</h3>
-                  <p className="mt-1 text-[11px] leading-relaxed text-slate-500">{desc}</p>
+                  <h3 className="font-display text-sm font-bold text-white">{title}</h3>
+                  <p className="mt-1 text-[12px] leading-relaxed text-slate-400">{desc}</p>
                 </div>
               ))}
             </div>
@@ -126,8 +126,8 @@ export function HomeLanding() {
 
           <section className="mb-16">
             <div className="mb-10 text-center">
-              <h2 className="text-2xl font-bold tracking-tight text-white md:text-3xl">{t.home.featuresTitle}</h2>
-              <p className="mt-2 text-sm text-slate-400">{t.home.featuresSub}</p>
+              <h2 className="font-display text-2xl font-bold tracking-tight text-white md:text-3xl">{t.home.featuresTitle}</h2>
+              <p className="mt-2 text-sm text-slate-300">{t.home.featuresSub}</p>
             </div>
             <div className="grid gap-px overflow-hidden bg-white/[0.06] sm:grid-cols-2 lg:grid-cols-3">
               {features.map(({ icon: Icon, title, desc }) => (
@@ -135,8 +135,8 @@ export function HomeLanding() {
                   <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-[#00C2CB]/12 text-[#7ef0f6]">
                     <Icon size={20} />
                   </div>
-                  <h3 className="font-semibold text-white">{title}</h3>
-                  <p className="mt-1 text-sm text-slate-400">{desc}</p>
+                  <h3 className="font-display font-semibold text-white">{title}</h3>
+                  <p className="mt-1 text-sm text-slate-300">{desc}</p>
                 </div>
               ))}
             </div>
@@ -153,20 +153,20 @@ export function HomeLanding() {
                   <Icon size={18} />
                 </span>
                 <div>
-                  <p className="font-semibold text-white">{title}</p>
-                  <p className="text-xs text-slate-400">{desc}</p>
+                  <p className="font-display font-semibold text-white">{title}</p>
+                  <p className="text-xs leading-relaxed text-slate-300">{desc}</p>
                 </div>
               </div>
             ))}
           </section>
 
-          <footer className="mt-8 border-t border-white/[0.06] pt-8 text-center">
-            <NexclinLogo variant="wordmark" href={null} className="mx-auto !h-9 !w-[8.5rem] opacity-90" />
-            <p className="mt-4 text-xs text-slate-600">
+          <footer className="mt-8 border-t border-white/[0.08] pt-10 text-center">
+            <NexclinLogo variant="wordmark" href={null} className="mx-auto !h-9 !w-[8.5rem] opacity-95" />
+            <p className="mt-4 text-xs text-slate-400">
               © {new Date().getFullYear()} {BRAND.name} · {BRAND.domain} · {t.home.footerNote}
             </p>
             {isMockMode() && (
-              <p className="mt-2 text-[10px] text-slate-700">{t.home.mockBadge}</p>
+              <p className="mt-2 text-[10px] font-medium text-[#00C2CB]/70">{t.home.mockBadge}</p>
             )}
           </footer>
         </div>
