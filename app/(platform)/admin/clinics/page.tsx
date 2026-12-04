@@ -13,10 +13,11 @@ import { STATUS_STYLES, fmtMoney, fmtDate, daysUntil } from "@/lib/admin/metrics
 import { uid } from "@/lib/mock/seed";
 import { createClient } from "@/lib/supabase/client";
 import { PLANS, SUBSCRIPTION_STATUS_LABELS, SEAT_PRICE } from "@/lib/types/database";
-import type { Clinic, PlanTier, SubscriptionStatus } from "@/lib/types/database";
+import type { Clinic, PlanTier, SpecialtyCode, SubscriptionStatus } from "@/lib/types/database";
+import { SPECIALTY_LIST, getSpecialty } from "@/lib/specialties/registry";
 import {
   Search, Plus, Power, PowerOff, X, MapPin, Phone, Mail, Users, CalendarCheck,
-  UserCog, CreditCard, Building2, Minus, KeyRound, Copy, Check,
+  UserCog, CreditCard, Building2, Minus, KeyRound, Copy, Check, Stethoscope,
 } from "lucide-react";
 
 type StatusFilter = "all" | SubscriptionStatus;
@@ -34,6 +35,7 @@ export default function AdminClinicsPage() {
   const [q, setQ] = useState("");
   const [status, setStatus] = useState<StatusFilter>("all");
   const [planFilter, setPlanFilter] = useState<PlanTier | "all">("all");
+  const [specialtyFilter, setSpecialtyFilter] = useState<SpecialtyCode | "all">("all");
   const [selected, setSelected] = useState<Clinic | null>(null);
   const [adding, setAdding] = useState(false);
 
@@ -41,13 +43,15 @@ export default function AdminClinicsPage() {
     return clinics.filter((c) => {
       if (status !== "all" && c.subscription_status !== status) return false;
       if (planFilter !== "all" && c.plan !== planFilter) return false;
+      if (specialtyFilter !== "all" && (c.specialty ?? "dental") !== specialtyFilter) return false;
       if (q) {
         const t = q.toLowerCase();
-        return [c.name, c.city, c.owner_name, c.email].some((v) => (v ?? "").toLowerCase().includes(t));
+        const spec = getSpecialty(c.specialty).label_ar;
+        return [c.name, c.city, c.owner_name, c.email, spec].some((v) => (v ?? "").toLowerCase().includes(t));
       }
       return true;
     });
-  }, [clinics, q, status, planFilter]);
+  }, [clinics, q, status, planFilter, specialtyFilter]);
 
   const toggleActive = async (c: Clinic) => {
     const suspend = c.subscription_status !== "suspended";
@@ -66,6 +70,12 @@ export default function AdminClinicsPage() {
     setSelected({ ...c, plan, monthly_fee: PLANS[plan].price, seats_total });
   };
 
+  const changeSpecialty = async (c: Clinic, specialty: SpecialtyCode) => {
+    await update(c.id, { specialty });
+    toast.success(`تم تعيين التخصص: ${getSpecialty(specialty).label_ar}`);
+    setSelected({ ...c, specialty });
+  };
+
   const setSeats = async (c: Clinic, next: number) => {
     const seats_total = Math.max(c.seats_used, next);
     await update(c.id, { seats_total });
@@ -76,10 +86,10 @@ export default function AdminClinicsPage() {
   return (
     <div>
       <PageHeader
-        title="إدارة العيادات"
-        description="كل العيادات المشتركة في المنصة — بحث، فلترة، وإدارة الاشتراكات"
+        title="إدارة العيادات والأطباء"
+        description="إنشاء حسابات الأطباء حسب التخصص، بيع المقاعد، وإدارة الاشتراكات"
         badge={<Badge variant="gold">{clinics.length} عيادة</Badge>}
-        action={<Button variant="gold" onClick={() => setAdding(true)}><Plus size={16} /> عيادة جديدة</Button>}
+        action={<Button variant="gold" onClick={() => setAdding(true)}><Plus size={16} /> دكتور / عيادة جديدة</Button>}
         dark
       />
 
@@ -107,6 +117,16 @@ export default function AdminClinicsPage() {
               </button>
             ))}
             <select
+              value={specialtyFilter}
+              onChange={(e) => setSpecialtyFilter(e.target.value as SpecialtyCode | "all")}
+              className="rounded-full border-white/10 bg-white/5 px-3 py-1.5 text-xs font-bold text-slate-300"
+            >
+              <option value="all">كل التخصصات</option>
+              {SPECIALTY_LIST.map((s) => (
+                <option key={s.id} value={s.id}>{s.label_ar}</option>
+              ))}
+            </select>
+            <select
               value={planFilter}
               onChange={(e) => setPlanFilter(e.target.value as PlanTier | "all")}
               className="rounded-full border-white/10 bg-white/5 px-3 py-1.5 text-xs font-bold text-slate-300"
@@ -129,6 +149,7 @@ export default function AdminClinicsPage() {
               <thead>
                 <tr className="border-b border-white/5 text-right text-xs text-slate-500">
                   <th className="px-3 py-2 font-semibold">العيادة</th>
+                  <th className="px-3 py-2 font-semibold">التخصص</th>
                   <th className="px-3 py-2 font-semibold">المالك</th>
                   <th className="px-3 py-2 font-semibold">الباقة</th>
                   <th className="px-3 py-2 font-semibold">المقاعد</th>
@@ -156,6 +177,9 @@ export default function AdminClinicsPage() {
                           <p className="text-xs text-slate-500">{c.city}</p>
                         </div>
                       </div>
+                    </td>
+                    <td className="px-3 py-3">
+                      <PlanPill label={getSpecialty(c.specialty).short_ar} color={getSpecialty(c.specialty).theme.accent} />
                     </td>
                     <td className="px-3 py-3 text-slate-400">{c.owner_name ?? "—"}</td>
                     <td className="px-3 py-3"><PlanPill label={PLANS[c.plan].label} color={PLANS[c.plan].color} /></td>
@@ -197,6 +221,7 @@ export default function AdminClinicsPage() {
           onClose={() => setSelected(null)}
           onToggle={() => toggleActive(selected)}
           onChangePlan={(p) => changePlan(selected, p)}
+          onChangeSpecialty={(s) => changeSpecialty(selected, s)}
           onSetSeats={(n) => setSeats(selected, n)}
         />
       )}
@@ -207,16 +232,18 @@ export default function AdminClinicsPage() {
 }
 
 function ClinicDrawer({
-  clinic, onClose, onToggle, onChangePlan, onSetSeats,
+  clinic, onClose, onToggle, onChangePlan, onChangeSpecialty, onSetSeats,
 }: {
   clinic: Clinic;
   onClose: () => void;
   onToggle: () => void;
   onChangePlan: (p: PlanTier) => void;
+  onChangeSpecialty: (s: SpecialtyCode) => void;
   onSetSeats: (n: number) => void;
 }) {
   const trialDays = daysUntil(clinic.trial_ends_at);
   const seatsFree = clinic.seats_total - clinic.seats_used;
+  const spec = getSpecialty(clinic.specialty);
   return (
     <div className="fixed inset-0 z-[80] flex">
       <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={onClose} />
@@ -246,6 +273,29 @@ function ClinicDrawer({
           <Metric icon={Users} label="مرضى" value={clinic.patients_count} />
           <Metric icon={UserCog} label="موظفين" value={clinic.staff_count} />
           <Metric icon={CalendarCheck} label="مواعيد/شهر" value={clinic.appointments_30d} />
+        </div>
+
+        <div className="mb-5 rounded-2xl border border-white/5 bg-white/[0.02] p-4">
+          <div className="mb-3 flex items-center justify-between">
+            <span className="flex items-center gap-2 text-sm font-bold text-white"><Stethoscope size={16} className="text-amber-400" /> التخصص الطبي</span>
+            <PlanPill label={spec.label_ar} color={spec.theme.accent} />
+          </div>
+          <div className="grid grid-cols-2 gap-2">
+            {SPECIALTY_LIST.map((s) => (
+              <button
+                key={s.id}
+                onClick={() => onChangeSpecialty(s.id)}
+                className={`rounded-xl border px-3 py-2 text-xs font-bold transition ${
+                  (clinic.specialty ?? "dental") === s.id
+                    ? "border-transparent text-white"
+                    : "border-white/10 text-slate-300 hover:bg-white/5"
+                }`}
+                style={(clinic.specialty ?? "dental") === s.id ? { background: s.theme.accent } : undefined}
+              >
+                {s.short_ar}
+              </button>
+            ))}
+          </div>
         </div>
 
         <div className="mb-5 rounded-2xl border border-white/5 bg-white/[0.02] p-4">
@@ -355,8 +405,9 @@ function AddClinicModal({ onClose, onCreated }: { onClose: () => void; onCreated
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState(genPassword());
   const [plan, setPlan] = useState<PlanTier>("basic");
+  const [specialty, setSpecialty] = useState<SpecialtyCode>("dental");
   const [saving, setSaving] = useState(false);
-  const [created, setCreated] = useState<{ email: string; password: string } | null>(null);
+  const [created, setCreated] = useState<{ email: string; password: string; specialty: string } | null>(null);
   const [copied, setCopied] = useState(false);
 
   const submit = async () => {
@@ -370,12 +421,13 @@ function AddClinicModal({ onClose, onCreated }: { onClose: () => void; onCreated
     const ownerUserId = uid("user");
     const status: SubscriptionStatus = plan === "trial" ? "trialing" : "active";
     const ownerEmail = email.trim().toLowerCase();
+    const spec = getSpecialty(specialty);
 
     await supabase.from("clinics").insert({
       id: clinicId, name: name.trim(), city: city.trim() || null, owner_name: owner.trim() || null,
       email: ownerEmail, phone: null, address: city.trim() || null,
       owner_id: ownerUserId, is_active: true, logo_url: null,
-      plan, subscription_status: status, monthly_fee: PLANS[plan].price,
+      plan, specialty, subscription_status: status, monthly_fee: PLANS[plan].price,
       next_billing_date: status === "active" ? new Date(Date.now() + 30 * 864e5).toISOString() : null,
       trial_ends_at: status === "trialing" ? new Date(Date.now() + 14 * 864e5).toISOString() : null,
       patients_count: 0, staff_count: 1, appointments_30d: 0, last_active_at: new Date().toISOString(),
@@ -390,9 +442,18 @@ function AddClinicModal({ onClose, onCreated }: { onClose: () => void; onCreated
     });
     await supabase.from("credentials").insert({ email: ownerEmail, password: password.trim(), userId: ownerUserId });
 
-    toast.success("تم إنشاء العيادة وحساب المالك");
+    // Seed specialty procedures
+    for (const [i, p] of spec.procedures.entries()) {
+      await supabase.from("procedures").insert({
+        id: uid("proc"), clinic_id: clinicId, name_ar: p.name_ar, name_en: p.name_en,
+        price: p.price, duration_minutes: p.duration_minutes, is_active: true,
+      });
+      void i;
+    }
+
+    toast.success(`تم إنشاء عيادة ${spec.short_ar} وحساب الدكتور`);
     setSaving(false);
-    setCreated({ email: ownerEmail, password: password.trim() });
+    setCreated({ email: ownerEmail, password: password.trim(), specialty: spec.label_ar });
     onCreated();
   };
 
@@ -413,8 +474,9 @@ function AddClinicModal({ onClose, onCreated }: { onClose: () => void; onCreated
           <div>
             <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-500/15 text-emerald-400"><Check size={24} /></div>
             <h3 className="text-lg font-black text-white">تم تفعيل الحساب</h3>
-            <p className="mt-1 text-sm text-slate-400">سلّم بيانات الدخول التالية لمالك العيادة:</p>
+            <p className="mt-1 text-sm text-slate-400">سلّم بيانات الدخول التالية للدكتور:</p>
             <div className="mt-4 space-y-2 rounded-2xl border border-white/10 bg-white/[0.03] p-4 text-sm">
+              <div className="flex items-center justify-between"><span className="text-slate-500">التخصص</span><span className="font-bold text-amber-300">{created.specialty}</span></div>
               <div className="flex items-center justify-between"><span className="text-slate-500">الرابط</span><span className="text-slate-200" dir="ltr">/login</span></div>
               <div className="flex items-center justify-between"><span className="text-slate-500">البريد</span><span className="font-bold text-white" dir="ltr">{created.email}</span></div>
               <div className="flex items-center justify-between"><span className="text-slate-500">كلمة المرور</span><span className="font-bold text-amber-400" dir="ltr">{created.password}</span></div>
@@ -426,15 +488,22 @@ function AddClinicModal({ onClose, onCreated }: { onClose: () => void; onCreated
           </div>
         ) : (
           <>
-            <h3 className="mb-1 text-lg font-black text-white">عيادة جديدة + حساب مستخدم</h3>
-            <p className="mb-5 text-xs text-slate-500">يتم إنشاء العيادة وحساب المالك الذي يدخل عبر بوابة العيادة</p>
+            <h3 className="mb-1 text-lg font-black text-white">دكتور جديد + عيادة</h3>
+            <p className="mb-5 text-xs text-slate-500">إنشاء حساب دكتور بتخصص محدد وواجهة خاصة به</p>
             <div className="space-y-3">
-              <Field label="اسم العيادة"><input value={name} onChange={(e) => setName(e.target.value)} className="admin-input" placeholder="عيادة النور لطب الأسنان" /></Field>
+              <Field label="التخصص الطبي">
+                <select value={specialty} onChange={(e) => setSpecialty(e.target.value as SpecialtyCode)} className="admin-input">
+                  {SPECIALTY_LIST.map((s) => (
+                    <option key={s.id} value={s.id}>{s.label_ar}</option>
+                  ))}
+                </select>
+              </Field>
+              <Field label="اسم العيادة"><input value={name} onChange={(e) => setName(e.target.value)} className="admin-input" placeholder="عيادة النور…" /></Field>
               <div className="grid grid-cols-2 gap-3">
                 <Field label="المدينة"><input value={city} onChange={(e) => setCity(e.target.value)} className="admin-input" /></Field>
-                <Field label="اسم المالك"><input value={owner} onChange={(e) => setOwner(e.target.value)} className="admin-input" /></Field>
+                <Field label="اسم الدكتور"><input value={owner} onChange={(e) => setOwner(e.target.value)} className="admin-input" /></Field>
               </div>
-              <Field label="بريد حساب المالك"><input value={email} onChange={(e) => setEmail(e.target.value)} className="admin-input" dir="ltr" placeholder="owner@clinic.com" /></Field>
+              <Field label="بريد حساب الدكتور"><input value={email} onChange={(e) => setEmail(e.target.value)} className="admin-input" dir="ltr" placeholder="doctor@clinic.com" /></Field>
               <Field label="كلمة المرور">
                 <div className="flex gap-2">
                   <input value={password} onChange={(e) => setPassword(e.target.value)} className="admin-input flex-1" dir="ltr" />

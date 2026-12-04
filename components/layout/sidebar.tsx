@@ -5,7 +5,7 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard, Users, Calendar, Stethoscope, FileText,
   Settings, LogOut, ClipboardList, UserCog, Smile, BarChart3,
-  CalendarDays, Pill, X, Menu,
+  CalendarDays, Pill, X, Menu, Sparkles, Eye, Ear, Scan,
 } from "lucide-react";
 import clsx from "clsx";
 import Image from "next/image";
@@ -13,6 +13,7 @@ import { createClient } from "@/lib/supabase/client";
 import { useClinic } from "@/lib/hooks/use-clinic";
 import { canAccess, type Permission } from "@/lib/permissions";
 import { BRAND } from "@/lib/brand";
+import { getSpecialty, type SpecialtyModule } from "@/lib/specialties/registry";
 import type { LucideIcon } from "lucide-react";
 
 interface NavItem {
@@ -20,50 +21,73 @@ interface NavItem {
   label: string;
   icon: LucideIcon;
   permission: Permission;
+  module: SpecialtyModule;
 }
 
-const navGroups: { title: string; items: NavItem[] }[] = [
-  {
-    title: "الرئيسية",
-    items: [{ href: "/dashboard", label: "لوحة التحكم", icon: LayoutDashboard, permission: "dashboard" }],
-  },
-  {
-    title: "المرضى",
-    items: [
-      { href: "/patients", label: "قائمة المرضى", icon: Users, permission: "patients" },
-      { href: "/dental-chart", label: "المخطط السني", icon: Smile, permission: "dental_chart" },
-    ],
-  },
-  {
-    title: "الجدولة",
-    items: [
-      { href: "/appointments", label: "المواعيد", icon: Calendar, permission: "appointments" },
-      { href: "/appointments/calendar", label: "التقويم", icon: CalendarDays, permission: "calendar" },
-    ],
-  },
-  {
-    title: "العلاج",
-    items: [
-      { href: "/treatments", label: "العلاجات", icon: Stethoscope, permission: "treatments" },
-      { href: "/prescriptions", label: "الوصفات الطبية", icon: Pill, permission: "prescriptions" },
-      { href: "/procedures", label: "الإجراءات", icon: ClipboardList, permission: "procedures" },
-    ],
-  },
-  {
-    title: "المالية",
-    items: [
-      { href: "/invoices", label: "الفواتير", icon: FileText, permission: "invoices" },
-      { href: "/reports", label: "التقارير", icon: BarChart3, permission: "reports" },
-    ],
-  },
-  {
-    title: "الإدارة",
-    items: [
-      { href: "/team", label: "الفريق", icon: UserCog, permission: "team" },
-      { href: "/settings", label: "الإعدادات", icon: Settings, permission: "settings" },
-    ],
-  },
-];
+function chartIconFor(specialty: string): LucideIcon {
+  switch (specialty) {
+    case "cosmetic": return Sparkles;
+    case "ophthalmology": return Eye;
+    case "ent": return Ear;
+    case "dermatology": return Scan;
+    default: return Smile;
+  }
+}
+
+function buildNavGroups(specialtyCode: string) {
+  const spec = getSpecialty(specialtyCode);
+  const ChartIcon = chartIconFor(spec.id);
+
+  const groups: { title: string; items: NavItem[] }[] = [
+    {
+      title: "الرئيسية",
+      items: [{ href: "/dashboard", label: "لوحة التحكم", icon: LayoutDashboard, permission: "dashboard", module: "dashboard" }],
+    },
+    {
+      title: "المرضى",
+      items: [
+        { href: "/patients", label: "قائمة المرضى", icon: Users, permission: "patients", module: "patients" },
+        { href: "/clinical-chart", label: spec.chartLabel, icon: ChartIcon, permission: "clinical_chart", module: "clinical_chart" },
+      ],
+    },
+    {
+      title: "الجدولة",
+      items: [
+        { href: "/appointments", label: "المواعيد", icon: Calendar, permission: "appointments", module: "appointments" },
+        { href: "/appointments/calendar", label: "التقويم", icon: CalendarDays, permission: "calendar", module: "calendar" },
+      ],
+    },
+    {
+      title: "العلاج",
+      items: [
+        { href: "/treatments", label: "العلاجات", icon: Stethoscope, permission: "treatments", module: "treatments" },
+        { href: "/prescriptions", label: "الوصفات الطبية", icon: Pill, permission: "prescriptions", module: "prescriptions" },
+        { href: "/procedures", label: "الإجراءات", icon: ClipboardList, permission: "procedures", module: "procedures" },
+      ],
+    },
+    {
+      title: "المالية",
+      items: [
+        { href: "/invoices", label: "الفواتير", icon: FileText, permission: "invoices", module: "invoices" },
+        { href: "/reports", label: "التقارير", icon: BarChart3, permission: "reports", module: "reports" },
+      ],
+    },
+    {
+      title: "الإدارة",
+      items: [
+        { href: "/team", label: "الفريق", icon: UserCog, permission: "team", module: "team" },
+        { href: "/settings", label: "الإعدادات", icon: Settings, permission: "settings", module: "settings" },
+      ],
+    },
+  ];
+
+  return groups
+    .map((g) => ({
+      ...g,
+      items: g.items.filter((item) => spec.modules.includes(item.module)),
+    }))
+    .filter((g) => g.items.length > 0);
+}
 
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
@@ -71,6 +95,9 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const { clinic, membership } = useClinic();
   const supabase = createClient();
   const role = membership?.role;
+  const specialty = clinic?.specialty ?? "dental";
+  const spec = getSpecialty(specialty);
+  const navGroups = buildNavGroups(specialty);
 
   const handleLogout = async () => {
     await supabase.auth.signOut();
@@ -82,25 +109,31 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
     <>
       <div className="border-b border-white/10 p-5">
         <div className="mb-4 flex items-center gap-2">
-          <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-cyan-400 to-cyan-600 text-sm font-black text-white">
+          <div
+            className="flex h-9 w-9 items-center justify-center rounded-xl text-sm font-black text-white"
+            style={{ background: `linear-gradient(135deg, ${spec.theme.accentLight}, ${spec.theme.accentDark})` }}
+          >
             A
           </div>
           <div>
             <p className="text-sm font-black text-white">{BRAND.name}</p>
-            <p className="text-[10px] text-slate-500">{BRAND.domain}</p>
+            <p className="text-[10px] text-slate-500">{spec.short_ar}</p>
           </div>
         </div>
         <div className="flex items-center gap-3 rounded-2xl bg-white/5 p-3">
           {clinic?.logo_url ? (
             <Image src={clinic.logo_url} alt="" width={40} height={40} className="h-10 w-10 rounded-xl object-cover" />
           ) : (
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-amber-400 to-amber-600 text-white">
+            <div
+              className="flex h-10 w-10 items-center justify-center rounded-xl text-white"
+              style={{ background: `linear-gradient(135deg, ${spec.theme.accentLight}, ${spec.theme.accentDark})` }}
+            >
               <Smile size={18} />
             </div>
           )}
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-bold text-white">{clinic?.name ?? "عيادتي"}</p>
-            <p className="text-[10px] text-slate-500">عيادة نشطة</p>
+            <p className="text-[10px]" style={{ color: spec.theme.accentLight }}>{spec.label_ar}</p>
           </div>
         </div>
       </div>
@@ -114,13 +147,15 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
               <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-widest text-slate-600">{group.title}</p>
               <div className="space-y-0.5">
                 {visibleItems.map(({ href, label, icon: Icon }) => {
-                  const active = pathname === href || (href !== "/dashboard" && pathname.startsWith(href + "/"));
+                  const active = pathname === href || (href !== "/dashboard" && pathname.startsWith(href + "/"))
+                    || (href === "/clinical-chart" && pathname.startsWith("/dental-chart"));
                   return (
                     <Link
                       key={href}
                       href={href}
                       onClick={onNavigate}
                       className={clsx("sidebar-link", active && "sidebar-link-active")}
+                      style={active ? { boxShadow: `inset 3px 0 0 ${spec.theme.accentLight}` } : undefined}
                     >
                       <Icon size={18} />
                       {label}
@@ -131,7 +166,6 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             </div>
           );
         })}
-
       </nav>
 
       <div className="border-t border-white/10 p-4">
@@ -145,19 +179,29 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 export function Sidebar() {
+  const { clinic } = useClinic();
+  const spec = getSpecialty(clinic?.specialty);
   return (
-    <aside className="hidden h-screen w-72 shrink-0 flex-col bg-slate-900 lg:flex">
+    <aside
+      className="hidden h-screen w-72 shrink-0 flex-col lg:flex"
+      style={{ background: `linear-gradient(180deg, ${spec.theme.sidebarFrom}, ${spec.theme.sidebarTo})` }}
+    >
       <SidebarContent />
     </aside>
   );
 }
 
 export function MobileSidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { clinic } = useClinic();
+  const spec = getSpecialty(clinic?.specialty);
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 lg:hidden">
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
-      <aside className="absolute right-0 flex h-full w-72 flex-col bg-slate-900 shadow-2xl animate-slide-up">
+      <aside
+        className="absolute right-0 flex h-full w-72 flex-col shadow-2xl animate-slide-up"
+        style={{ background: `linear-gradient(180deg, ${spec.theme.sidebarFrom}, ${spec.theme.sidebarTo})` }}
+      >
         <button onClick={onClose} className="absolute left-4 top-4 text-slate-400"><X size={24} /></button>
         <SidebarContent onNavigate={onClose} />
       </aside>

@@ -9,12 +9,13 @@ import { Donut, MiniBars, Sparkline, TrendBadge } from "@/components/ui/charts";
 import { AdminCard, AdminKpi, PlanPill } from "@/components/layout/admin-ui";
 import { useClinics } from "@/lib/admin/use-clinics";
 import {
-  computeMetrics, planDistribution, revenueByPlan, STATUS_STYLES, daysUntil, fmtMoney, fmtDate,
+  computeMetrics, planDistribution, revenueByPlan, specialtyDistribution, STATUS_STYLES, daysUntil, fmtMoney, fmtDate,
 } from "@/lib/admin/metrics";
 import { PLANS, SUBSCRIPTION_STATUS_LABELS } from "@/lib/types/database";
+import { getSpecialty } from "@/lib/specialties/registry";
 import { BRAND } from "@/lib/brand";
 import {
-  Building2, Wallet, Users, CalendarCheck, AlertTriangle, Clock, ArrowLeft, TrendingUp,
+  Building2, Wallet, Users, CalendarCheck, AlertTriangle, Clock, ArrowLeft, TrendingUp, Stethoscope,
 } from "lucide-react";
 
 const MONTHS = ["يناير", "فبراير", "مارس", "أبريل", "مايو", "يونيو", "يوليو", "أغسطس", "سبتمبر", "أكتوبر", "نوفمبر", "ديسمبر"];
@@ -25,6 +26,7 @@ export default function AdminDashboardPage() {
   const m = useMemo(() => computeMetrics(clinics), [clinics]);
   const plans = useMemo(() => planDistribution(clinics), [clinics]);
   const revPlan = useMemo(() => revenueByPlan(clinics), [clinics]);
+  const bySpecialty = useMemo(() => specialtyDistribution(clinics).filter((s) => s.value > 0), [clinics]);
 
   const signups = useMemo(() => {
     const now = new Date();
@@ -101,11 +103,11 @@ export default function AdminDashboardPage() {
           hint={`${m.seatsUsed} مستخدم نشط · ${m.totalPatients.toLocaleString("en-US")} مريض`}
         />
         <AdminKpi
-          label="مواعيد (30 يوم)"
-          value={m.appointments30d.toLocaleString("en-US")}
-          icon={CalendarCheck}
+          label="التخصصات النشطة"
+          value={bySpecialty.length}
+          icon={Stethoscope}
           color="#8b5cf6"
-          hint={`متوسط ${fmtMoney(m.avgRevenuePerClinic)} / عيادة`}
+          hint={`${m.appointments30d.toLocaleString("en-US")} موعد / 30 يوم`}
         />
       </div>
 
@@ -122,15 +124,15 @@ export default function AdminDashboardPage() {
           </div>
         </AdminCard>
 
-        <AdminCard title="توزيع الباقات" subtitle="حسب عدد العيادات">
+        <AdminCard title="توزيع التخصصات" subtitle="عيادات حسب التخصص الطبي">
           <Donut
-            segments={plans.filter((p) => p.value > 0)}
+            segments={bySpecialty}
             centerValue={m.total}
             centerLabel="عيادة"
             dark
           />
           <div className="mt-5 border-t border-white/5 pt-4">
-            <p className="mb-3 text-xs font-bold text-slate-500">الإيراد حسب الباقة</p>
+            <p className="mb-3 text-xs font-bold text-slate-500">الباقات · الإيراد</p>
             <div className="space-y-2">
               {revPlan.map((r) => (
                 <div key={r.label} className="flex items-center justify-between text-sm">
@@ -141,6 +143,9 @@ export default function AdminDashboardPage() {
                   <span className="font-bold text-white">{fmtMoney(r.value)}</span>
                 </div>
               ))}
+              {plans.filter((p) => p.value > 0).length === 0 && (
+                <p className="text-xs text-slate-500">لا بيانات بعد</p>
+              )}
             </div>
           </div>
         </AdminCard>
@@ -198,11 +203,11 @@ export default function AdminDashboardPage() {
                 <tbody>
                   {topClinics.map((c) => (
                     <tr key={c.id} className="border-b border-white/5 hover:bg-white/[0.02]">
-                      <td className="px-3 py-3">
-                        <p className="font-bold text-white">{c.name}</p>
-                        <p className="text-xs text-slate-500">{c.city}</p>
-                      </td>
-                      <td className="px-3 py-3"><PlanPill label={PLANS[c.plan].label} color={PLANS[c.plan].color} /></td>
+                    <td className="px-3 py-3">
+                      <p className="font-bold text-white">{c.name}</p>
+                      <p className="text-xs text-slate-500">{c.city} · {getSpecialty(c.specialty).short_ar}</p>
+                    </td>
+                    <td className="px-3 py-3"><PlanPill label={PLANS[c.plan].label} color={PLANS[c.plan].color} /></td>
                       <td className="px-3 py-3 text-slate-400">{c.patients_count}</td>
                       <td className="px-3 py-3">
                         <span className={`rounded-full px-2 py-0.5 text-[11px] font-bold ${STATUS_STYLES[c.subscription_status]}`}>

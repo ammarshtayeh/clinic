@@ -1,5 +1,6 @@
-import type { Clinic, PlanTier, SubscriptionStatus } from "@/lib/types/database";
+import type { Clinic, PlanTier, SpecialtyCode, SubscriptionStatus } from "@/lib/types/database";
 import { PLANS } from "@/lib/types/database";
+import { SPECIALTY_LIST, getSpecialty } from "@/lib/specialties/registry";
 
 export interface PlatformMetrics {
   total: number;
@@ -57,6 +58,15 @@ export function revenueByPlan(clinics: Clinic[]): { label: string; value: number
         .reduce((s, c) => s + c.monthly_fee, 0),
     }))
     .filter((s) => s.value > 0);
+}
+
+export function specialtyDistribution(clinics: Clinic[]): { code: SpecialtyCode; label: string; value: number; color: string }[] {
+  return SPECIALTY_LIST.map((s) => ({
+    code: s.id,
+    label: s.short_ar,
+    value: clinics.filter((c) => (c.specialty ?? "dental") === s.id).length,
+    color: s.theme.accent,
+  }));
 }
 
 export const STATUS_STYLES: Record<SubscriptionStatus, string> = {

@@ -9,15 +9,16 @@ export type Permission =
   | "procedures"
   | "prescriptions"
   | "invoices"
-  | "dental_chart"
+  | "clinical_chart"
+  | "dental_chart" // alias for backward compatibility
   | "reports"
   | "team"
   | "settings"
   | "admin";
 
 const ROLE_PERMISSIONS: Record<MemberRole, Permission[]> = {
-  owner: ["dashboard", "patients", "appointments", "calendar", "treatments", "procedures", "prescriptions", "invoices", "dental_chart", "reports", "team", "settings"],
-  doctor: ["dashboard", "patients", "appointments", "calendar", "treatments", "procedures", "prescriptions", "dental_chart", "reports"],
+  owner: ["dashboard", "patients", "appointments", "calendar", "treatments", "procedures", "prescriptions", "invoices", "clinical_chart", "dental_chart", "reports", "team", "settings"],
+  doctor: ["dashboard", "patients", "appointments", "calendar", "treatments", "procedures", "prescriptions", "clinical_chart", "dental_chart", "reports"],
   receptionist: ["dashboard", "patients", "appointments", "calendar"],
   accountant: ["dashboard", "patients", "invoices", "reports"],
 };

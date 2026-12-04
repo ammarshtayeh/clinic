@@ -1,15 +1,26 @@
 import type {
   Appointment, Clinic, ClinicMember, Invoice, InvoiceItem,
   Patient, Procedure, Profile, Treatment, ToothRecord, Payment,
-  Prescription, PlanTier, SubscriptionStatus,
+  Prescription, PlanTier, SubscriptionStatus, SpecialtyCode,
 } from "@/lib/types/database";
 import { PLANS } from "@/lib/types/database";
+import { getSpecialty } from "@/lib/specialties/registry";
 
 export const CLINIC_ID = "clinic-demo-001";
 export const OWNER_ID = "user-owner-001";
 export const DOCTOR_ID = "user-doctor-001";
 /** Platform system manager — NOT tied to any clinic. Sells subscriptions/seats to clinics. */
 export const ADMIN_ID = "user-admin-001";
+
+export const COSMETIC_OWNER_ID = "user-cosmetic-001";
+export const EYES_OWNER_ID = "user-eyes-001";
+export const ENT_OWNER_ID = "user-ent-001";
+export const DERM_OWNER_ID = "user-derm-001";
+
+export const CLINIC_COSMETIC = "clinic-cosmetic-001";
+export const CLINIC_EYES = "clinic-eyes-001";
+export const CLINIC_ENT = "clinic-ent-001";
+export const CLINIC_DERM = "clinic-derm-001";
 
 export interface Credential {
   email: string;
@@ -21,6 +32,10 @@ export interface Credential {
 export const MOCK_CREDENTIALS: Credential[] = [
   { email: "owner@asnany.ps", password: "ammarking123", userId: OWNER_ID },
   { email: "ammar.ammar@gmail.com", password: "ammarking123", userId: DOCTOR_ID },
+  { email: "cosmetic@asnany.ps", password: "ammarking123", userId: COSMETIC_OWNER_ID },
+  { email: "eyes@asnany.ps", password: "ammarking123", userId: EYES_OWNER_ID },
+  { email: "ent@asnany.ps", password: "ammarking123", userId: ENT_OWNER_ID },
+  { email: "derm@asnany.ps", password: "ammarking123", userId: DERM_OWNER_ID },
 ];
 
 /** Platform-admin accounts (system managers). Separate from any clinic. */
@@ -69,6 +84,10 @@ function createSeedDb() {
       is_super_admin: false,
       created_at: now,
     },
+    { id: COSMETIC_OWNER_ID, full_name: "د. نورا جمال", phone: "0599111222", avatar_url: null, is_super_admin: false, created_at: now },
+    { id: EYES_OWNER_ID, full_name: "د. سامر عودة", phone: "0599333444", avatar_url: null, is_super_admin: false, created_at: now },
+    { id: ENT_OWNER_ID, full_name: "د. هاني منصور", phone: "0599555666", avatar_url: null, is_super_admin: false, created_at: now },
+    { id: DERM_OWNER_ID, full_name: "د. رنا خليل", phone: "0599777888", avatar_url: null, is_super_admin: false, created_at: now },
   ];
 
   const mkClinic = (
@@ -83,6 +102,8 @@ function createSeedDb() {
     staff_count: number,
     appointments_30d: number,
     lastActiveDaysAgo: number,
+    specialty: SpecialtyCode = "dental",
+    ownerId?: string,
   ): Clinic => ({
     id,
     name,
@@ -90,7 +111,7 @@ function createSeedDb() {
     email: `${id}@asnany.ps`,
     address: `${city} — فلسطين`,
     city,
-    owner_id: id === CLINIC_ID ? OWNER_ID : `owner-${id}`,
+    owner_id: ownerId ?? (id === CLINIC_ID ? OWNER_ID : `owner-${id}`),
     owner_name: ownerName,
     is_active: status !== "suspended" && status !== "cancelled",
     logo_url: null,
@@ -106,22 +127,29 @@ function createSeedDb() {
     last_active_at: daysFromNow(-lastActiveDaysAgo),
     seats_total: PLANS[plan].seats,
     seats_used: Math.min(staff_count, PLANS[plan].seats),
+    specialty,
   });
 
   const clinics: Clinic[] = [
-    mkClinic(CLINIC_ID, "عيادة Asnany Demo", "رام الله", "د. مالك العيادة", "pro", "active", 220, 4, 4, 86, 0),
-    mkClinic("clinic-002", "مركز الابتسامة لطب الأسنان", "نابلس", "د. ريم حدّاد", "enterprise", "active", 540, 12, 9, 240, 0),
-    mkClinic("clinic-003", "عيادة الدكتور سامي للأسنان", "الخليل", "د. سامي قواسمة", "basic", "active", 95, 2, 2, 41, 1),
-    mkClinic("clinic-004", "بيرفكت دينتال كلينك", "بيت لحم", "د. لينا عيسى", "pro", "past_due", 310, 6, 5, 120, 3),
-    mkClinic("clinic-005", "عيادة النخبة لطب وتجميل الأسنان", "غزة", "د. أحمد مصلح", "enterprise", "active", 700, 18, 14, 360, 0),
-    mkClinic("clinic-006", "سمايل كير", "جنين", "د. هبة زيدان", "trial", "trialing", 5, 1, 1, 9, 0),
-    mkClinic("clinic-007", "عيادة الواحة لطب الأسنان", "طولكرم", "د. محمود سعيد", "basic", "suspended", 180, 1, 2, 0, 25),
-    mkClinic("clinic-008", "رويال دينتال سنتر", "القدس", "د. تالا نمر", "pro", "active", 150, 7, 6, 175, 0),
+    mkClinic(CLINIC_ID, "عيادة Asnany Demo", "رام الله", "د. مالك العيادة", "pro", "active", 220, 4, 4, 86, 0, "dental", OWNER_ID),
+    mkClinic("clinic-002", "مركز الابتسامة لطب الأسنان", "نابلس", "د. ريم حدّاد", "enterprise", "active", 540, 12, 9, 240, 0, "dental"),
+    mkClinic("clinic-003", "عيادة الدكتور سامي للأسنان", "الخليل", "د. سامي قواسمة", "basic", "active", 95, 2, 2, 41, 1, "dental"),
+    mkClinic("clinic-004", "بيرفكت دينتال كلينك", "بيت لحم", "د. لينا عيسى", "pro", "past_due", 310, 6, 5, 120, 3, "dental"),
+    mkClinic(CLINIC_COSMETIC, "عيادة نورا للتجميل", "رام الله", "د. نورا جمال", "pro", "active", 90, 5, 3, 64, 0, "cosmetic", COSMETIC_OWNER_ID),
+    mkClinic(CLINIC_EYES, "مركز الرؤية لطب العيون", "نابلس", "د. سامر عودة", "enterprise", "active", 200, 8, 5, 110, 0, "ophthalmology", EYES_OWNER_ID),
+    mkClinic(CLINIC_ENT, "عيادة هاني للأنف والأذن", "الخليل", "د. هاني منصور", "basic", "active", 60, 3, 2, 38, 1, "ent", ENT_OWNER_ID),
+    mkClinic(CLINIC_DERM, "عيادة رنا للأمراض الجلدية", "القدس", "د. رنا خليل", "pro", "active", 120, 6, 4, 72, 0, "dermatology", DERM_OWNER_ID),
+    mkClinic("clinic-006", "سمايل كير", "جنين", "د. هبة زيدان", "trial", "trialing", 5, 1, 1, 9, 0, "dental"),
+    mkClinic("clinic-007", "عيادة الواحة لطب الأسنان", "طولكرم", "د. محمود سعيد", "basic", "suspended", 180, 1, 2, 0, 25, "dental"),
   ];
 
   const clinic_members: ClinicMember[] = [
     { id: "member-001", clinic_id: CLINIC_ID, user_id: OWNER_ID, role: "owner", is_active: true },
     { id: "member-002", clinic_id: CLINIC_ID, user_id: DOCTOR_ID, role: "doctor", is_active: true },
+    { id: "member-cosmetic", clinic_id: CLINIC_COSMETIC, user_id: COSMETIC_OWNER_ID, role: "owner", is_active: true },
+    { id: "member-eyes", clinic_id: CLINIC_EYES, user_id: EYES_OWNER_ID, role: "owner", is_active: true },
+    { id: "member-ent", clinic_id: CLINIC_ENT, user_id: ENT_OWNER_ID, role: "owner", is_active: true },
+    { id: "member-derm", clinic_id: CLINIC_DERM, user_id: DERM_OWNER_ID, role: "owner", is_active: true },
   ];
 
   const patients: Patient[] = [
@@ -131,13 +159,25 @@ function createSeedDb() {
     { id: "patient-004", clinic_id: CLINIC_ID, file_number: "0004", full_name: "ليلى عمر", phone: "0599444444", email: null, date_of_birth: "1995-12-03", gender: "female", address: "بيت لحم", medical_notes: null, allergies: "لاكتوز", is_active: true, created_at: now },
   ];
 
-  const procedures: Procedure[] = [
-    { id: "proc-001", clinic_id: CLINIC_ID, name_ar: "فحص عام", name_en: "Checkup", price: 50, duration_minutes: 30, is_active: true },
-    { id: "proc-002", clinic_id: CLINIC_ID, name_ar: "تنظيف أسنان", name_en: "Cleaning", price: 100, duration_minutes: 45, is_active: true },
-    { id: "proc-003", clinic_id: CLINIC_ID, name_ar: "حشوة", name_en: "Filling", price: 150, duration_minutes: 60, is_active: true },
-    { id: "proc-004", clinic_id: CLINIC_ID, name_ar: "خلع سن", name_en: "Extraction", price: 200, duration_minutes: 45, is_active: true },
-    { id: "proc-005", clinic_id: CLINIC_ID, name_ar: "علاج عصب", name_en: "Root Canal", price: 500, duration_minutes: 90, is_active: true },
-  ];
+  const procedures: Procedure[] = [];
+  const seedClinicProcedures = (clinicId: string, specialty: SpecialtyCode, prefix: string) => {
+    getSpecialty(specialty).procedures.forEach((p, i) => {
+      procedures.push({
+        id: `${prefix}-${i + 1}`,
+        clinic_id: clinicId,
+        name_ar: p.name_ar,
+        name_en: p.name_en,
+        price: p.price,
+        duration_minutes: p.duration_minutes,
+        is_active: true,
+      });
+    });
+  };
+  seedClinicProcedures(CLINIC_ID, "dental", "proc");
+  seedClinicProcedures(CLINIC_COSMETIC, "cosmetic", "proc-cos");
+  seedClinicProcedures(CLINIC_EYES, "ophthalmology", "proc-eye");
+  seedClinicProcedures(CLINIC_ENT, "ent", "proc-ent");
+  seedClinicProcedures(CLINIC_DERM, "dermatology", "proc-derm");
 
   const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
   const tomorrowStr = tomorrow.toISOString().slice(0, 10);
@@ -208,7 +248,7 @@ function createSeedDb() {
 
 export type MockDb = ReturnType<typeof createSeedDb>;
 
-const STORAGE_KEY = "asnany_mock_db_v3";
+const STORAGE_KEY = "asnany_mock_db_v4";
 
 export function loadDb(): MockDb {
   if (typeof window === "undefined") return createSeedDb();

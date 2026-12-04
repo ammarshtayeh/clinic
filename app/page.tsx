@@ -9,7 +9,7 @@ import {
 const FEATURES = [
   { icon: Users, title: "ملفات المرضى", desc: "أرشيف طبي كامل، حساسيات، وتاريخ علاجي" },
   { icon: CalendarCheck, title: "المواعيد والتقويم", desc: "جدولة ذكية مع تذكير وحالات المواعيد" },
-  { icon: Smile, title: "المخطط السني FDI", desc: "مخطط أسنان احترافي بترقيم عالمي" },
+  { icon: Smile, title: "تخصصات متعددة", desc: "أسنان، تجميل، عيون، أنف وأذن، وجلدية" },
   { icon: Pill, title: "الوصفات الطبية", desc: "إصدار وطباعة الوصفات بضغطة زر" },
   { icon: FileText, title: "الفواتير والمدفوعات", desc: "فوترة دقيقة وتتبع المستحقات" },
   { icon: BarChart3, title: "تقارير وتحليلات", desc: "لوحات أداء ورؤى مالية فورية" },
@@ -69,8 +69,8 @@ export default function HomePage() {
               <h2 className="text-2xl font-black text-white">{BRAND.clinicPortal.title}</h2>
               <p className="mt-2 text-sm text-slate-400">{BRAND.clinicPortal.subtitle}</p>
               <ul className="mt-6 space-y-2 text-sm text-slate-300">
-                <li>• المرضى والمواعيد والمخطط السني</li>
-                <li>• الفواتير والتقارير</li>
+                <li>• واجهة حسب تخصص العيادة</li>
+                <li>• مرضى ومواعيد وفواتير وتقارير</li>
                 <li>• للطبيب والاستقبال والمحاسبة</li>
               </ul>
               <span className="mt-8 inline-flex items-center gap-2 text-sm font-bold text-cyan-400">
@@ -93,9 +93,9 @@ export default function HomePage() {
               <h2 className="text-2xl font-black text-white">{BRAND.adminPortal.title}</h2>
               <p className="mt-2 text-sm text-slate-400">{BRAND.adminPortal.subtitle}</p>
               <ul className="mt-6 space-y-2 text-sm text-slate-300">
-                <li>• إدارة جميع العيادات</li>
-                <li>• تفعيل وإيقاف الاشتراكات</li>
-                <li>• Super Admin فقط</li>
+                <li>• إنشاء أطباء حسب التخصص</li>
+                <li>• بيع المقاعد والاشتراكات</li>
+                <li>• مدير نظام مستقل فقط</li>
               </ul>
               <span className="mt-8 inline-flex items-center gap-2 text-sm font-bold text-amber-400">
                 دخول المنصة

@@ -109,9 +109,13 @@ export function ClinicLoginForm() {
 
               {isMockMode() && (
                 <div className="rounded-2xl border border-cyan-100 bg-cyan-50/50 p-4 text-xs text-cyan-900">
-                  <p className="mb-2 font-black">حسابات تجريبية:</p>
-                  <p dir="ltr"><strong>مالك:</strong> {MOCK_ACCOUNTS.owner.email} / {MOCK_ACCOUNTS.owner.password}</p>
-                  <p dir="ltr" className="mt-1"><strong>طبيب:</strong> {MOCK_ACCOUNTS.doctor.email} / {MOCK_ACCOUNTS.doctor.password}</p>
+                  <p className="mb-2 font-black">حسابات تجريبية حسب التخصص:</p>
+                  <p dir="ltr"><strong>أسنان:</strong> {MOCK_ACCOUNTS.owner.email}</p>
+                  <p dir="ltr" className="mt-1"><strong>تجميل:</strong> {MOCK_ACCOUNTS.cosmetic.email}</p>
+                  <p dir="ltr" className="mt-1"><strong>عيون:</strong> {MOCK_ACCOUNTS.eyes.email}</p>
+                  <p dir="ltr" className="mt-1"><strong>أ.أ.ح:</strong> {MOCK_ACCOUNTS.ent.email}</p>
+                  <p dir="ltr" className="mt-1"><strong>جلدية:</strong> {MOCK_ACCOUNTS.derm.email}</p>
+                  <p className="mt-2 text-[10px] text-cyan-700/80">كلمة المرور للجميع: {MOCK_ACCOUNTS.owner.password}</p>
                 </div>
               )}
             </form>

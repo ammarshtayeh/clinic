@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import {
   Users, Calendar, Stethoscope, UserPlus, CalendarPlus, Receipt,
-  Pill, AlertTriangle, TrendingUp, Wallet,
+  Pill, AlertTriangle, TrendingUp, Wallet, Smile,
 } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { useClinic } from "@/lib/hooks/use-clinic";
@@ -17,6 +17,7 @@ import { canAccess } from "@/lib/permissions";
 import {
   APPOINTMENT_STATUS_LABELS, type AppointmentStatus, type Invoice,
 } from "@/lib/types/database";
+import { getSpecialty } from "@/lib/specialties/registry";
 
 const STATUS_COLORS: Record<string, string> = {
   scheduled: "#94a3b8", confirmed: "#0ea5e9", checked_in: "#8b5cf6",
@@ -36,6 +37,7 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const supabase = createClient();
   const role = membership?.role;
+  const spec = getSpecialty(clinic?.specialty);
 
   useEffect(() => {
     if (clinicLoading) return;
@@ -106,16 +108,27 @@ export default function DashboardPage() {
   return (
     <div>
       <PageHeader
-        title={`أهلاً، ${profile?.full_name ?? "دكتور"} 👋`}
-        description={`${clinic?.name ?? "عيادتك"} — نظرة عامة على نشاط اليوم`}
+        title={`أهلاً، ${profile?.full_name ?? "دكتور"}`}
+        description={`${clinic?.name ?? "عيادتك"} · ${spec.label_ar} — نظرة عامة على نشاط اليوم`}
+        badge={
+          <span
+            className="rounded-full px-3 py-1 text-xs font-black"
+            style={{ background: spec.theme.badgeBg, color: spec.theme.badgeText }}
+          >
+            {spec.short_ar}
+          </span>
+        }
       />
 
-      <div className="mb-8 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4">
+      <div className="mb-8 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
         {canAccess(role, "patients") && (
-          <QuickAction href="/patients/new" label="مريض جديد" icon={<UserPlus size={20} />} color="linear-gradient(135deg,#06b6d4,#0891b2)" />
+          <QuickAction href="/patients/new" label="مريض جديد" icon={<UserPlus size={20} />} color={`linear-gradient(135deg,${spec.theme.accentLight},${spec.theme.accentDark})`} />
         )}
         {canAccess(role, "appointments") && (
           <QuickAction href="/appointments/new" label="موعد جديد" icon={<CalendarPlus size={20} />} color="linear-gradient(135deg,#8b5cf6,#6d28d9)" />
+        )}
+        {canAccess(role, "clinical_chart") && (
+          <QuickAction href="/clinical-chart" label={spec.chartLabel} icon={<Smile size={20} />} color={`linear-gradient(135deg,${spec.theme.accentLight},${spec.theme.accent})`} />
         )}
         {canAccess(role, "prescriptions") && (
           <QuickAction href="/prescriptions" label="وصفة طبية" icon={<Pill size={20} />} color="linear-gradient(135deg,#10b981,#059669)" />
@@ -131,7 +144,7 @@ export default function DashboardPage() {
         </div>
       ) : (
         <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          <StatCard label="إجمالي المرضى" value={stats.patients} icon={<Users size={22} />} glow="#06b6d4" />
+          <StatCard label="إجمالي المرضى" value={stats.patients} icon={<Users size={22} />} glow={spec.theme.glow} />
           <StatCard label="مواعيد اليوم" value={stats.todayAppointments} icon={<Calendar size={22} />} glow="#8b5cf6" />
           <StatCard label="علاجات مخططة" value={stats.treatments} icon={<Stethoscope size={22} />} glow="#f59e0b" />
           <StatCard label="إيرادات الشهر" value={`${stats.revenue} ₪`} icon={<Wallet size={22} />} glow="#10b981" />

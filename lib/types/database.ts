@@ -6,6 +6,7 @@ export type PaymentMethod = "cash" | "card" | "transfer" | "insurance" | "other"
 export type ToothCondition = "healthy" | "cavity" | "filling" | "crown" | "root_canal" | "extraction" | "implant" | "missing" | "other";
 export type PlanTier = "trial" | "basic" | "pro" | "enterprise";
 export type SubscriptionStatus = "active" | "trialing" | "past_due" | "suspended" | "cancelled";
+export type SpecialtyCode = "dental" | "cosmetic" | "ophthalmology" | "ent" | "dermatology";
 
 export interface Profile {
   id: string;
@@ -39,6 +40,7 @@ export interface Clinic {
   last_active_at: string | null;
   seats_total: number;
   seats_used: number;
+  specialty: SpecialtyCode;
 }
 
 export interface ClinicMember {
