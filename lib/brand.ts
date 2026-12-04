@@ -5,6 +5,7 @@ export const BRAND = {
   domain: "nexclin.ps",
   mark: "N",
   logo: "/nexclin-logo.png",
+  markLogo: "/nexclin-mark.png",
   /** Official Arabic tagline from brand mark */
   tagline: "كل عيادتك .. بنظام واحد",
   taglineEn: "Your whole clinic .. in one system",
@@ -14,7 +15,7 @@ export const BRAND = {
     teal: "#00C2CB",
     tealBright: "#2DE0EA",
     tealDeep: "#0A7A84",
-    navy: "#082E47",
+    navy: "#0B3D56",
     ink: "#050B12",
     mist: "#A8DDE3",
   },

@@ -15,7 +15,12 @@ import { useClinic } from "@/lib/hooks/use-clinic";
 import { canAccess, type Permission } from "@/lib/permissions";
 import { BRAND } from "@/lib/brand";
 import { NexclinLogo } from "@/components/brand/nexclin-logo";
-import { getSpecialty, specialtyPrimaryHref, type SpecialtyModule } from "@/lib/specialties/registry";
+import {
+  getSpecialty,
+  specialtyHasModule,
+  specialtyPrimaryHref,
+  type SpecialtyModule,
+} from "@/lib/specialties/registry";
 import { useLocale } from "@/lib/i18n/locale";
 import type { Messages } from "@/lib/i18n/messages";
 import type { LucideIcon } from "lucide-react";
@@ -157,15 +162,18 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
 
       <nav className="flex-1 space-y-6 overflow-y-auto p-4">
         {navGroups.map((group) => {
-          const visibleItems = group.items.filter((item) => canAccess(role, item.permission));
+          const visibleItems = group.items.filter(
+            (item) => canAccess(role, item.permission) && specialtyHasModule(specialty, item.module),
+          );
           if (visibleItems.length === 0) return null;
           return (
             <div key={group.title}>
               <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-widest text-slate-600">{group.title}</p>
               <div className="space-y-0.5">
                 {visibleItems.map(({ href, label, icon: Icon }) => {
-                  const active = pathname === href || (href !== "/dashboard" && pathname.startsWith(href + "/"))
-                    || (href === "/clinical-chart" && pathname.startsWith("/dental-chart"));
+                  const active =
+                    pathname === href
+                    || (href !== "/dashboard" && pathname.startsWith(href + "/"));
                   return (
                     <Link
                       key={href}

@@ -2,9 +2,10 @@
 
 import { useEffect, useMemo, useState, Suspense } from "react";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { useClinic } from "@/lib/hooks/use-clinic";
+import { isDentalSpecialty } from "@/lib/specialties/registry";
 import { PageHeader, Card } from "@/components/ui/card";
 import { Select } from "@/components/ui/input";
 import { DentalChart, type ToothUpdatePayload } from "@/components/dental/dental-chart";
@@ -16,6 +17,7 @@ import { useLocale } from "@/lib/i18n/locale";
 function DentalChartPageContent() {
   const { t } = useLocale();
   const { clinic, loading: clinicLoading } = useClinic();
+  const router = useRouter();
   const searchParams = useSearchParams();
   const supabase = createClient();
   const [patients, setPatients] = useState<Patient[]>([]);
@@ -23,6 +25,7 @@ function DentalChartPageContent() {
   const [records, setRecords] = useState<ToothRecord[]>([]);
   const [treatments, setTreatments] = useState<Treatment[]>([]);
   const [loading, setLoading] = useState(false);
+  const dentalOnly = isDentalSpecialty(clinic?.specialty);
 
   const selectedPatientData = useMemo(
     () => patients.find((p) => p.id === selectedPatient),
@@ -31,6 +34,14 @@ function DentalChartPageContent() {
 
   useEffect(() => {
     if (clinicLoading || !clinic) return;
+    if (!isDentalSpecialty(clinic.specialty)) {
+      const q = selectedPatient ? `?patient=${selectedPatient}` : "";
+      router.replace(`/clinical-chart${q}`);
+    }
+  }, [clinic, clinicLoading, router, selectedPatient]);
+
+  useEffect(() => {
+    if (clinicLoading || !clinic || !isDentalSpecialty(clinic.specialty)) return;
     supabase
       .from("patients")
       .select("id, full_name, file_number, phone, date_of_birth, gender")
@@ -84,6 +95,14 @@ function DentalChartPageContent() {
     }
     await reloadRecords();
   };
+
+  if (clinicLoading || !clinic || !dentalOnly) {
+    return (
+      <div className="flex min-h-[40vh] items-center justify-center">
+        <div className="h-10 w-10 animate-spin rounded-full border-4 border-cyan-200 border-t-cyan-600" />
+      </div>
+    );
+  }
 
   return (
     <div>

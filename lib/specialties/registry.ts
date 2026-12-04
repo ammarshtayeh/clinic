@@ -211,6 +211,10 @@ export function specialtyHasModule(code: SpecialtyCode | string | null | undefin
   return getSpecialty(code).modules.includes(module);
 }
 
+export function isDentalSpecialty(code: SpecialtyCode | string | null | undefined): boolean {
+  return getSpecialty(code).id === "dental";
+}
+
 /** Map specialty modules to existing permission keys */
 export function moduleToPermission(module: SpecialtyModule): Permission {
   return module as Permission;
@@ -218,8 +222,7 @@ export function moduleToPermission(module: SpecialtyModule): Permission {
 
 /** Primary clinical action for specialty welcome / quick-start */
 export function specialtyPrimaryHref(code: SpecialtyCode | string | null | undefined): string {
-  const id = getSpecialty(code).id;
-  if (id === "dental") return "/dental-chart";
+  if (isDentalSpecialty(code)) return "/dental-chart";
   return "/clinical-chart";
 }
 

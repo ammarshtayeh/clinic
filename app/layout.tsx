@@ -26,8 +26,11 @@ export const metadata: Metadata = {
     images: [BRAND.logo],
   },
   icons: {
-    icon: BRAND.logo,
-    apple: BRAND.logo,
+    icon: [
+      { url: "/nexclin-favicon.png", type: "image/png", sizes: "256x256" },
+      { url: "/nexclin-mark.png", type: "image/png" },
+    ],
+    apple: [{ url: "/apple-icon.png", type: "image/png" }],
   },
 };
 

@@ -157,10 +157,17 @@ function createSeedDb() {
     { id: "patient-002", clinic_id: CLINIC_ID, file_number: "0002", full_name: "سارة خالد", phone: "0599222222", email: null, date_of_birth: "1985-08-20", gender: "female", address: "نابلس", medical_notes: "ضغط دم", allergies: null, is_active: true, created_at: now },
     { id: "patient-003", clinic_id: CLINIC_ID, file_number: "0003", full_name: "يوسف محمود", phone: "0599333333", email: null, date_of_birth: "2000-01-10", gender: "male", address: "الخليل", medical_notes: null, allergies: null, is_active: true, created_at: now },
     { id: "patient-004", clinic_id: CLINIC_ID, file_number: "0004", full_name: "ليلى عمر", phone: "0599444444", email: null, date_of_birth: "1995-12-03", gender: "female", address: "بيت لحم", medical_notes: null, allergies: "لاكتوز", is_active: true, created_at: now },
+    { id: "patient-005", clinic_id: CLINIC_ID, file_number: "0005", full_name: "كريم نبيل", phone: "0599555555", email: null, date_of_birth: "1979-04-22", gender: "male", address: "البيرة", medical_notes: "سكري نوع 2", allergies: null, is_active: true, created_at: now },
+    { id: "patient-006", clinic_id: CLINIC_ID, file_number: "0006", full_name: "دانا جبر", phone: "0599666666", email: null, date_of_birth: "1998-09-14", gender: "female", address: "رام الله", medical_notes: null, allergies: null, is_active: true, created_at: now },
+    { id: "patient-007", clinic_id: CLINIC_ID, file_number: "0007", full_name: "هاني قاسم", phone: "0599777777", email: null, date_of_birth: "1987-02-01", gender: "male", address: "بيتونيا", medical_notes: null, allergies: "أسبرين", is_active: true, created_at: now },
+    { id: "patient-008", clinic_id: CLINIC_ID, file_number: "0008", full_name: "ميساء عودة", phone: "0599888888", email: null, date_of_birth: "1993-11-28", gender: "female", address: "نابلس", medical_notes: "حامل — الثلث الثاني", allergies: null, is_active: true, created_at: now },
     // Cosmetic
     { id: "patient-cos-001", clinic_id: CLINIC_COSMETIC, file_number: "C001", full_name: "ريم نضال", phone: "0599100100", email: null, date_of_birth: "1992-03-12", gender: "female", address: "رام الله", medical_notes: null, allergies: null, is_active: true, created_at: now },
     { id: "patient-cos-002", clinic_id: CLINIC_COSMETIC, file_number: "C002", full_name: "هدى سامي", phone: "0599100200", email: null, date_of_birth: "1988-07-22", gender: "female", address: "البيرة", medical_notes: null, allergies: "لاتكس", is_active: true, created_at: now },
     { id: "patient-cos-003", clinic_id: CLINIC_COSMETIC, file_number: "C003", full_name: "نور فؤاد", phone: "0599100300", email: null, date_of_birth: "1996-11-05", gender: "female", address: "نابلس", medical_notes: null, allergies: null, is_active: true, created_at: now },
+    { id: "patient-cos-004", clinic_id: CLINIC_COSMETIC, file_number: "C004", full_name: "لانا خضر", phone: "0599100400", email: null, date_of_birth: "1990-01-19", gender: "female", address: "القدس", medical_notes: "كلف خفيف", allergies: null, is_active: true, created_at: now },
+    { id: "patient-cos-005", clinic_id: CLINIC_COSMETIC, file_number: "C005", full_name: "سمر زيدان", phone: "0599100500", email: null, date_of_birth: "1985-06-30", gender: "female", address: "رام الله", medical_notes: null, allergies: null, is_active: true, created_at: now },
+    { id: "patient-cos-006", clinic_id: CLINIC_COSMETIC, file_number: "C006", full_name: "تالا منصور", phone: "0599100600", email: null, date_of_birth: "1999-08-08", gender: "female", address: "بيت لحم", medical_notes: null, allergies: null, is_active: true, created_at: now },
     // Ophthalmology
     { id: "patient-eye-001", clinic_id: CLINIC_EYES, file_number: "E001", full_name: "خالد عودة", phone: "0599200100", email: null, date_of_birth: "1978-01-18", gender: "male", address: "نابلس", medical_notes: "سكري", allergies: null, is_active: true, created_at: now },
     { id: "patient-eye-002", clinic_id: CLINIC_EYES, file_number: "E002", full_name: "منى راضي", phone: "0599200200", email: null, date_of_birth: "1991-09-30", gender: "female", address: "جنين", medical_notes: null, allergies: null, is_active: true, created_at: now },
@@ -197,12 +204,24 @@ function createSeedDb() {
   const tomorrow = new Date(); tomorrow.setDate(tomorrow.getDate() + 1);
   const tomorrowStr = tomorrow.toISOString().slice(0, 10);
 
+  const yesterday = new Date(); yesterday.setDate(yesterday.getDate() - 1);
+  const yesterdayStr = yesterday.toISOString().slice(0, 10);
+
   const appointments: Appointment[] = [
-    { id: "apt-001", clinic_id: CLINIC_ID, patient_id: "patient-001", doctor_id: DOCTOR_ID, appointment_date: today, start_time: "09:00:00", end_time: "09:30:00", status: "confirmed", notes: null },
-    { id: "apt-002", clinic_id: CLINIC_ID, patient_id: "patient-002", doctor_id: DOCTOR_ID, appointment_date: today, start_time: "10:00:00", end_time: "10:45:00", status: "scheduled", notes: "تنظيف" },
-    { id: "apt-003", clinic_id: CLINIC_ID, patient_id: "patient-003", doctor_id: DOCTOR_ID, appointment_date: tomorrowStr, start_time: "11:00:00", end_time: null, status: "scheduled", notes: null },
-    { id: "apt-cos-001", clinic_id: CLINIC_COSMETIC, patient_id: "patient-cos-001", doctor_id: COSMETIC_OWNER_ID, appointment_date: today, start_time: "11:00:00", end_time: "11:45:00", status: "confirmed", notes: "بوتوكس جبهة" },
-    { id: "apt-cos-002", clinic_id: CLINIC_COSMETIC, patient_id: "patient-cos-002", doctor_id: COSMETIC_OWNER_ID, appointment_date: tomorrowStr, start_time: "14:00:00", end_time: "15:00:00", status: "scheduled", notes: "فيلر شفاه" },
+    { id: "apt-001", clinic_id: CLINIC_ID, patient_id: "patient-001", doctor_id: DOCTOR_ID, appointment_date: today, start_time: "09:00:00", end_time: "09:30:00", status: "in_progress", notes: "متابعة حشوة" },
+    { id: "apt-002", clinic_id: CLINIC_ID, patient_id: "patient-002", doctor_id: DOCTOR_ID, appointment_date: today, start_time: "09:45:00", end_time: "10:30:00", status: "checked_in", notes: "علاج عصب — جلسة 2" },
+    { id: "apt-003", clinic_id: CLINIC_ID, patient_id: "patient-005", doctor_id: DOCTOR_ID, appointment_date: today, start_time: "10:45:00", end_time: "11:15:00", status: "confirmed", notes: "فحص عام" },
+    { id: "apt-004", clinic_id: CLINIC_ID, patient_id: "patient-006", doctor_id: DOCTOR_ID, appointment_date: today, start_time: "11:30:00", end_time: "12:15:00", status: "confirmed", notes: "تنظيف" },
+    { id: "apt-005", clinic_id: CLINIC_ID, patient_id: "patient-007", doctor_id: OWNER_ID, appointment_date: today, start_time: "13:00:00", end_time: "13:45:00", status: "scheduled", notes: "خلع" },
+    { id: "apt-006", clinic_id: CLINIC_ID, patient_id: "patient-003", doctor_id: DOCTOR_ID, appointment_date: tomorrowStr, start_time: "09:00:00", end_time: "09:40:00", status: "scheduled", notes: null },
+    { id: "apt-007", clinic_id: CLINIC_ID, patient_id: "patient-008", doctor_id: DOCTOR_ID, appointment_date: tomorrowStr, start_time: "10:00:00", end_time: "10:30:00", status: "scheduled", notes: "استشارة حمل" },
+    { id: "apt-008", clinic_id: CLINIC_ID, patient_id: "patient-004", doctor_id: OWNER_ID, appointment_date: yesterdayStr, start_time: "11:00:00", end_time: "11:45:00", status: "completed", notes: "حشوة" },
+    { id: "apt-cos-001", clinic_id: CLINIC_COSMETIC, patient_id: "patient-cos-001", doctor_id: COSMETIC_OWNER_ID, appointment_date: today, start_time: "10:00:00", end_time: "10:45:00", status: "in_progress", notes: "بوتوكس جبهة" },
+    { id: "apt-cos-002", clinic_id: CLINIC_COSMETIC, patient_id: "patient-cos-002", doctor_id: COSMETIC_OWNER_ID, appointment_date: today, start_time: "11:00:00", end_time: "12:00:00", status: "checked_in", notes: "فيلر شفاه" },
+    { id: "apt-cos-003", clinic_id: CLINIC_COSMETIC, patient_id: "patient-cos-004", doctor_id: COSMETIC_OWNER_ID, appointment_date: today, start_time: "12:30:00", end_time: "13:15:00", status: "confirmed", notes: "ليزر تصبغات" },
+    { id: "apt-cos-004", clinic_id: CLINIC_COSMETIC, patient_id: "patient-cos-005", doctor_id: COSMETIC_OWNER_ID, appointment_date: today, start_time: "14:00:00", end_time: "14:40:00", status: "scheduled", notes: "تقشير" },
+    { id: "apt-cos-005", clinic_id: CLINIC_COSMETIC, patient_id: "patient-cos-003", doctor_id: COSMETIC_OWNER_ID, appointment_date: tomorrowStr, start_time: "11:00:00", end_time: "12:00:00", status: "scheduled", notes: "سكين بوستر" },
+    { id: "apt-cos-006", clinic_id: CLINIC_COSMETIC, patient_id: "patient-cos-006", doctor_id: COSMETIC_OWNER_ID, appointment_date: yesterdayStr, start_time: "15:00:00", end_time: "15:45:00", status: "completed", notes: "بوتوكس" },
     { id: "apt-eye-001", clinic_id: CLINIC_EYES, patient_id: "patient-eye-001", doctor_id: EYES_OWNER_ID, appointment_date: today, start_time: "09:30:00", end_time: "10:10:00", status: "confirmed", notes: "فحص نظر شامل" },
     { id: "apt-eye-002", clinic_id: CLINIC_EYES, patient_id: "patient-eye-002", doctor_id: EYES_OWNER_ID, appointment_date: tomorrowStr, start_time: "12:00:00", end_time: null, status: "scheduled", notes: "IOP" },
     { id: "apt-ent-001", clinic_id: CLINIC_ENT, patient_id: "patient-ent-001", doctor_id: ENT_OWNER_ID, appointment_date: today, start_time: "10:00:00", end_time: "10:25:00", status: "checked_in", notes: "غسيل أذن" },
@@ -212,22 +231,45 @@ function createSeedDb() {
 
   const treatments: Treatment[] = [
     { id: "treat-001", clinic_id: CLINIC_ID, patient_id: "patient-001", procedure_id: "proc-003", doctor_id: DOCTOR_ID, appointment_id: null, tooth_number: 16, description: null, status: "completed", treatment_date: "2026-06-01", cost: 150, notes: null },
-    { id: "treat-002", clinic_id: CLINIC_ID, patient_id: "patient-002", procedure_id: "proc-005", doctor_id: DOCTOR_ID, appointment_id: null, tooth_number: 26, description: null, status: "planned", treatment_date: today, cost: 500, notes: "جلسة أولى" },
+    { id: "treat-002", clinic_id: CLINIC_ID, patient_id: "patient-002", procedure_id: "proc-005", doctor_id: DOCTOR_ID, appointment_id: null, tooth_number: 26, description: null, status: "in_progress", treatment_date: today, cost: 500, notes: "جلسة ثانية" },
+    { id: "treat-003", clinic_id: CLINIC_ID, patient_id: "patient-004", procedure_id: "proc-003", doctor_id: OWNER_ID, appointment_id: "apt-008", tooth_number: 25, description: null, status: "completed", treatment_date: yesterdayStr, cost: 150, notes: null },
+    { id: "treat-004", clinic_id: CLINIC_ID, patient_id: "patient-005", procedure_id: "proc-001", doctor_id: DOCTOR_ID, appointment_id: null, tooth_number: null, description: "فحص دوري", status: "planned", treatment_date: today, cost: 50, notes: null },
+    { id: "treat-005", clinic_id: CLINIC_ID, patient_id: "patient-007", procedure_id: "proc-004", doctor_id: OWNER_ID, appointment_id: null, tooth_number: 48, description: null, status: "planned", treatment_date: today, cost: 200, notes: "ضرس عقل" },
+    { id: "treat-cos-001", clinic_id: CLINIC_COSMETIC, patient_id: "patient-cos-001", procedure_id: "proc-cos-002", doctor_id: COSMETIC_OWNER_ID, appointment_id: "apt-cos-001", tooth_number: null, description: "بوتوكس جبهة 20 وحدة", status: "in_progress", treatment_date: today, cost: 450, notes: null },
+    { id: "treat-cos-002", clinic_id: CLINIC_COSMETIC, patient_id: "patient-cos-002", procedure_id: "proc-cos-003", doctor_id: COSMETIC_OWNER_ID, appointment_id: "apt-cos-002", tooth_number: null, description: "فيلر شفاه 1 مل", status: "planned", treatment_date: today, cost: 600, notes: null },
+    { id: "treat-cos-003", clinic_id: CLINIC_COSMETIC, patient_id: "patient-cos-004", procedure_id: "proc-cos-004", doctor_id: COSMETIC_OWNER_ID, appointment_id: null, tooth_number: null, description: "ليزر تصبغات — جلسة 2/4", status: "planned", treatment_date: today, cost: 350, notes: null },
+    { id: "treat-cos-004", clinic_id: CLINIC_COSMETIC, patient_id: "patient-cos-006", procedure_id: "proc-cos-002", doctor_id: COSMETIC_OWNER_ID, appointment_id: "apt-cos-006", tooth_number: null, description: "بوتوكس حول العين", status: "completed", treatment_date: yesterdayStr, cost: 450, notes: null },
   ];
 
   const invoices: Invoice[] = [
     { id: "inv-001", clinic_id: CLINIC_ID, patient_id: "patient-001", invoice_number: "2026-0001", subtotal: 150, discount: 0, total: 150, paid_amount: 150, status: "paid", notes: null, issued_at: now, created_at: now },
     { id: "inv-002", clinic_id: CLINIC_ID, patient_id: "patient-002", invoice_number: "2026-0002", subtotal: 500, discount: 50, total: 450, paid_amount: 200, status: "partial", notes: null, issued_at: now, created_at: now },
+    { id: "inv-003", clinic_id: CLINIC_ID, patient_id: "patient-004", invoice_number: "2026-0003", subtotal: 150, discount: 0, total: 150, paid_amount: 150, status: "paid", notes: null, issued_at: now, created_at: now },
+    { id: "inv-004", clinic_id: CLINIC_ID, patient_id: "patient-007", invoice_number: "2026-0004", subtotal: 200, discount: 0, total: 200, paid_amount: 0, status: "issued", notes: "خلع مخطط", issued_at: now, created_at: now },
+    { id: "inv-cos-001", clinic_id: CLINIC_COSMETIC, patient_id: "patient-cos-001", invoice_number: "C-2026-0001", subtotal: 450, discount: 0, total: 450, paid_amount: 450, status: "paid", notes: null, issued_at: now, created_at: now },
+    { id: "inv-cos-002", clinic_id: CLINIC_COSMETIC, patient_id: "patient-cos-002", invoice_number: "C-2026-0002", subtotal: 600, discount: 50, total: 550, paid_amount: 250, status: "partial", notes: null, issued_at: now, created_at: now },
+    { id: "inv-cos-003", clinic_id: CLINIC_COSMETIC, patient_id: "patient-cos-006", invoice_number: "C-2026-0003", subtotal: 450, discount: 0, total: 450, paid_amount: 450, status: "paid", notes: null, issued_at: now, created_at: now },
+    { id: "inv-cos-004", clinic_id: CLINIC_COSMETIC, patient_id: "patient-cos-004", invoice_number: "C-2026-0004", subtotal: 350, discount: 0, total: 350, paid_amount: 0, status: "issued", notes: null, issued_at: now, created_at: now },
   ];
 
   const invoice_items: InvoiceItem[] = [
     { id: "item-001", invoice_id: "inv-001", description: "حشوة سن 16", quantity: 1, unit_price: 150, total: 150 },
     { id: "item-002", invoice_id: "inv-002", description: "علاج عصب", quantity: 1, unit_price: 500, total: 500 },
+    { id: "item-003", invoice_id: "inv-003", description: "حشوة سن 25", quantity: 1, unit_price: 150, total: 150 },
+    { id: "item-004", invoice_id: "inv-004", description: "خلع ضرس عقل", quantity: 1, unit_price: 200, total: 200 },
+    { id: "item-cos-001", invoice_id: "inv-cos-001", description: "بوتوكس جبهة", quantity: 1, unit_price: 450, total: 450 },
+    { id: "item-cos-002", invoice_id: "inv-cos-002", description: "فيلر شفاه", quantity: 1, unit_price: 600, total: 600 },
+    { id: "item-cos-003", invoice_id: "inv-cos-003", description: "بوتوكس حول العين", quantity: 1, unit_price: 450, total: 450 },
+    { id: "item-cos-004", invoice_id: "inv-cos-004", description: "جلسة ليزر تصبغات", quantity: 1, unit_price: 350, total: 350 },
   ];
 
   const payments: Payment[] = [
     { id: "pay-001", invoice_id: "inv-001", amount: 150, method: "cash", reference: null, paid_at: now },
     { id: "pay-002", invoice_id: "inv-002", amount: 200, method: "card", reference: null, paid_at: now },
+    { id: "pay-003", invoice_id: "inv-003", amount: 150, method: "cash", reference: null, paid_at: now },
+    { id: "pay-cos-001", invoice_id: "inv-cos-001", amount: 450, method: "card", reference: null, paid_at: now },
+    { id: "pay-cos-002", invoice_id: "inv-cos-002", amount: 250, method: "cash", reference: null, paid_at: now },
+    { id: "pay-cos-003", invoice_id: "inv-cos-003", amount: 450, method: "card", reference: null, paid_at: now },
   ];
 
   const tooth_records: ToothRecord[] = [
@@ -236,8 +278,12 @@ function createSeedDb() {
     { id: "tooth-003", clinic_id: CLINIC_ID, patient_id: "patient-001", tooth_number: 36, condition: "cavity", surfaces: "O,D", notes: "تسوس سطح إطباقي", recorded_at: now },
     { id: "tooth-004", clinic_id: CLINIC_ID, patient_id: "patient-001", tooth_number: 46, condition: "root_canal", surfaces: null, notes: "علاج عصب — جلسة 2", recorded_at: now },
     { id: "tooth-005", clinic_id: CLINIC_ID, patient_id: "patient-001", tooth_number: 11, condition: "crown", surfaces: null, notes: "تاج زيركون", recorded_at: now },
-    { id: "tooth-006", clinic_id: CLINIC_ID, patient_id: "patient-002", tooth_number: 26, condition: "root_canal", surfaces: "O", notes: "جلسة أولى", recorded_at: now },
+    { id: "tooth-006", clinic_id: CLINIC_ID, patient_id: "patient-002", tooth_number: 26, condition: "root_canal", surfaces: "O", notes: "جلسة ثانية", recorded_at: now },
     { id: "tooth-007", clinic_id: CLINIC_ID, patient_id: "patient-002", tooth_number: 38, condition: "missing", surfaces: null, notes: "مخلوع سابقاً", recorded_at: now },
+    { id: "tooth-008", clinic_id: CLINIC_ID, patient_id: "patient-004", tooth_number: 25, condition: "filling", surfaces: "O", notes: "حشوة أمس", recorded_at: now },
+    { id: "tooth-009", clinic_id: CLINIC_ID, patient_id: "patient-007", tooth_number: 48, condition: "cavity", surfaces: "O,D,B", notes: "ضرس عقل — مرشح للخلع", recorded_at: now },
+    { id: "tooth-010", clinic_id: CLINIC_ID, patient_id: "patient-005", tooth_number: 14, condition: "filling", surfaces: "M", notes: null, recorded_at: now },
+    { id: "tooth-011", clinic_id: CLINIC_ID, patient_id: "patient-005", tooth_number: 24, condition: "crown", surfaces: null, notes: "تاج قديم", recorded_at: now },
   ];
 
   const prescriptions: Prescription[] = [
@@ -259,12 +305,42 @@ function createSeedDb() {
     },
   ];
 
+  const nextWeek = new Date(); nextWeek.setDate(nextWeek.getDate() + 14);
+  const nextWeekStr = nextWeek.toISOString().slice(0, 10);
+
   const clinical_records = [
     {
       id: "cr-cos-001", clinic_id: CLINIC_COSMETIC, patient_id: "patient-cos-001", doctor_id: COSMETIC_OWNER_ID,
       kind: "cosmetic_plan", exam_date: today,
-      data: { zones: ["forehead", "glabella"], items: [{ id: "1", zone: "forehead", procedure: "botox", product: "Botox", amount: "20u", notes: "" }], before_notes: "", after_notes: "", next_session: "", diagnosis: "خطوط تعبيرية", plan: "بوتوكس جبهة" },
+      data: {
+        procedure: "botox", treatment_area: "الجبهة · بين الحاجبين", device_product: "Botox Allergan",
+        session_number: "1", skin_concerns: ["wrinkles"], freeform_notes: "20 وحدة جبهة + 8 وحدات غلابيلا",
+        before_notes: "خطوط أفقية واضحة عند الرفع", after_notes: "", next_session: nextWeekStr,
+        diagnosis: "خطوط تعبيرية", plan: "بوتوكس جبهة", sites: [], drawing_paths: "", marked_regions: [],
+      },
       notes: "بوتوكس جبهة", created_at: now, updated_at: now,
+    },
+    {
+      id: "cr-cos-002", clinic_id: CLINIC_COSMETIC, patient_id: "patient-cos-002", doctor_id: COSMETIC_OWNER_ID,
+      kind: "cosmetic_plan", exam_date: today,
+      data: {
+        procedure: "filler", treatment_area: "الشفاه", device_product: "Juvederm Volbella",
+        session_number: "2", skin_concerns: [], freeform_notes: "1 مل شفاه — تحسين الحجم والتحديد",
+        before_notes: "حجم خفيف", after_notes: "", next_session: "", diagnosis: "نقص حجم الشفاه",
+        plan: "فيلر شفاه", sites: [], drawing_paths: "", marked_regions: [],
+      },
+      notes: "فيلر شفاه", created_at: now, updated_at: now,
+    },
+    {
+      id: "cr-cos-003", clinic_id: CLINIC_COSMETIC, patient_id: "patient-cos-004", doctor_id: COSMETIC_OWNER_ID,
+      kind: "cosmetic_plan", exam_date: yesterdayStr,
+      data: {
+        procedure: "laser", treatment_area: "الخدين · الجبهة", device_product: "PicoSure",
+        session_number: "2", skin_concerns: ["pigmentation", "melasma"], freeform_notes: "جلسة ليزر للتصبغات — استجابة جيدة",
+        before_notes: "كلف خفيف على الخدين", after_notes: "احمرار خفيف متوقع", next_session: nextWeekStr,
+        diagnosis: "تصبغات / كلف", plan: "ليزر 4 جلسات", sites: [], drawing_paths: "", marked_regions: [],
+      },
+      notes: "ليزر تصبغات", created_at: now, updated_at: now,
     },
     {
       id: "cr-eye-001", clinic_id: CLINIC_EYES, patient_id: "patient-eye-001", doctor_id: EYES_OWNER_ID,
@@ -291,6 +367,18 @@ function createSeedDb() {
       id: "notif-002", clinic_id: CLINIC_ID, user_id: OWNER_ID, title: "دفعة مستلمة",
       body: "تم استلام 150₪ على فاتورة 2026-0001", type: "payment", read: false, created_at: now,
     },
+    {
+      id: "notif-003", clinic_id: CLINIC_ID, user_id: DOCTOR_ID, title: "مريض بانتظارك",
+      body: "سارة خالد checked-in — علاج عصب", type: "appointment", read: false, created_at: now,
+    },
+    {
+      id: "notif-cos-001", clinic_id: CLINIC_COSMETIC, user_id: COSMETIC_OWNER_ID, title: "جلسة اليوم",
+      body: "ريم نضال — بوتوكس جبهة الآن", type: "appointment", read: false, created_at: now,
+    },
+    {
+      id: "notif-cos-002", clinic_id: CLINIC_COSMETIC, user_id: COSMETIC_OWNER_ID, title: "فاتورة جزئية",
+      body: "هدى سامي دفعت 250 من 550₪", type: "payment", read: false, created_at: now,
+    },
   ];
   const clinic_settings: Record<string, unknown>[] = [
     {
@@ -315,7 +403,7 @@ function createSeedDb() {
 
 export type MockDb = ReturnType<typeof createSeedDb>;
 
-const STORAGE_KEY = "nexclin_mock_db_v8";
+const STORAGE_KEY = "nexclin_mock_db_v9";
 
 export function loadDb(): MockDb {
   if (typeof window === "undefined") return createSeedDb();

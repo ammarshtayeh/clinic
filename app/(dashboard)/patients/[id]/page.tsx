@@ -4,18 +4,39 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
+import { useClinic } from "@/lib/hooks/use-clinic";
+import {
+  getSpecialty,
+  specialtyPrimaryHref,
+} from "@/lib/specialties/registry";
 import { PageHeader, Card } from "@/components/ui/card";
 import { Badge, StatusBadge } from "@/components/ui/status-badge";
 import { Button } from "@/components/ui/button";
 import type { Patient, Appointment, Treatment } from "@/lib/types/database";
-import { Calendar, Stethoscope, Smile } from "lucide-react";
+import { Calendar, Stethoscope, Smile, Sparkles, Eye, Ear, Scan } from "lucide-react";
+import type { LucideIcon } from "lucide-react";
+
+function chartIconFor(specialty: string): LucideIcon {
+  switch (specialty) {
+    case "cosmetic": return Sparkles;
+    case "ophthalmology": return Eye;
+    case "ent": return Ear;
+    case "dermatology": return Scan;
+    default: return Smile;
+  }
+}
 
 export default function PatientDetailPage() {
   const { id } = useParams<{ id: string }>();
+  const { clinic } = useClinic();
   const [patient, setPatient] = useState<Patient | null>(null);
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [treatments, setTreatments] = useState<Treatment[]>([]);
   const supabase = createClient();
+
+  const spec = getSpecialty(clinic?.specialty);
+  const clinicalHref = specialtyPrimaryHref(clinic?.specialty);
+  const ChartIcon = chartIconFor(spec.id);
 
   useEffect(() => {
     if (!id) return;
@@ -37,8 +58,15 @@ export default function PatientDetailPage() {
       <PageHeader title={patient.full_name} description={`ملف #${patient.file_number}`}
         action={
           <div className="flex gap-2">
-            <Link href={`/dental-chart?patient=${patient.id}`}><Button variant="ghost" size="sm"><Smile size={14} className="ml-1 inline" />مخطط سني</Button></Link>
-            <Link href={`/appointments/new?patient=${patient.id}`}><Button size="sm"><Calendar size={14} className="ml-1 inline" />موعد</Button></Link>
+            <Link href={`${clinicalHref}?patient=${patient.id}`}>
+              <Button variant="ghost" size="sm">
+                <ChartIcon size={14} className="ml-1 inline" />
+                {spec.chartLabel}
+              </Button>
+            </Link>
+            <Link href={`/appointments/new?patient=${patient.id}`}>
+              <Button size="sm"><Calendar size={14} className="ml-1 inline" />موعد</Button>
+            </Link>
           </div>
         } />
 

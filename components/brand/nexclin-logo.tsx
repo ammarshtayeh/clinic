@@ -14,7 +14,12 @@ interface NexclinLogoProps {
   priority?: boolean;
   showTagline?: boolean;
   locale?: "ar" | "en";
+  /** Soft plate behind transparent logo so navy wordmark stays readable */
+  plate?: "light" | "none";
 }
+
+const PLATE =
+  "bg-gradient-to-br from-white via-[#f3fbfc] to-[#dff3f5] ring-1 ring-[#00C2CB]/25 shadow-[0_8px_28px_-16px_rgba(0,194,203,0.45)]";
 
 export function NexclinLogo({
   variant = "full",
@@ -23,27 +28,31 @@ export function NexclinLogo({
   priority,
   showTagline = false,
   locale = "ar",
+  plate = "light",
 }: NexclinLogoProps) {
   const tagline = locale === "ar" ? BRAND.tagline : BRAND.taglineEn;
+  const withPlate = plate !== "none";
 
   const mark = (
     <span
       className={clsx(
-        "relative inline-flex shrink-0 overflow-hidden rounded-xl bg-black",
-        variant === "full" && "h-auto w-[min(100%,22rem)] sm:w-[26rem]",
-        variant === "compact" && "h-11 w-11",
-        variant === "wordmark" && "h-12 w-[11.5rem]",
+        "relative inline-flex shrink-0 items-center justify-center overflow-hidden",
+        withPlate && PLATE,
+        withPlate ? "rounded-2xl" : "rounded-xl",
+        variant === "full" && "h-auto w-[min(100%,22rem)] px-3 py-2.5 sm:w-[26rem] sm:px-4 sm:py-3",
+        variant === "compact" && "h-11 w-11 p-1.5",
+        variant === "wordmark" && "h-12 w-[12rem] px-2.5 py-1.5",
         className,
       )}
     >
       {variant === "compact" ? (
         <Image
-          src={BRAND.logo}
+          src={BRAND.markLogo}
           alt={BRAND.name}
           width={88}
           height={88}
           priority={priority}
-          className="h-full w-full object-cover object-left"
+          className="h-full w-full object-contain"
         />
       ) : (
         <Image
@@ -71,7 +80,10 @@ export function NexclinLogo({
   if (href === null) return body;
 
   return (
-    <Link href={href} className={clsx("inline-flex rounded-xl outline-none focus-visible:ring-2", "focus-visible:ring-[#00C2CB]")}>
+    <Link
+      href={href}
+      className={clsx("inline-flex rounded-2xl outline-none focus-visible:ring-2", "focus-visible:ring-[#00C2CB]")}
+    >
       {body}
     </Link>
   );

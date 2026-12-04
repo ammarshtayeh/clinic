@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from "next/navigation";
 import Link from "next/link";
 import { createClient } from "@/lib/supabase/client";
 import { useClinic } from "@/lib/hooks/use-clinic";
-import { getSpecialty, type SpecialtyCode } from "@/lib/specialties/registry";
+import { getSpecialty, isDentalSpecialty, type SpecialtyCode } from "@/lib/specialties/registry";
 import { kindForSpecialty, type ClinicalRecord } from "@/lib/clinical/types";
 import { PageHeader, Card } from "@/components/ui/card";
 import { Select } from "@/components/ui/input";
@@ -35,13 +35,13 @@ function ClinicalChartContent() {
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
-    if (!clinicLoading && specialty === "dental") {
+    if (!clinicLoading && isDentalSpecialty(specialty)) {
       router.replace(`/dental-chart${selectedPatient ? `?patient=${selectedPatient}` : ""}`);
     }
   }, [clinicLoading, specialty, router, selectedPatient]);
 
   useEffect(() => {
-    if (clinicLoading || !clinic || specialty === "dental") return;
+    if (clinicLoading || !clinic || isDentalSpecialty(specialty)) return;
     supabase
       .from("patients")
       .select("id, full_name, file_number, phone, date_of_birth, gender")
@@ -106,7 +106,7 @@ function ClinicalChartContent() {
     await loadRecords(selectedPatient);
   };
 
-  if (clinicLoading || specialty === "dental") {
+  if (clinicLoading || isDentalSpecialty(specialty)) {
     return (
       <div className="flex min-h-[40vh] items-center justify-center">
         <div

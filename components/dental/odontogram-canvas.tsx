@@ -53,18 +53,18 @@ export function OdontogramCanvas({
           {/* Arch guide ellipses */}
           <ellipse
             cx={CX} cy={CY - 28} rx={340} ry={195}
-            fill="none" stroke="#94a3b8" strokeWidth={1.75} strokeDasharray="5 5" opacity={0.85}
+            fill="none" stroke="#64748b" strokeWidth={2} strokeDasharray="5 5" opacity={0.95}
           />
           <ellipse
             cx={CX} cy={CY + 28} rx={340} ry={195}
-            fill="none" stroke="#94a3b8" strokeWidth={1.75} strokeDasharray="5 5" opacity={0.85}
+            fill="none" stroke="#64748b" strokeWidth={2} strokeDasharray="5 5" opacity={0.95}
           />
 
           {/* Quadrant crosshair */}
           <line x1={CX} y1={40} x2={CX} y2={VIEW_H - 40}
-            stroke="#64748b" strokeWidth={1.6} strokeDasharray="5 5" opacity={0.75} />
+            stroke="#475569" strokeWidth={2} strokeDasharray="5 5" opacity={0.9} />
           <line x1={70} y1={CY} x2={VIEW_W - 70} y2={CY}
-            stroke="#64748b" strokeWidth={1.6} strokeDasharray="5 5" opacity={0.75} />
+            stroke="#475569" strokeWidth={2} strokeDasharray="5 5" opacity={0.9} />
           <circle cx={CX} cy={CY} r={5} fill="#64748b" opacity={0.55} />
 
           {/* Quadrant hints */}
