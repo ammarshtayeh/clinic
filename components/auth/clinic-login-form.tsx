@@ -99,8 +99,8 @@ export function ClinicLoginForm() {
           <div className="rounded-[1.75rem] border border-[color:var(--line)] bg-white/95 p-8 shadow-panel backdrop-blur-xl dark:border-slate-700 dark:bg-slate-900/95">
             <div className="mb-6 flex items-start justify-between gap-3">
               <div>
-                <h2 className="font-display text-xl font-bold text-heading">{t.auth.clinicLogin}</h2>
-                <p className="mt-1 text-xs text-muted-brand">{t.auth.loginScenario}</p>
+                <h2 className="nx-title !text-xl">{t.auth.clinicLogin}</h2>
+                <p className="nx-caption mt-1">{t.auth.loginScenario}</p>
               </div>
               <div className="hidden lg:block">
                 <LocaleThemeControls compact />

@@ -34,7 +34,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
               borderTopColor: spec.theme.accent,
             }}
           />
-          <p className="text-sm font-medium text-muted-brand">{t.loading}</p>
+          <p className="nx-label">{t.loading}</p>
         </div>
       </div>
     );

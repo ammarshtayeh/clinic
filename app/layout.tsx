@@ -72,7 +72,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       className={`${fontSans.variable} ${fontDisplay.variable}`}
       suppressHydrationWarning
     >
-      <body className={`${fontSans.className} font-sans antialiased`}>
+      <body className={`${fontSans.className} font-sans`}>
         <AppProviders>{children}</AppProviders>
       </body>
     </html>

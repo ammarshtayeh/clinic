@@ -49,10 +49,10 @@ export function PharmacyShell({ children }: { children: React.ReactNode }) {
                 <Menu size={18} />
               </button>
               <div>
-                <p className="font-display text-lg font-black text-heading">
+                <p className="nx-subtitle !text-lg">
                   {locale === "ar" ? PHARM_BRAND.productNameAr : PHARM_BRAND.productName}
                 </p>
-                <p className="text-xs text-muted-brand">
+                <p className="nx-caption mt-0.5">
                   {name || (locale === "ar" ? PHARM_BRAND.tagline : PHARM_BRAND.taglineEn)}
                 </p>
               </div>

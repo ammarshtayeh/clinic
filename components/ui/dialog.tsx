@@ -42,8 +42,8 @@ export function ConfirmDialog({
         <button onClick={onCancel} className="absolute left-4 top-4 text-slate-400 hover:text-slate-600">
           <X size={20} />
         </button>
-        <h3 className="text-lg font-bold text-slate-900">{title}</h3>
-        {description && <p className="mt-2 text-sm text-slate-500">{description}</p>}
+        <h3 className="nx-subtitle">{title}</h3>
+        {description && <p className="nx-body nx-muted mt-2">{description}</p>}
         <div className="mt-6 flex gap-3">
           <Button variant="ghost" onClick={onCancel} className="flex-1">إلغاء</Button>
           <Button

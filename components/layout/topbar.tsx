@@ -41,21 +41,21 @@ export function Topbar({ onMenuClick }: { onMenuClick: () => void }) {
         <div className="flex items-center gap-3">
           <MobileMenuButton onClick={onMenuClick} />
           <div>
-            <p className="font-display text-lg font-bold text-heading">
+            <p className="nx-subtitle !text-base md:!text-lg">
               {greeting}{profile?.full_name ? `، ${profile.full_name.split(" ")[0]}` : ""}
             </p>
-            <p className="text-xs text-muted-brand">{today}</p>
+            <p className="nx-caption mt-0.5">{today}</p>
           </div>
         </div>
 
         <div className="flex items-center gap-2 sm:gap-3">
           <button
             onClick={() => setSearchOpen(true)}
-            className="hidden items-center gap-2 rounded-xl border border-[color:var(--line)] bg-[var(--bg)] px-4 py-2 text-sm text-muted-brand transition hover:border-[#00C2CB]/50 hover:text-heading sm:flex"
+            className="hidden items-center gap-2 rounded-xl border border-[color:var(--line)] bg-[var(--bg)] px-4 py-2 nx-label transition hover:border-[#00C2CB]/50 hover:text-heading sm:flex"
           >
             <Search size={16} />
             <span>{t.search}</span>
-            <kbd className="rounded-md bg-[var(--step-idle-bg)] px-2 py-0.5 text-[10px] font-bold text-muted-brand">Ctrl+K</kbd>
+            <kbd className="nx-caption rounded-md bg-[var(--step-idle-bg)] px-2 py-0.5">Ctrl+K</kbd>
           </button>
 
           <LocaleThemeControls />
@@ -70,8 +70,8 @@ export function Topbar({ onMenuClick }: { onMenuClick: () => void }) {
 
           <div className="flex items-center gap-3 rounded-xl border border-[color:var(--line)] bg-[var(--bg)] py-1.5 pe-1.5 ps-3 sm:ps-4">
             <div className="hidden text-start sm:block">
-              <p className="text-sm font-bold text-heading">{profile?.full_name}</p>
-              {membership && <p className="text-[10px] font-bold text-[#0A7A84] dark:text-[#7ef0f6]">{roleLabel}</p>}
+              <p className="nx-label text-heading">{profile?.full_name}</p>
+              {membership && <p className="nx-caption !font-bold text-[#0A7A84] dark:!text-[#7ef0f6]">{roleLabel}</p>}
             </div>
             <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-[#2DE0EA] to-[#0A7A84] text-sm font-bold text-[#031016] shadow-[0_8px_20px_-10px_rgba(0,194,203,0.8)]">
               {profile?.full_name?.charAt(0) ?? "?"}

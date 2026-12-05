@@ -11,7 +11,11 @@ export function Card({ children, className, title, action, dark }: {
     <div className={clsx(dark ? "premium-card-dark" : "premium-card", className)}>
       {(title || action) && (
         <div className="mb-5 flex items-center justify-between gap-4">
-          {title && <h2 className={clsx("font-display text-lg font-bold tracking-tight", dark ? "text-white" : "text-heading")}>{title}</h2>}
+          {title && (
+            <h2 className={clsx("nx-subtitle", dark ? "!text-white" : undefined)}>
+              {title}
+            </h2>
+          )}
           {action}
         </div>
       )}
@@ -35,8 +39,8 @@ export function StatCard({ label, value, icon, glow }: {
         {icon}
       </div>
       <div>
-        <p className="text-sm font-medium text-muted-brand">{label}</p>
-        <p className="font-display text-3xl font-bold tracking-tight text-heading">{value}</p>
+        <p className="nx-caption">{label}</p>
+        <p className="nx-title mt-0.5 !text-[1.75rem]">{value}</p>
       </div>
     </div>
   );
@@ -51,12 +55,12 @@ export function EmptyState({ title, description, action, icon }: {
   return (
     <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-[color:var(--line)] bg-[var(--surface)]/60 px-6 py-16 text-center">
       {icon && (
-        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[color:var(--step-idle-bg)] text-muted-brand">
+        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[color:var(--step-idle-bg)] text-[color:var(--muted)]">
           {icon}
         </div>
       )}
-      <p className="font-display text-lg font-bold text-heading">{title}</p>
-      {description && <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted-brand">{description}</p>}
+      <p className="nx-subtitle">{title}</p>
+      {description && <p className="nx-body nx-muted mt-2 max-w-sm">{description}</p>}
       {action && <div className="mt-6">{action}</div>}
     </div>
   );
@@ -73,10 +77,16 @@ export function PageHeader({ title, description, action, badge, dark }: {
     <div className="mb-8 flex flex-wrap items-start justify-between gap-4">
       <div>
         <div className="flex items-center gap-3">
-          <h1 className={clsx("font-display text-2xl font-black tracking-tight md:text-3xl", dark ? "text-white" : "text-heading")}>{title}</h1>
+          <h1 className={clsx("nx-display !text-[1.65rem] md:!text-[1.9rem]", dark ? "!text-white" : undefined)}>
+            {title}
+          </h1>
           {badge}
         </div>
-        {description && <p className={clsx("mt-2 text-sm", dark ? "text-slate-300" : "text-muted-brand")}>{description}</p>}
+        {description && (
+          <p className={clsx("nx-body mt-2", dark ? "!text-slate-200" : "nx-muted")}>
+            {description}
+          </p>
+        )}
       </div>
       {action}
     </div>
@@ -92,12 +102,12 @@ export function QuickAction({ href, label, icon, color }: {
   return (
     <a
       href={href}
-      className="group flex flex-col items-center gap-3 rounded-2xl border border-slate-300 bg-white p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg dark:border-slate-600 dark:bg-slate-900"
+      className="group flex flex-col items-center gap-3 rounded-2xl border border-[color:var(--line)] bg-[var(--surface)] p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
     >
       <div className="flex h-12 w-12 items-center justify-center rounded-2xl text-white shadow-md transition group-hover:scale-110" style={{ background: color }}>
         {icon}
       </div>
-      <span className="text-sm font-bold text-heading">{label}</span>
+      <span className="nx-label text-heading">{label}</span>
     </a>
   );
 }

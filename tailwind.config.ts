@@ -14,8 +14,26 @@ const config: Config = {
       },
       /* Plex Arabic only ships ≤700; Outfit ≤800 — map black/extrabold down so glyphs render */
       fontWeight: {
+        thin: "500",
+        extralight: "500",
+        light: "500",
+        normal: "500",
+        medium: "500",
+        semibold: "600",
+        bold: "700",
         extrabold: "700",
         black: "700",
+      },
+      fontSize: {
+        xs: ["0.75rem", { lineHeight: "1.4", fontWeight: "600" }],
+        sm: ["0.8125rem", { lineHeight: "1.45", fontWeight: "500" }],
+        base: ["0.9375rem", { lineHeight: "1.55", fontWeight: "500" }],
+        lg: ["1.125rem", { lineHeight: "1.35", fontWeight: "700" }],
+        xl: ["1.25rem", { lineHeight: "1.3", fontWeight: "700" }],
+        "2xl": ["1.5rem", { lineHeight: "1.25", fontWeight: "700" }],
+        "3xl": ["1.875rem", { lineHeight: "1.2", fontWeight: "700" }],
+        "4xl": ["2.25rem", { lineHeight: "1.15", fontWeight: "700" }],
+        "5xl": ["3rem", { lineHeight: "1.1", fontWeight: "700" }],
       },
       colors: {
         brand: {

@@ -126,7 +126,7 @@ export function HomeLanding() {
           <p className="mt-4 max-w-xl text-lg leading-relaxed text-slate-200 md:text-xl">
             {ar ? BRAND.tagline : BRAND.taglineEn}
           </p>
-          <p className="mt-3 max-w-lg text-sm leading-relaxed text-slate-400 md:text-base">
+          <p className="mt-3 max-w-lg text-sm font-medium leading-relaxed text-slate-300 md:text-base">
             {ar ? BRAND.description : BRAND.descriptionEn}
           </p>
 

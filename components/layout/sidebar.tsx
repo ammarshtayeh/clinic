@@ -186,7 +186,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           if (visibleItems.length === 0) return null;
           return (
             <div key={group.title}>
-              <p className="mb-2 px-3 text-[10px] font-bold uppercase tracking-widest text-slate-600">{group.title}</p>
+              <p className="nx-section-label mb-2 px-3 !text-slate-500">{group.title}</p>
               <div className="space-y-0.5">
                 {visibleItems.map(({ href, label, icon: Icon }) => {
                   const active =

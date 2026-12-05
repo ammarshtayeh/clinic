@@ -17,7 +17,7 @@ export function LocaleThemeControls({ compact = false }: { compact?: boolean }) 
           onClick={() => setLocale("ar")}
           className={clsx(
             "rounded-lg px-2.5 py-1.5 text-xs font-black transition",
-            locale === "ar" ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900" : "text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800",
+            locale === "ar" ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900" : "font-bold text-slate-700 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800",
           )}
           title={t.switchToAr}
         >
@@ -28,7 +28,7 @@ export function LocaleThemeControls({ compact = false }: { compact?: boolean }) 
           onClick={() => setLocale("en")}
           className={clsx(
             "rounded-lg px-2.5 py-1.5 text-xs font-black transition",
-            locale === "en" ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900" : "text-slate-500 hover:bg-slate-50 dark:hover:bg-slate-800",
+            locale === "en" ? "bg-slate-900 text-white dark:bg-white dark:text-slate-900" : "font-bold text-slate-700 hover:bg-slate-50 dark:text-slate-300 dark:hover:bg-slate-800",
           )}
           title={t.switchToEn}
         >

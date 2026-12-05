@@ -14,23 +14,36 @@
   --accent-navy: #0B3D56;
   --accent-gold: #f59e0b;
   --admin-bg: #050b12;
-  --text: #0a2f42;
-  --muted: #2f4a5c;
-  --heading: #041e2c;
-  --panel: rgba(255, 255, 255, 0.92);
-  --line: rgba(11, 61, 86, 0.28);
-  --line-strong: rgba(11, 61, 86, 0.48);
+  /* High-contrast light type — avoid washed / translucent looks */
+  --text: #062536;
+  --muted: #1a3d52;
+  --heading: #031820;
+  --panel: rgba(255, 255, 255, 0.96);
+  --line: rgba(11, 61, 86, 0.32);
+  --line-strong: rgba(11, 61, 86, 0.52);
   --input-bg: #ffffff;
   --radius: 16px;
   --step-active-bg: #00C2CB;
   --step-active-fg: #031016;
   --step-idle-bg: rgba(11, 61, 86, 0.1);
-  --step-idle-fg: #2f4a5c;
+  --step-idle-fg: #1a3d52;
   --step-done-bg: rgba(0, 194, 203, 0.18);
-  --step-done-fg: #0A7A84;
+  --step-done-fg: #075e66;
   --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 12px 40px -20px rgba(11, 61, 86, 0.28);
   --shadow-lift: 0 20px 50px -24px rgba(0, 194, 203, 0.35);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  /* Type scale */
+  --fs-display: clamp(2rem, 1.6rem + 1.4vw, 3rem);
+  --fs-title: clamp(1.35rem, 1.2rem + 0.6vw, 1.75rem);
+  --fs-subtitle: 1.125rem;
+  --fs-body: 0.9375rem;
+  --fs-label: 0.8125rem;
+  --fs-caption: 0.75rem;
+  --lh-tight: 1.25;
+  --lh-body: 1.55;
+  --fw-body: 500;
+  --fw-strong: 600;
+  --fw-bold: 700;
 }
 
 @keyframes fadeRise {
@@ -120,28 +133,40 @@ html { scroll-behavior: smooth; }
   color: #041e2c;
 }
 
+html {
+  font-synthesis: none;
+  font-synthesis-weight: none;
+  font-synthesis-style: none;
+}
+
 body {
   margin: 0;
   min-height: 100vh;
   background: var(--bg);
   color: var(--text);
   font-family: var(--font-sans), "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif;
+  font-size: var(--fs-body);
+  font-weight: var(--fw-body);
+  font-style: normal;
+  line-height: var(--lh-body);
   font-feature-settings: "kern" 1;
-  font-synthesis: none;
-  -webkit-font-smoothing: antialiased;
+  /* Light mode: keep strokes crisp (antialiased washes thin Arabic glyphs) */
+  -webkit-font-smoothing: auto;
+  -moz-osx-font-smoothing: auto;
   text-rendering: optimizeLegibility;
 }
 
 .font-display {
   font-family: var(--font-display), var(--font-sans), sans-serif;
   letter-spacing: -0.02em;
-  font-weight: 700;
+  font-weight: var(--fw-bold);
+  font-style: normal;
 }
 
 html[dir="rtl"] .font-display {
   font-family: var(--font-sans), "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif;
   letter-spacing: 0;
-  font-weight: 700;
+  font-weight: var(--fw-bold);
 }
 
 html[dir="rtl"] body { direction: rtl; text-align: right; }
@@ -150,10 +175,15 @@ html[dir="ltr"] body { direction: ltr; text-align: left; }
 @layer base {
   h1, h2, h3, h4 {
     color: var(--heading);
-    font-weight: 700;
-    line-height: 1.25;
+    font-weight: var(--fw-bold);
+    font-style: normal;
+    line-height: var(--lh-tight);
     font-family: var(--font-display), var(--font-sans), sans-serif;
   }
+  h1 { font-size: var(--fs-display); }
+  h2 { font-size: var(--fs-title); }
+  h3 { font-size: var(--fs-subtitle); }
+  h4 { font-size: 1rem; }
   html[dir="rtl"] h1,
   html[dir="rtl"] h2,
   html[dir="rtl"] h3,
@@ -161,21 +191,111 @@ html[dir="ltr"] body { direction: ltr; text-align: left; }
     font-family: var(--font-sans), "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif;
     letter-spacing: 0;
   }
-  p, li, label, td, th, span, button, input, select, textarea {
+  p, li, label, td, th, span, button, input, select, textarea, a {
     font-family: inherit;
+    font-style: normal;
   }
-  .text-heading { color: var(--heading); font-weight: 700; }
-  .text-body { color: var(--text); }
-  .text-muted-brand { color: var(--muted); }
+  em, i, cite {
+    font-style: normal;
+    font-weight: var(--fw-strong);
+  }
+  strong, b {
+    font-weight: var(--fw-bold);
+  }
+
+  .text-heading {
+    color: var(--heading);
+    font-weight: var(--fw-bold);
+    font-style: normal;
+  }
+  .text-body {
+    color: var(--text);
+    font-weight: var(--fw-body);
+    font-style: normal;
+  }
+  .text-muted-brand {
+    color: var(--muted);
+    font-weight: var(--fw-strong);
+    font-style: normal;
+    opacity: 1;
+  }
+
+  /* Organized type utilities — use across shells & marketing */
+  .nx-display {
+    font-family: var(--font-display), var(--font-sans), sans-serif;
+    font-size: var(--fs-display);
+    font-weight: var(--fw-bold);
+    font-style: normal;
+    line-height: var(--lh-tight);
+    color: var(--heading);
+    letter-spacing: -0.02em;
+  }
+  html[dir="rtl"] .nx-display {
+    font-family: var(--font-sans), "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif;
+    letter-spacing: 0;
+  }
+  .nx-title {
+    font-family: var(--font-display), var(--font-sans), sans-serif;
+    font-size: var(--fs-title);
+    font-weight: var(--fw-bold);
+    font-style: normal;
+    line-height: var(--lh-tight);
+    color: var(--heading);
+  }
+  html[dir="rtl"] .nx-title {
+    font-family: var(--font-sans), "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif;
+  }
+  .nx-subtitle {
+    font-size: var(--fs-subtitle);
+    font-weight: var(--fw-bold);
+    font-style: normal;
+    line-height: 1.35;
+    color: var(--heading);
+  }
+  .nx-body {
+    font-size: var(--fs-body);
+    font-weight: var(--fw-body);
+    font-style: normal;
+    line-height: var(--lh-body);
+    color: var(--text);
+  }
+  .nx-label {
+    font-size: var(--fs-label);
+    font-weight: var(--fw-strong);
+    font-style: normal;
+    line-height: 1.4;
+    color: var(--text);
+  }
+  .nx-caption {
+    font-size: var(--fs-caption);
+    font-weight: var(--fw-strong);
+    font-style: normal;
+    line-height: 1.4;
+    color: var(--muted);
+  }
+  .nx-muted {
+    color: var(--muted);
+    font-weight: var(--fw-strong);
+    font-style: normal;
+    opacity: 1;
+  }
+  .nx-section-label {
+    font-size: 0.6875rem;
+    font-weight: var(--fw-bold);
+    font-style: normal;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--muted);
+  }
 }
 
 html.dark {
   color-scheme: dark;
   --bg: #050b12;
   --surface: #0c1520;
-  --text: #e8f4f6;
-  --muted: #b7cdd6;
-  --heading: #f7fcfd;
+  --text: #eef8fa;
+  --muted: #c5dbe4;
+  --heading: #ffffff;
   --line: rgba(168, 221, 227, 0.22);
   --line-strong: rgba(168, 221, 227, 0.42);
   --input-bg: #081018;
@@ -183,14 +303,19 @@ html.dark {
   --step-active-bg: #00C2CB;
   --step-active-fg: #031016;
   --step-idle-bg: rgba(168, 221, 227, 0.14);
-  --step-idle-fg: #b7cdd6;
+  --step-idle-fg: #c5dbe4;
   --step-done-bg: rgba(0, 194, 203, 0.22);
   --step-done-fg: #7ef0f6;
   --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 16px 48px -24px rgba(0, 0, 0, 0.65);
   --shadow-lift: 0 24px 56px -28px rgba(0, 194, 203, 0.28);
 }
 
-html.dark body { background: var(--bg); color: var(--text); }
+html.dark body {
+  background: var(--bg);
+  color: var(--text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
 html.dark .premium-card {
   border-color: rgba(168, 221, 227, 0.16);
   background: linear-gradient(165deg, rgba(15, 28, 40, 0.98), rgba(10, 18, 28, 0.98));
@@ -226,7 +351,9 @@ input:focus, select:focus, textarea:focus {
 
 input::placeholder, textarea::placeholder {
   color: var(--muted);
-  opacity: 0.85;
+  opacity: 1;
+  font-weight: 500;
+  font-style: normal;
 }
 
 button { transition: transform 0.18s var(--ease-out), opacity 0.15s, box-shadow 0.2s; }

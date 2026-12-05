@@ -28,10 +28,10 @@ export function LabDashboardShell({ children }: { children: React.ReactNode }) {
                 <Menu size={18} />
               </button>
               <div>
-                <p className="font-display text-lg font-bold text-heading">
+                <p className="nx-subtitle !text-lg">
                   {locale === "ar" ? LAB_BRAND.productNameAr : LAB_BRAND.productName}
                 </p>
-                <p className="text-xs text-muted-brand">
+                <p className="nx-caption mt-0.5">
                   {locale === "ar" ? LAB_BRAND.tagline : LAB_BRAND.taglineEn}
                 </p>
               </div>
