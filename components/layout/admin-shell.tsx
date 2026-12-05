@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Building2, CreditCard, LayoutDashboard, LogOut, Activity, X, FileText } from "lucide-react";
+import { Building2, CreditCard, LayoutDashboard, LogOut, Activity, X, FileText, Pill } from "lucide-react";
 import clsx from "clsx";
 import { BRAND } from "@/lib/brand";
 import { NexclinLogo } from "@/components/brand/nexclin-logo";
@@ -22,6 +22,7 @@ function AdminSidebarContent({ onNavigate }: { onNavigate?: () => void }) {
     { href: "/admin/clinics", label: t.admin.navClinics, icon: Building2 },
     { href: "/admin/subscriptions", label: t.admin.navSubs, icon: CreditCard },
     { href: "/admin/invoices", label: locale === "ar" ? "فواتير العيادات" : "Clinic invoices", icon: FileText },
+    { href: "/admin/pharmacies", label: locale === "ar" ? "الصيدليات" : "Pharmacies", icon: Pill },
     { href: "/admin/activity", label: t.admin.navActivity, icon: Activity },
   ];
 

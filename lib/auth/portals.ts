@@ -1,6 +1,6 @@
 /** Portal routing & path helpers */
 
-export type Portal = "clinic" | "admin" | "lab";
+export type Portal = "clinic" | "admin" | "lab" | "pharmacy";
 
 export const CLINIC_PUBLIC_PATHS = [
   "/login",
@@ -13,6 +13,9 @@ export const ADMIN_PUBLIC_PATHS = ["/admin/login"];
 
 /** Lab product — parallel URL island under /lab (does not overlap clinic paths). */
 export const LAB_PUBLIC_PATHS = ["/lab/login"];
+
+/** Pharmacy product — fully isolated island under /pharmacy. */
+export const PHARMACY_PUBLIC_PATHS = ["/pharmacy/login"];
 
 export const LAB_PROTECTED_PREFIXES = [
   "/lab",
@@ -49,14 +52,20 @@ export const CLINIC_PROTECTED_PREFIXES = [
 ];
 
 export function isClinicProtected(pathname: string): boolean {
-  // Never treat /lab/* as clinic routes (e.g. /lab/patients ≠ /patients)
+  // Never treat /lab/* or /pharmacy/* as clinic routes
   if (pathname === "/lab" || pathname.startsWith("/lab/")) return false;
+  if (pathname === "/pharmacy" || pathname.startsWith("/pharmacy/")) return false;
   return CLINIC_PROTECTED_PREFIXES.some((p) => pathname === p || pathname.startsWith(p + "/"));
 }
 
 export function isLabProtected(pathname: string): boolean {
   if (LAB_PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(p + "/"))) return false;
   return pathname === "/lab" || pathname.startsWith("/lab/");
+}
+
+export function isPharmacyProtected(pathname: string): boolean {
+  if (PHARMACY_PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(p + "/"))) return false;
+  return pathname === "/pharmacy" || pathname.startsWith("/pharmacy/");
 }
 
 export function isAdminProtected(pathname: string): boolean {
@@ -68,6 +77,7 @@ export function isPublicPath(pathname: string): boolean {
   if (CLINIC_PUBLIC_PATHS.some((p) => pathname.startsWith(p))) return true;
   if (ADMIN_PUBLIC_PATHS.some((p) => pathname.startsWith(p))) return true;
   if (LAB_PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(p + "/"))) return true;
+  if (PHARMACY_PUBLIC_PATHS.some((p) => pathname === p || pathname.startsWith(p + "/"))) return true;
   if (pathname.startsWith("/auth")) return true;
   if (pathname.startsWith("/api")) return true;
   return false;

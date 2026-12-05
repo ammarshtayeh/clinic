@@ -17,3 +17,5 @@ export function isMockMode(): boolean {
 
 export const MOCK_SESSION_COOKIE = "ASNANY_MOCK_SESSION";
 export const ADMIN_SESSION_COOKIE = "ASNANY_ADMIN_SESSION";
+/** Isolated pharmacy portal session — never shared with clinic/lab/admin. */
+export const PHARMACY_SESSION_COOKIE = "ASNANY_PHARMACY_SESSION";
