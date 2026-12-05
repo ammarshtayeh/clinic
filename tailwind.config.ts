@@ -9,8 +9,13 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["var(--font-sans)", "Segoe UI", "Tahoma", "sans-serif"],
+        sans: ["var(--font-sans)", "Segoe UI", "Tahoma", "Noto Sans Arabic", "sans-serif"],
         display: ["var(--font-display)", "var(--font-sans)", "sans-serif"],
+      },
+      /* Plex Arabic only ships ≤700; Outfit ≤800 — map black/extrabold down so glyphs render */
+      fontWeight: {
+        extrabold: "700",
+        black: "700",
       },
       colors: {
         brand: {

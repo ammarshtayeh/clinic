@@ -11,7 +11,7 @@ export function Card({ children, className, title, action, dark }: {
     <div className={clsx(dark ? "premium-card-dark" : "premium-card", className)}>
       {(title || action) && (
         <div className="mb-5 flex items-center justify-between gap-4">
-          {title && <h2 className={clsx("font-display text-lg font-bold", dark ? "text-white" : "text-heading")}>{title}</h2>}
+          {title && <h2 className={clsx("font-display text-lg font-bold tracking-tight", dark ? "text-white" : "text-heading")}>{title}</h2>}
           {action}
         </div>
       )}
@@ -35,8 +35,8 @@ export function StatCard({ label, value, icon, glow }: {
         {icon}
       </div>
       <div>
-        <p className="text-sm font-medium text-slate-500">{label}</p>
-        <p className="text-3xl font-black tracking-tight text-slate-900">{value}</p>
+        <p className="text-sm font-medium text-muted-brand">{label}</p>
+        <p className="text-3xl font-black tracking-tight text-heading">{value}</p>
       </div>
     </div>
   );
@@ -50,9 +50,9 @@ export function EmptyState({ title, description, action, icon }: {
 }) {
   return (
     <div className="flex flex-col items-center justify-center py-20 text-center">
-      {icon && <div className="mb-4 text-slate-300">{icon}</div>}
-      <p className="text-xl font-bold text-slate-700">{title}</p>
-      {description && <p className="mt-2 max-w-sm text-sm text-slate-500">{description}</p>}
+      {icon && <div className="mb-4 text-muted-brand opacity-50">{icon}</div>}
+      <p className="font-display text-xl font-bold text-heading">{title}</p>
+      {description && <p className="mt-2 max-w-sm text-sm text-muted-brand">{description}</p>}
       {action && <div className="mt-8">{action}</div>}
     </div>
   );
@@ -93,7 +93,7 @@ export function QuickAction({ href, label, icon, color }: {
       <div className="flex h-12 w-12 items-center justify-center rounded-2xl text-white shadow-md transition group-hover:scale-110" style={{ background: color }}>
         {icon}
       </div>
-      <span className="text-sm font-bold text-slate-700">{label}</span>
+      <span className="text-sm font-bold text-heading">{label}</span>
     </a>
   );
 }

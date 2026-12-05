@@ -14,19 +14,20 @@
   --accent-navy: #0B3D56;
   --accent-gold: #f59e0b;
   --admin-bg: #050b12;
+  /* Readable hierarchy — muted darkened for WCAG-ish contrast on #f3f7f9 */
   --text: #0a2f42;
-  --muted: #3a5568;
-  --heading: #062433;
+  --muted: #2f4a5c;
+  --heading: #041e2c;
   --panel: rgba(255, 255, 255, 0.95);
-  --line: rgba(11, 61, 86, 0.48);
-  --line-strong: rgba(11, 61, 86, 0.68);
+  --line: rgba(11, 61, 86, 0.42);
+  --line-strong: rgba(11, 61, 86, 0.62);
   --input-bg: #ffffff;
   --radius: 16px;
   --step-active-bg: #00C2CB;
   --step-active-fg: #031016;
-  --step-idle-bg: rgba(11, 61, 86, 0.08);
-  --step-idle-fg: #3a5568;
-  --step-done-bg: rgba(0, 194, 203, 0.16);
+  --step-idle-bg: rgba(11, 61, 86, 0.1);
+  --step-idle-fg: #2f4a5c;
+  --step-done-bg: rgba(0, 194, 203, 0.18);
   --step-done-fg: #0A7A84;
 }
 
@@ -83,14 +84,28 @@ body {
   min-height: 100vh;
   background: var(--bg);
   color: var(--text);
-  font-family: var(--font-sans), "Segoe UI", Tahoma, sans-serif;
+  /* next/font sets --font-sans on <html>; className on body also applies Plex */
+  font-family: var(--font-sans), "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif;
   font-feature-settings: "kern" 1;
+  font-synthesis: none;
   -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
 }
 
+/**
+ * Outfit (display) is Latin-only. Using it first on Arabic text caused missing
+ * glyphs / broken rendering. LTR keeps Outfit; RTL uses Plex for all display text.
+ */
 .font-display {
   font-family: var(--font-display), var(--font-sans), sans-serif;
   letter-spacing: -0.02em;
+  font-weight: 700;
+}
+
+html[dir="rtl"] .font-display {
+  font-family: var(--font-sans), "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif;
+  letter-spacing: 0;
+  font-weight: 700;
 }
 
 html[dir="rtl"] body { direction: rtl; text-align: right; }
@@ -98,9 +113,22 @@ html[dir="ltr"] body { direction: ltr; text-align: left; }
 
 @layer base {
   h1, h2, h3, h4 {
+    color: var(--heading);
+    font-weight: 700;
+    line-height: 1.25;
     font-family: var(--font-display), var(--font-sans), sans-serif;
   }
-  .text-heading { color: var(--heading); }
+  html[dir="rtl"] h1,
+  html[dir="rtl"] h2,
+  html[dir="rtl"] h3,
+  html[dir="rtl"] h4 {
+    font-family: var(--font-sans), "Segoe UI", Tahoma, "Noto Sans Arabic", sans-serif;
+    letter-spacing: 0;
+  }
+  p, li, label, td, th, span, button, input, select, textarea {
+    font-family: inherit;
+  }
+  .text-heading { color: var(--heading); font-weight: 700; }
   .text-body { color: var(--text); }
   .text-muted-brand { color: var(--muted); }
 }
@@ -110,16 +138,16 @@ html.dark {
   --bg: #050b12;
   --surface: #0c1520;
   --text: #e8f4f6;
-  --muted: #a8c0cc;
-  --heading: #f3fbfd;
-  --line: rgba(168, 221, 227, 0.52);
-  --line-strong: rgba(168, 221, 227, 0.72);
+  --muted: #b7cdd6;
+  --heading: #f7fcfd;
+  --line: rgba(168, 221, 227, 0.48);
+  --line-strong: rgba(168, 221, 227, 0.68);
   --input-bg: #081018;
   --panel: rgba(12, 21, 32, 0.95);
   --step-active-bg: #00C2CB;
   --step-active-fg: #031016;
-  --step-idle-bg: rgba(168, 221, 227, 0.12);
-  --step-idle-fg: #a8c0cc;
+  --step-idle-bg: rgba(168, 221, 227, 0.14);
+  --step-idle-fg: #b7cdd6;
   --step-done-bg: rgba(0, 194, 203, 0.22);
   --step-done-fg: #7ef0f6;
 }

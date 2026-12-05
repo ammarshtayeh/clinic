@@ -4,11 +4,18 @@ import "./globals.css";
 import { AppProviders } from "@/components/ui/app-providers";
 import { BRAND } from "@/lib/brand";
 
+/**
+ * Body + Arabic UI: IBM Plex Sans Arabic (latin + arabic).
+ * Display (LTR/English only): Outfit — Outfit has no Arabic glyphs, so RTL
+ * headings must fall back to Plex via globals.css.
+ */
 const fontSans = IBM_Plex_Sans_Arabic({
   subsets: ["arabic", "latin"],
   weight: ["400", "500", "600", "700"],
   variable: "--font-sans",
   display: "swap",
+  preload: true,
+  adjustFontFallback: true,
 });
 
 const fontDisplay = Outfit({
@@ -16,6 +23,8 @@ const fontDisplay = Outfit({
   weight: ["400", "500", "600", "700", "800"],
   variable: "--font-display",
   display: "swap",
+  preload: true,
+  adjustFontFallback: true,
 });
 
 export const metadata: Metadata = {
@@ -57,8 +66,13 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="ar" dir="rtl" className={`${fontSans.variable} ${fontDisplay.variable}`}>
-      <body className={`${fontSans.className} antialiased`}>
+    <html
+      lang="ar"
+      dir="rtl"
+      className={`${fontSans.variable} ${fontDisplay.variable}`}
+      suppressHydrationWarning
+    >
+      <body className={`${fontSans.className} font-sans antialiased`}>
         <AppProviders>{children}</AppProviders>
       </body>
     </html>
