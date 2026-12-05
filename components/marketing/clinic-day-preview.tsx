@@ -54,7 +54,7 @@ export function ClinicDayPreview() {
           {locale === "ar" ? "تجربة العمل" : "Workflow"}
         </p>
         <h2 className="font-display text-2xl font-bold tracking-tight text-white md:text-3xl">{t.home.dayTitle}</h2>
-        <p className="mx-auto mt-2 max-w-lg text-sm font-medium text-slate-300">{t.home.daySub}</p>
+        <p className="mx-auto mt-2 max-w-lg text-sm font-medium text-[#9ec4cf]">{t.home.daySub}</p>
       </div>
 
       <div className="grid gap-4 lg:grid-cols-3">
