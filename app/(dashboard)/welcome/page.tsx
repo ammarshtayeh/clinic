@@ -11,10 +11,12 @@ import {
 } from "@/lib/specialties/registry";
 import { canAccess, effectiveRole, type Permission } from "@/lib/permissions";
 import { Button } from "@/components/ui/button";
+import { SpecialtyCoveragePanel } from "@/components/clinical/specialty-coverage-panel";
 import {
   ArrowLeft, ArrowRight, LayoutDashboard, Calendar, Users,
   FileSignature, FileText, BarChart3, Sparkles,
 } from "lucide-react";
+import type { SpecialtyCode } from "@/lib/specialties/registry";
 
 export default function SpecialtyWelcomePage() {
   const { clinic, profile, loading, membership } = useClinic();
@@ -64,7 +66,10 @@ export default function SpecialtyWelcomePage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-[50vh] items-center justify-center text-slate-400">{t.loading}</div>
+      <div className="flex min-h-[50vh] flex-col items-center justify-center gap-3">
+        <div className="nx-loader" />
+        <p className="nx-label">{t.loading}</p>
+      </div>
     );
   }
 
@@ -132,6 +137,8 @@ export default function SpecialtyWelcomePage() {
           </div>
         </div>
       </div>
+
+      <SpecialtyCoveragePanel specialty={(clinic?.specialty ?? "dental") as SpecialtyCode} />
 
       <div>
         <p className="mb-3 text-xs font-bold uppercase tracking-widest text-muted-brand">{t.welcome.secondary}</p>

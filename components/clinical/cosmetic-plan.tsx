@@ -1,29 +1,17 @@
 "use client";
 
-import { useState } from "react";
-import { Save, Sparkles, Trash2 } from "lucide-react";
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { Save, Settings2, Sparkles, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLocale } from "@/lib/i18n/locale";
+import { useClinic } from "@/lib/hooks/use-clinic";
 import { ExamTemplates } from "@/components/clinical/exam-templates";
+import {
+  listTreatmentCategories,
+  type TreatmentCategory,
+} from "@/lib/clinical/treatment-catalog";
 import clsx from "clsx";
-
-const PROCEDURES = [
-  { key: "botox", ar: "بوتوكس", en: "Botox", hintAr: "خطوط التعبير والجبهة", hintEn: "Expression lines & forehead" },
-  { key: "filler", ar: "فيلر", en: "Filler", hintAr: "شفاه · خدود · ذقن", hintEn: "Lips · cheeks · chin" },
-  { key: "skinbooster", ar: "سكين بوستر", en: "Skin booster", hintAr: "ترطيب ونضارة", hintEn: "Hydration & glow" },
-  { key: "laser", ar: "ليزر", en: "Laser", hintAr: "صبغات · شعر · ندب", hintEn: "Pigment · hair · scars" },
-  { key: "peel", ar: "تقشير", en: "Peel", hintAr: "تجديد البشرة", hintEn: "Skin renewal" },
-  { key: "other", ar: "أخرى", en: "Other", hintAr: "جلسة مخصّصة", hintEn: "Custom session" },
-] as const;
-
-const SKIN_CONCERNS = [
-  { key: "acne", ar: "حبوب", en: "Acne" },
-  { key: "pigmentation", ar: "تصبغات", en: "Pigmentation" },
-  { key: "melasma", ar: "كلف", en: "Melasma" },
-  { key: "scars", ar: "ندب", en: "Scars" },
-  { key: "wrinkles", ar: "تجاعيد", en: "Wrinkles" },
-  { key: "hair", ar: "نمو شعر", en: "Hair growth" },
-] as const;
 
 /** Kept for backward-compatible saved records */
 export interface InjectionSite {
@@ -101,7 +89,16 @@ export function CosmeticPlan({
   saving?: boolean;
 }) {
   const { t, locale } = useLocale();
+  const { clinic } = useClinic();
   const [data, setData] = useState<CosmeticPlanData>(() => normalizeInitial(initial));
+  const [procedureCats, setProcedureCats] = useState<TreatmentCategory[]>([]);
+  const [concernCats, setConcernCats] = useState<TreatmentCategory[]>([]);
+
+  useEffect(() => {
+    if (!clinic?.id) return;
+    setProcedureCats(listTreatmentCategories(clinic.id, "cosmetic", "procedure"));
+    setConcernCats(listTreatmentCategories(clinic.id, "cosmetic", "concern"));
+  }, [clinic?.id]);
 
   const toggleConcern = (key: string) => {
     setData((d) => ({
@@ -116,15 +113,21 @@ export function CosmeticPlan({
     <div className="space-y-6">
       <ExamTemplates specialty="cosmetic" onApply={(partial) => setData((d) => ({ ...d, ...partial } as typeof d))} />
       <div>
-        <h3 className="mb-3 font-display text-sm font-black text-heading">
-          {locale === "ar" ? "فئة العلاج" : "Treatment category"}
-        </h3>
+        <div className="mb-3 flex items-center justify-between gap-2">
+          <h3 className="font-display text-sm font-bold text-heading">
+            {locale === "ar" ? "فئة العلاج" : "Treatment category"}
+          </h3>
+          <Link href="/procedures?tab=categories" className="inline-flex items-center gap-1 text-[11px] font-bold text-pink-700 hover:underline dark:text-pink-300">
+            <Settings2 size={12} />
+            {locale === "ar" ? "إضافة فئات" : "Add categories"}
+          </Link>
+        </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {PROCEDURES.map((p) => {
+          {procedureCats.map((p) => {
             const active = data.procedure === p.key;
             return (
               <button
-                key={p.key}
+                key={p.id}
                 type="button"
                 onClick={() => setData({ ...data, procedure: p.key })}
                 className={clsx(
@@ -135,12 +138,12 @@ export function CosmeticPlan({
                 )}
                 style={active ? { background: accent, boxShadow: `0 12px 28px -12px ${accent}` } : undefined}
               >
-                <span className="flex items-center gap-2 text-sm font-black">
+                <span className="flex items-center gap-2 text-sm font-bold">
                   <Sparkles size={14} className={active ? "opacity-90" : "opacity-50"} />
-                  {locale === "ar" ? p.ar : p.en}
+                  {locale === "ar" ? p.name_ar : p.name_en}
                 </span>
                 <span className={clsx("mt-1 block text-xs", active ? "text-white/85" : "text-muted-brand")}>
-                  {locale === "ar" ? p.hintAr : p.hintEn}
+                  {locale === "ar" ? p.hint_ar : p.hint_en}
                 </span>
               </button>
             );
@@ -149,15 +152,15 @@ export function CosmeticPlan({
       </div>
 
       <div className="rounded-3xl border-2 border-[color:var(--line-strong)] bg-[var(--surface)] p-5">
-        <h3 className="mb-3 font-display text-sm font-black text-heading">
+        <h3 className="mb-3 font-display text-sm font-bold text-heading">
           {locale === "ar" ? "شكاوى الجلد الحالية" : "Current skin concerns"}
         </h3>
         <div className="flex flex-wrap gap-2">
-          {SKIN_CONCERNS.map((c) => {
+          {concernCats.map((c) => {
             const on = data.skin_concerns.includes(c.key);
             return (
               <button
-                key={c.key}
+                key={c.id}
                 type="button"
                 onClick={() => toggleConcern(c.key)}
                 className={clsx(
@@ -166,7 +169,7 @@ export function CosmeticPlan({
                 )}
                 style={on ? { background: accent } : undefined}
               >
-                {locale === "ar" ? c.ar : c.en}
+                {locale === "ar" ? c.name_ar : c.name_en}
               </button>
             );
           })}

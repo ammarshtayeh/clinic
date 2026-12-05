@@ -58,9 +58,9 @@ export default function PharmacyDashboardPage() {
           ) : (
             <ul className="space-y-2">
               {low.map((d) => (
-                <li key={d.id} className="flex justify-between rounded-xl border border-amber-200 bg-amber-50/60 px-3 py-2 text-sm">
-                  <span className="font-bold">{ar ? d.name_ar : d.name_en}</span>
-                  <span className="font-mono text-amber-800">{d.qty} / {d.reorder_at}</span>
+                <li key={d.id} className="nx-list-row border-amber-200/80 bg-amber-50/70 dark:border-amber-500/30 dark:bg-amber-950/30">
+                  <span className="font-bold text-heading">{ar ? d.name_ar : d.name_en}</span>
+                  <span className="font-mono text-amber-800 dark:text-amber-200">{d.qty} / {d.reorder_at}</span>
                 </li>
               ))}
             </ul>
@@ -71,12 +71,12 @@ export default function PharmacyDashboardPage() {
         <Card title={ar ? "آخر المبيعات" : "Latest sales"}>
           <ul className="space-y-2">
             {db.sales.slice(0, 5).map((s) => (
-              <li key={s.id} className="flex justify-between rounded-xl border px-3 py-2 text-sm">
+              <li key={s.id} className="nx-list-row">
                 <div>
-                  <p className="font-bold">{s.invoice_number}</p>
-                  <p className="text-[11px] text-muted-brand">{s.patient_name ?? (ar ? "بدون مراجع" : "Walk-in")}</p>
+                  <p className="font-bold text-heading">{s.invoice_number}</p>
+                  <p className="nx-caption">{s.patient_name ?? (ar ? "بدون مراجع" : "Walk-in")}</p>
                 </div>
-                <span className="font-bold">{s.total.toFixed(2)} ₪</span>
+                <span className="font-bold text-heading">{s.total.toFixed(2)} ₪</span>
               </li>
             ))}
           </ul>
@@ -85,9 +85,9 @@ export default function PharmacyDashboardPage() {
 
       <Card title={ar ? "ملخص الربح (كل الفترات)" : "Profit overview (all time)"}>
         <div className="grid gap-3 sm:grid-cols-3 text-sm">
-          <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-900"><p className="text-muted-brand">{ar ? "إيراد" : "Revenue"}</p><p className="text-lg font-black">{profit.revenue.toFixed(2)} ₪</p></div>
-          <div className="rounded-xl bg-slate-50 p-3 dark:bg-slate-900"><p className="text-muted-brand">{ar ? "تكلفة شراء" : "Cost"}</p><p className="text-lg font-black">{profit.cost.toFixed(2)} ₪</p></div>
-          <div className="rounded-xl bg-emerald-50 p-3 dark:bg-emerald-950/40"><p className="text-emerald-800">{ar ? "ربح تقريبي" : "Approx. profit"}</p><p className="text-lg font-black text-emerald-900 dark:text-emerald-200">{profit.profit.toFixed(2)} ₪</p></div>
+          <div className="nx-metric-tile"><p className="nx-caption">{ar ? "إيراد" : "Revenue"}</p><p className="nx-title mt-1 !text-xl">{profit.revenue.toFixed(2)} ₪</p></div>
+          <div className="nx-metric-tile"><p className="nx-caption">{ar ? "تكلفة شراء" : "Cost"}</p><p className="nx-title mt-1 !text-xl">{profit.cost.toFixed(2)} ₪</p></div>
+          <div className="nx-metric-tile !border-emerald-300/60 !bg-emerald-50/80 dark:!border-emerald-500/30 dark:!bg-emerald-950/40"><p className="nx-caption !text-emerald-800 dark:!text-emerald-200">{ar ? "ربح تقريبي" : "Approx. profit"}</p><p className="nx-title mt-1 !text-xl !text-emerald-900 dark:!text-emerald-200">{profit.profit.toFixed(2)} ₪</p></div>
         </div>
       </Card>
     </div>

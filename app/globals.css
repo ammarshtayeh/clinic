@@ -4,7 +4,7 @@
 
 :root {
   color-scheme: light;
-  --bg: #eef4f7;
+  --bg: #e8f0f4;
   --surface: #ffffff;
   --sidebar: #050b12;
   --sidebar-hover: #0c1824;
@@ -15,22 +15,22 @@
   --accent-gold: #f59e0b;
   --admin-bg: #050b12;
   /* High-contrast light type — avoid washed / translucent looks */
-  --text: #062536;
-  --muted: #1a3d52;
-  --heading: #031820;
-  --panel: rgba(255, 255, 255, 0.96);
-  --line: rgba(11, 61, 86, 0.32);
-  --line-strong: rgba(11, 61, 86, 0.52);
+  --text: #042232;
+  --muted: #164056;
+  --heading: #02141c;
+  --panel: rgba(255, 255, 255, 0.97);
+  --line: rgba(11, 61, 86, 0.28);
+  --line-strong: rgba(11, 61, 86, 0.48);
   --input-bg: #ffffff;
   --radius: 16px;
   --step-active-bg: #00C2CB;
   --step-active-fg: #031016;
   --step-idle-bg: rgba(11, 61, 86, 0.1);
-  --step-idle-fg: #1a3d52;
+  --step-idle-fg: #164056;
   --step-done-bg: rgba(0, 194, 203, 0.18);
   --step-done-fg: #075e66;
-  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.7) inset, 0 12px 40px -20px rgba(11, 61, 86, 0.28);
-  --shadow-lift: 0 20px 50px -24px rgba(0, 194, 203, 0.35);
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.85) inset, 0 14px 44px -22px rgba(11, 61, 86, 0.32);
+  --shadow-lift: 0 22px 56px -24px rgba(0, 194, 203, 0.4);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   /* Type scale */
   --fs-display: clamp(2rem, 1.6rem + 1.4vw, 3rem);
@@ -44,6 +44,11 @@
   --fw-body: 500;
   --fw-strong: 600;
   --fw-bold: 700;
+  /* Role accents (portals keep one system, distinct chrome) */
+  --role-clinic: #00C2CB;
+  --role-lab: #14b8a6;
+  --role-pharmacy: #10b981;
+  --role-admin: #f59e0b;
 }
 
 @keyframes fadeRise {
@@ -535,7 +540,9 @@ button:active:not(:disabled) { transform: translateY(0); }
     transition: transform 0.22s var(--ease-out), box-shadow 0.22s var(--ease-out), border-color 0.22s;
   }
   .premium-card:hover {
-    border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+    border-color: color-mix(in srgb, var(--accent) 40%, var(--line));
+    box-shadow: var(--shadow-lift);
+    transform: translateY(-1px);
   }
 
   .premium-card-dark {
@@ -545,6 +552,64 @@ button:active:not(:disabled) { transform: translateY(0); }
   }
 
   .section-shell { @apply premium-card; }
+
+  .nx-shell-chrome {
+    @apply mb-6 flex items-center justify-between gap-3 rounded-2xl border px-3 py-2.5 sm:px-4;
+    border-color: var(--line);
+    background: color-mix(in srgb, var(--surface) 88%, transparent);
+    box-shadow: var(--shadow-card);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+  }
+
+  .nx-metric-tile {
+    @apply rounded-xl border px-3 py-3;
+    border-color: var(--line);
+    background: color-mix(in srgb, var(--accent) 5%, var(--bg));
+  }
+
+  .nx-list-row {
+    @apply flex flex-wrap items-center justify-between gap-2 rounded-xl border px-3 py-2.5 text-sm;
+    border-color: var(--line);
+    background: var(--surface);
+    transition: border-color 0.18s var(--ease-out), transform 0.18s var(--ease-out), box-shadow 0.18s;
+  }
+  .nx-list-row:hover {
+    border-color: color-mix(in srgb, var(--accent) 35%, var(--line));
+    box-shadow: 0 8px 24px -18px rgba(11, 61, 86, 0.35);
+  }
+
+  .nx-tab {
+    @apply rounded-xl px-4 py-2 text-sm font-bold transition;
+    border: 1px solid var(--line);
+    background: var(--surface);
+    color: var(--heading);
+  }
+  .nx-tab[data-active="true"],
+  .nx-tab-active {
+    border-color: transparent;
+    background: var(--accent);
+    color: #031016;
+    box-shadow: 0 8px 20px -10px color-mix(in srgb, var(--accent) 70%, transparent);
+  }
+
+  /* Remap washed slate utilities → brand tokens (light mode) */
+  html:not(.dark) .text-slate-300,
+  html:not(.dark) .text-slate-400 { color: color-mix(in srgb, var(--muted) 78%, white) !important; }
+  html:not(.dark) .text-slate-500,
+  html:not(.dark) .text-slate-600 { color: var(--muted) !important; }
+  html:not(.dark) .text-slate-700,
+  html:not(.dark) .text-slate-800 { color: var(--text) !important; }
+  html:not(.dark) .text-slate-900,
+  html:not(.dark) .text-slate-950 { color: var(--heading) !important; }
+  html:not(.dark) .bg-slate-50,
+  html:not(.dark) .bg-slate-100 {
+    background-color: color-mix(in srgb, var(--accent-navy) 5%, var(--bg)) !important;
+  }
+  html:not(.dark) .border-slate-100,
+  html:not(.dark) .border-slate-200 {
+    border-color: var(--line) !important;
+  }
 
   .soft-button {
     @apply rounded-2xl px-5 py-2.5 text-sm font-bold text-[#031016];
@@ -577,6 +642,27 @@ button:active:not(:disabled) { transform: translateY(0); }
     border-color: var(--line);
     box-shadow: var(--shadow-card);
   }
+  .table-shell table thead th {
+    font-size: var(--fs-caption);
+    font-weight: var(--fw-bold);
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--muted);
+    background: color-mix(in srgb, var(--accent-navy) 4%, var(--bg));
+  }
+  .table-shell table tbody tr {
+    transition: background 0.15s var(--ease-out);
+  }
+  .table-shell table tbody tr:hover {
+    background: color-mix(in srgb, var(--accent) 6%, transparent);
+  }
+  html.dark .table-shell table thead th {
+    background: rgba(168, 221, 227, 0.06);
+    color: #c5dbe4;
+  }
+  html.dark .table-shell table tbody tr:hover {
+    background: rgba(0, 194, 203, 0.08);
+  }
 
   .clinical-svg-frame {
     @apply rounded-3xl border-2 border-slate-300 bg-white shadow-sm dark:border-slate-600 dark:bg-slate-950;
@@ -584,9 +670,16 @@ button:active:not(:disabled) { transform: translateY(0); }
 
   .auth-bg {
     background:
-      radial-gradient(ellipse 80% 60% at 20% 10%, rgba(0, 194, 203, 0.16), transparent),
-      radial-gradient(ellipse 60% 50% at 80% 90%, rgba(8, 46, 71, 0.12), transparent),
-      linear-gradient(160deg, #f3f7f9 0%, #dce8ee 100%);
+      radial-gradient(ellipse 80% 60% at 20% 10%, rgba(0, 194, 203, 0.18), transparent),
+      radial-gradient(ellipse 60% 50% at 80% 90%, rgba(8, 46, 71, 0.14), transparent),
+      radial-gradient(ellipse 40% 30% at 70% 20%, rgba(45, 224, 234, 0.08), transparent),
+      linear-gradient(160deg, #eef5f8 0%, #d5e4ec 100%);
+  }
+  html.dark .auth-bg {
+    background:
+      radial-gradient(ellipse 80% 60% at 20% 10%, rgba(0, 194, 203, 0.14), transparent),
+      radial-gradient(ellipse 60% 50% at 80% 90%, rgba(0, 194, 203, 0.06), transparent),
+      linear-gradient(160deg, #050b12 0%, #0a1520 100%);
   }
 
   .sidebar-link {

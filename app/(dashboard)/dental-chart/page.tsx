@@ -9,6 +9,7 @@ import { isDentalSpecialty } from "@/lib/specialties/registry";
 import { PageHeader, Card } from "@/components/ui/card";
 import { Select } from "@/components/ui/input";
 import { DentalChart } from "@/components/dental/dental-chart";
+import { ExamTemplates } from "@/components/clinical/exam-templates";
 import { Button } from "@/components/ui/button";
 import type { Patient, ToothRecord } from "@/lib/types/database";
 import {
@@ -248,6 +249,14 @@ function DentalChartPageContent() {
           </div>
         </Card>
       ) : (
+        <>
+        <ExamTemplates
+          specialty="dental"
+          onApply={(partial) => {
+            const bits = [partial.diagnosis, partial.plan].filter(Boolean).join(" — ");
+            if (bits) toast.success(locale === "ar" ? `قالب: ${bits}` : `Template: ${bits}`);
+          }}
+        />
         <DentalChart
           patientId={selectedPatient}
           patientName={selectedPatientData?.full_name}
@@ -263,6 +272,7 @@ function DentalChartPageContent() {
             }
           }}
         />
+        </>
       )}
     </div>
   );

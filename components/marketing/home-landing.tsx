@@ -106,38 +106,33 @@ export function HomeLanding() {
       </header>
 
       <main className="relative z-10">
-        <section className="page-enter mx-auto flex min-h-[min(86vh,780px)] max-w-4xl flex-col items-center justify-center px-6 pb-16 pt-4 text-center">
+        <section className="page-enter mx-auto flex min-h-[min(88vh,820px)] max-w-4xl flex-col items-center justify-center px-6 pb-16 pt-4 text-center">
           <div className="nx-float relative">
             <div
-              className="pointer-events-none absolute -inset-8 rounded-[2rem] bg-[#00C2CB]/15 blur-2xl nx-pulse-soft"
+              className="pointer-events-none absolute -inset-10 rounded-[2rem] bg-[#00C2CB]/18 blur-3xl nx-pulse-soft"
               aria-hidden
             />
-            <NexclinLogo variant="full" href={null} plate="light" priority className="relative mx-auto" />
+            <NexclinLogo variant="full" href={null} plate="light" priority className="relative mx-auto drop-shadow-[0_20px_50px_rgba(0,194,203,0.35)]" />
           </div>
 
-          <p className="mt-8 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] px-3 py-1 text-[11px] font-semibold tracking-wide text-[#7ef0f6]">
-            <span className="h-1.5 w-1.5 rounded-full bg-[#00C2CB] shadow-[0_0_10px_#00C2CB]" />
-            {ar ? "منصة رعاية صحية احترافية" : "Professional healthcare OS"}
-          </p>
-
-          <h1 className="font-display mt-5 text-4xl font-bold leading-[1.1] tracking-tight text-white md:text-5xl lg:text-6xl">
+          <h1 className="font-display mt-10 text-5xl font-bold leading-[1.05] tracking-tight text-white md:text-6xl lg:text-7xl">
             {BRAND.name}
           </h1>
-          <p className="mt-4 max-w-xl text-lg leading-relaxed text-slate-200 md:text-xl">
+          <p className="mt-5 max-w-xl text-lg leading-relaxed text-[#d7eef2] md:text-xl">
             {ar ? BRAND.tagline : BRAND.taglineEn}
           </p>
-          <p className="mt-3 max-w-lg text-sm font-medium leading-relaxed text-slate-300 md:text-base">
+          <p className="mt-3 max-w-lg text-sm font-medium leading-relaxed text-[#a8c8d2] md:text-base">
             {ar ? BRAND.description : BRAND.descriptionEn}
           </p>
 
-          <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
-            <Link href="/login" className="nx-cta-primary inline-flex items-center gap-2 px-8 py-3.5 text-sm">
+          <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+            <Link href="/login" className="nx-cta-primary inline-flex items-center gap-2 px-9 py-3.5 text-sm">
               {t.home.enterClinic}
               <Arrow size={16} />
             </Link>
             <Link
               href="#portals"
-              className="inline-flex items-center gap-2 rounded-2xl border border-white/15 bg-white/[0.03] px-7 py-3.5 text-sm font-bold text-white/90 transition hover:border-[#00C2CB]/40 hover:bg-[#00C2CB]/10"
+              className="inline-flex items-center gap-2 rounded-2xl border border-white/20 bg-white/[0.04] px-7 py-3.5 text-sm font-bold text-white transition hover:border-[#00C2CB]/50 hover:bg-[#00C2CB]/12"
             >
               {ar ? "استكشف البوابات" : "Explore portals"}
             </Link>
@@ -147,7 +142,7 @@ export function HomeLanding() {
             {trust.map(({ icon: Icon, label }) => (
               <span
                 key={label}
-                className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1.5 text-[11px] font-semibold text-slate-300"
+                className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.04] px-3.5 py-1.5 text-[11px] font-semibold text-[#c5dde4]"
               >
                 <Icon size={12} className="text-[#00C2CB]" />
                 {label}

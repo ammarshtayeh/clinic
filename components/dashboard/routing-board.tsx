@@ -106,7 +106,7 @@ export function RoutingBoard({
                   <p className="py-4 text-center text-[11px] font-semibold text-muted-brand">—</p>
                 )}
                 {items.map((a) => (
-                  <div key={a.id} className="rounded-xl border border-[color:var(--line)] bg-[var(--surface)] p-2.5 shadow-sm">
+                  <div key={a.id} className="nx-list-row !items-stretch !flex-col p-2.5">
                     <p className="truncate text-sm font-bold text-heading">{a.patient?.full_name ?? "—"}</p>
                     <p className="text-[10px] font-semibold text-muted-brand" dir="ltr">
                       {a.start_time?.slice(0, 5)}

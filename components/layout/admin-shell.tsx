@@ -91,12 +91,16 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <div className="relative flex min-h-screen overflow-hidden bg-[#070b12]">
+    <div
+      className="relative flex h-dvh max-h-dvh overflow-hidden bg-[#070b12]"
+      data-product="admin"
+      style={{ ["--accent" as string]: "var(--role-admin)", ["--accent-light" as string]: "#fbbf24", ["--accent-deep" as string]: "#b45309" }}
+    >
       <div
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_40%_at_90%_0%,rgba(245,158,11,0.12),transparent_55%),radial-gradient(ellipse_40%_30%_at_10%_100%,rgba(0,194,203,0.06),transparent_50%)]"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_40%_at_90%_0%,rgba(245,158,11,0.14),transparent_55%),radial-gradient(ellipse_40%_30%_at_10%_100%,rgba(0,194,203,0.07),transparent_50%)]"
         aria-hidden
       />
-      <aside className="relative z-10 hidden h-screen w-72 shrink-0 flex-col border-e border-amber-500/10 bg-[#0b1018]/95 lg:flex">
+      <aside className="relative z-10 hidden h-full w-72 shrink-0 flex-col border-e border-amber-500/10 bg-[#0b1018]/95 lg:flex">
         <AdminSidebarContent />
       </aside>
 
@@ -104,22 +108,23 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         <div className="fixed inset-0 z-50 lg:hidden">
           <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setMobileOpen(false)} />
           <aside className="absolute end-0 flex h-full w-72 flex-col bg-[#0b1018] shadow-2xl">
-            <button onClick={() => setMobileOpen(false)} className="absolute start-4 top-4 text-slate-400"><X size={22} /></button>
+            <button onClick={() => setMobileOpen(false)} className="absolute start-4 top-4 text-slate-400" type="button"><X size={22} /></button>
             <AdminSidebarContent onNavigate={() => setMobileOpen(false)} />
           </aside>
         </div>
       )}
 
-      <main className="relative z-10 flex-1 overflow-x-hidden">
-        <div className="mx-auto max-w-[1400px] p-4 md:p-8">
-          <header className="mb-6 flex items-center justify-between gap-4 rounded-2xl border border-white/[0.06] bg-white/[0.03] px-4 py-3 backdrop-blur-md">
+      <main className="relative z-10 flex min-h-0 min-w-0 flex-1 flex-col overflow-x-hidden overflow-y-auto">
+        <div className="mx-auto w-full max-w-[1400px] p-4 md:p-8">
+          <header className="mb-6 flex items-center justify-between gap-4 rounded-2xl border border-amber-500/15 bg-white/[0.04] px-4 py-3 shadow-[0_12px_40px_-28px_rgba(245,158,11,0.45)] backdrop-blur-md">
             <div>
-              <p className="text-xs font-bold uppercase tracking-widest text-amber-500/70">{BRAND.name} Platform</p>
+              <p className="nx-section-label !text-amber-400/90">{BRAND.name} Platform</p>
               <p className="font-display text-lg font-bold text-white">{t.admin.managePlatform}</p>
             </div>
             <div className="flex items-center gap-2">
               <LocaleThemeControls compact />
               <button
+                type="button"
                 onClick={() => setMobileOpen(true)}
                 className="rounded-xl bg-amber-500/10 px-3 py-2 text-sm font-bold text-amber-400 lg:hidden"
               >

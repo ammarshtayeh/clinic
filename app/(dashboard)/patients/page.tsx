@@ -45,7 +45,7 @@ export default function PatientsPage() {
       <Card>
         <div className="mb-4">
           <div className="relative max-w-md">
-            <Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-slate-400" />
+            <Search size={16} className="absolute start-3 top-1/2 -translate-y-1/2 text-muted-brand" />
             <Input placeholder={t.patients.search} value={search} onChange={(e) => setSearch(e.target.value)} className="ps-10" />
           </div>
         </div>
@@ -57,23 +57,23 @@ export default function PatientsPage() {
             <div className="hidden md:block table-shell">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b bg-slate-50 dark:bg-slate-800">
-                    <th className="px-4 py-3 text-start font-bold text-slate-600">{t.patients.file}</th>
-                    <th className="px-4 py-3 text-start font-bold text-slate-600">{t.patients.name}</th>
-                    <th className="px-4 py-3 text-start font-bold text-slate-600">{t.patients.phone}</th>
-                    <th className="px-4 py-3 text-start font-bold text-slate-600">{t.patients.gender}</th>
-                    <th className="px-4 py-3 text-start font-bold text-slate-600"></th>
+                  <tr className="border-b border-[color:var(--line)]">
+                    <th className="px-4 py-3 text-start">{t.patients.file}</th>
+                    <th className="px-4 py-3 text-start">{t.patients.name}</th>
+                    <th className="px-4 py-3 text-start">{t.patients.phone}</th>
+                    <th className="px-4 py-3 text-start">{t.patients.gender}</th>
+                    <th className="px-4 py-3 text-start"></th>
                   </tr>
                 </thead>
                 <tbody>
                   {filtered.map((p) => (
-                    <tr key={p.id} className="border-b border-slate-50 transition hover:bg-cyan-50/30 dark:border-slate-800">
+                    <tr key={p.id} className="border-b border-[color:var(--line)]">
                       <td className="px-4 py-3"><Badge variant="cyan">{p.file_number}</Badge></td>
-                      <td className="px-4 py-3 font-bold">{p.full_name}</td>
+                      <td className="px-4 py-3 font-bold text-heading">{p.full_name}</td>
                       <td className="px-4 py-3" dir="ltr">{p.phone ?? "—"}</td>
                       <td className="px-4 py-3">{p.gender === "male" ? t.patients.male : p.gender === "female" ? t.patients.female : "—"}</td>
                       <td className="px-4 py-3">
-                        <Link href={`/patients/${p.id}`} className="font-bold text-cyan-600 hover:underline">
+                        <Link href={`/patients/${p.id}`} className="font-bold text-[color:var(--accent-deep)] hover:underline dark:text-[color:var(--accent-light)]">
                           {t.patients.view} {locale === "ar" ? "←" : "→"}
                         </Link>
                       </td>

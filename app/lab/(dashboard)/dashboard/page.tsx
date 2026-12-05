@@ -73,7 +73,7 @@ export default function LabDashboardPage() {
             const idx = pipeline.indexOf(o.status);
             const next = idx >= 0 && idx < pipeline.length - 1 ? pipeline[idx + 1] : null;
             return (
-              <div key={o.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[color:var(--line)] px-3 py-2 text-sm">
+              <div key={o.id} className="nx-list-row">
                 <div>
                   <p className="font-bold text-heading">{p?.full_name}</p>
                   <p className="font-mono text-[11px] text-muted-brand">{o.order_number} · {locale === "ar" ? st.ar : st.en}</p>

@@ -48,7 +48,7 @@ export function Topbar({
 
   return (
     <>
-      <header className="flex items-center justify-between gap-4 rounded-2xl border border-[color:var(--line)] bg-[var(--surface)]/80 px-3 py-2.5 shadow-panel backdrop-blur-md sm:px-4">
+      <header className="nx-shell-chrome !mb-0">
         <div className="flex items-center gap-3">
           <MobileMenuButton onClick={onMenuClick} />
           {onToggleSidebar && (

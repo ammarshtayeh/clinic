@@ -53,9 +53,9 @@ export function EmptyState({ title, description, action, icon }: {
   icon?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-[color:var(--line)] bg-[var(--surface)]/60 px-6 py-16 text-center">
+    <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-[color:var(--line-strong)] bg-[color:var(--step-idle-bg)]/40 px-6 py-16 text-center">
       {icon && (
-        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[color:var(--step-idle-bg)] text-[color:var(--muted)]">
+        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[var(--surface)] text-[color:var(--accent-deep)] shadow-panel ring-1 ring-[color:var(--line)]">
           {icon}
         </div>
       )}
@@ -102,7 +102,7 @@ export function QuickAction({ href, label, icon, color }: {
   return (
     <a
       href={href}
-      className="group flex flex-col items-center gap-3 rounded-2xl border border-[color:var(--line)] bg-[var(--surface)] p-5 shadow-sm transition hover:-translate-y-1 hover:shadow-lg"
+      className="group flex flex-col items-center gap-3 rounded-2xl border border-[color:var(--line)] bg-[var(--surface)] p-5 shadow-panel transition hover:-translate-y-1 hover:border-[color:var(--accent)] hover:shadow-[var(--shadow-lift)]"
     >
       <div className="flex h-12 w-12 items-center justify-center rounded-2xl text-white shadow-md transition group-hover:scale-110" style={{ background: color }}>
         {icon}

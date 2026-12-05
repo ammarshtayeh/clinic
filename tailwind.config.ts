@@ -46,8 +46,9 @@ const config: Config = {
         },
       },
       boxShadow: {
-        cinema: "0 24px 60px -28px rgba(0,194,203,0.4)",
-        panel: "0 1px 0 rgba(255,255,255,0.6) inset, 0 12px 40px -20px rgba(11,61,86,0.28)",
+        cinema: "0 28px 70px -30px rgba(0,194,203,0.48)",
+        panel: "0 1px 0 rgba(255,255,255,0.7) inset, 0 14px 44px -22px rgba(11,61,86,0.3)",
+        lift: "0 22px 56px -24px rgba(0,194,203,0.4)",
       },
       animation: {
         "fade-in": "fadeIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) both",
