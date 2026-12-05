@@ -12,15 +12,19 @@ import { Button } from "@/components/ui/button";
 import type { Patient } from "@/lib/types/database";
 import { useLocale } from "@/lib/i18n/locale";
 import { toast } from "@/lib/toast-store";
+import { hasAppointmentSlotConflict } from "@/lib/srs/integrity";
+import { appendAuditLog } from "@/lib/srs/audit";
+import type { Appointment } from "@/lib/types/database";
 
 function NewAppointmentForm() {
   const { t, locale } = useLocale();
   const ar = locale === "ar";
-  const { clinic } = useClinic();
+  const { clinic, membership } = useClinic();
   const router = useRouter();
   const searchParams = useSearchParams();
   const supabase = createClient();
   const [patients, setPatients] = useState<Patient[]>([]);
+  const [existingAppts, setExistingAppts] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
   const [form, setForm] = useState({
@@ -38,6 +42,11 @@ function NewAppointmentForm() {
       .eq("clinic_id", clinic.id)
       .eq("is_active", true)
       .then(({ data }) => setPatients((data ?? []) as Patient[]));
+    supabase
+      .from("appointments")
+      .select("*")
+      .eq("clinic_id", clinic.id)
+      .then(({ data }) => setExistingAppts((data ?? []) as Appointment[]));
   }, [clinic, supabase]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -47,12 +56,26 @@ function NewAppointmentForm() {
       toast.error(ar ? "اختر المريض" : "Select a patient");
       return;
     }
+    const doctorId = membership?.user_id ?? null;
+    if (
+      hasAppointmentSlotConflict(existingAppts, {
+        doctor_id: doctorId,
+        appointment_date: form.appointment_date,
+        start_time: form.start_time,
+      })
+    ) {
+      const msg = ar ? "هذا الموعد محجوز مسبقاً" : "This appointment slot is already booked";
+      setError(msg);
+      toast.error(msg);
+      return;
+    }
     setLoading(true);
     setError("");
 
     const { error: insertError } = await supabase.from("appointments").insert({
       clinic_id: clinic.id,
       patient_id: form.patient_id,
+      doctor_id: doctorId,
       appointment_date: form.appointment_date,
       start_time: form.start_time,
       notes: form.notes || null,
@@ -66,6 +89,16 @@ function NewAppointmentForm() {
       return;
     }
 
+    appendAuditLog({
+      organization_id: clinic.id,
+      actor_id: doctorId,
+      actor_label: "clinic",
+      action: "appointment.create",
+      resource_type: "appointment",
+      resource_id: null,
+      summary_ar: "حجز موعد جديد",
+      summary_en: "New appointment booked",
+    });
     toast.success(ar ? "تم حجز الموعد" : "Appointment booked");
     router.push("/appointments");
   };

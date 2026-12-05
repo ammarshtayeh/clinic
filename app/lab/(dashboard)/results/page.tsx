@@ -9,10 +9,12 @@ import {
   amendResult, enterResultValue, loadLabDb, releaseResult, runQc, signOffResult,
 } from "@/lib/lab/store";
 import { canSignOffResults, canValidateQc } from "@/lib/lab/permissions";
+import { filterLabResultsForRole } from "@/lib/lab/result-visibility";
 import type { LabPatient, LabResult, LabSession } from "@/lib/lab/types";
 import { RESULT_STATUS } from "@/lib/lab/labels";
 import { useLocale } from "@/lib/i18n/locale";
 import { toast } from "@/lib/toast-store";
+import { appendAuditLog } from "@/lib/srs/audit";
 
 export default function LabResultsPage() {
   const { locale } = useLocale();
@@ -26,15 +28,16 @@ export default function LabResultsPage() {
 
   const refresh = () => {
     const db = loadLabDb();
-    setResults(db.results);
-    setPatients(db.patients);
     setSession(db.session);
+    setPatients(db.patients);
+    setResults(filterLabResultsForRole(db.results, db.session?.role));
   };
   useEffect(() => { refresh(); }, []);
 
   const patientMap = useMemo(() => Object.fromEntries(patients.map((p) => [p.id, p])), [patients]);
   const canQc = session ? canValidateQc(session.role) : false;
   const canSign = session ? canSignOffResults(session.role) : false;
+  const internalView = session ? canValidateQc(session.role) || canSignOffResults(session.role) : false;
 
   const saveValue = (r: LabResult) => {
     const value = editing[r.id] ?? r.value;
@@ -75,6 +78,16 @@ export default function LabResultsPage() {
       toast.error(locale === "ar" ? "يلزم اجتياز QC أولاً" : "QC validation required first");
       return;
     }
+    appendAuditLog({
+      organization_id: "lab",
+      actor_id: session?.staff_id ?? null,
+      actor_label: session?.full_name ?? "lab",
+      action: "lab.result_approve",
+      resource_type: "lab_result",
+      resource_id: r.id,
+      summary_ar: "توقيع طبي على نتيجة",
+      summary_en: "Clinical sign-off on result",
+    });
     toast.success(locale === "ar" ? "تم التوقيع الطبي" : "Clinically signed off");
     refresh();
   };
@@ -85,6 +98,16 @@ export default function LabResultsPage() {
       toast.error(locale === "ar" ? "يلزم التوقيع الطبي قبل الإصدار" : "Doctor sign-off required before release");
       return;
     }
+    appendAuditLog({
+      organization_id: "lab",
+      actor_id: session?.staff_id ?? null,
+      actor_label: session?.full_name ?? "lab",
+      action: "lab.result_approve",
+      resource_type: "lab_result",
+      resource_id: r.id,
+      summary_ar: "إصدار نتيجة للمخولين",
+      summary_en: "Result released to authorized parties",
+    });
     toast.success(locale === "ar" ? "أُصدرت النتيجة" : "Result released");
     refresh();
   };
@@ -108,6 +131,14 @@ export default function LabResultsPage() {
             ? "نطاقات مرجعية، أعلام تلقائية، QC، توقيع طبي، وتاريخ التعديلات"
             : "Reference ranges, auto-flags, QC, doctor sign-off, amendment history"}
         />
+
+        {!internalView && (
+          <p className="rounded-xl border border-[color:var(--line)] bg-[color:var(--step-idle-bg)] px-4 py-3 text-xs font-semibold text-muted-brand">
+            {locale === "ar"
+              ? "تظهر فقط النتائج المعتمدة/المُصدَرة — النتائج غير المعتمدة مخفية حسب صلاحياتك."
+              : "Only signed-off/released results are shown — unapproved results are hidden for your role."}
+          </p>
+        )}
 
         <div className="space-y-3">
           {results.map((r) => {

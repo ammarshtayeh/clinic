@@ -14,6 +14,8 @@ import { readClinicPrefs, writeClinicPrefs, type ClinicPrefs } from "@/lib/clini
 import { getSpecialty } from "@/lib/specialties/registry";
 import { Upload, Lock, Building2, Palette, Clock } from "lucide-react";
 import Image from "next/image";
+import { AuditLogPanel } from "@/components/srs/audit-log-panel";
+import { SRS_FRONTEND_COMPLIANCE } from "@/lib/srs/compliance";
 
 export default function SettingsPage() {
   const { clinic, membership, refresh } = useClinic();
@@ -210,6 +212,37 @@ export default function SettingsPage() {
               </p>
             </div>
           </div>
+        </Card>
+
+        <div className="lg:col-span-2">
+          <AuditLogPanel organizationId={clinic?.id} />
+        </div>
+
+        <Card
+          title={locale === "ar" ? "امتثال SRS (فرونت فقط)" : "SRS compliance (frontend only)"}
+          className="lg:col-span-2"
+        >
+          <ul className="grid gap-2 sm:grid-cols-2">
+            {SRS_FRONTEND_COMPLIANCE.map((item) => (
+              <li key={item.id} className="nx-list-row !items-start">
+                <div>
+                  <p className="text-sm font-bold text-heading">{item.title}</p>
+                  <p className="nx-caption mt-0.5">{item.srs} · {item.note}</p>
+                </div>
+                <span
+                  className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold ${
+                    item.status === "done"
+                      ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                      : item.status === "partial"
+                        ? "bg-amber-500/15 text-amber-800 dark:text-amber-200"
+                        : "bg-[color:var(--step-idle-bg)] text-muted-brand"
+                  }`}
+                >
+                  {item.status}
+                </span>
+              </li>
+            ))}
+          </ul>
         </Card>
       </div>
     </div>

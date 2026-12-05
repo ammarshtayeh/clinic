@@ -14,6 +14,7 @@ import type { Messages } from "@/lib/i18n/messages";
 import {
   Building2, CreditCard, PowerOff, Clock, UserPlus, Wallet, type LucideIcon,
 } from "lucide-react";
+import { AuditLogPanel } from "@/components/srs/audit-log-panel";
 
 interface Event {
   id: string;
@@ -116,6 +117,10 @@ export default function ActivityPage() {
       <p className="mt-4 flex items-center gap-2 text-xs text-slate-600">
         <Building2 size={13} /> {t.admin.activityMockNote}
       </p>
+
+      <div className="mt-6">
+        <AuditLogPanel />
+      </div>
     </div>
   );
 }

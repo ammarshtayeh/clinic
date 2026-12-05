@@ -10,6 +10,7 @@ import { toast } from "@/lib/toast-store";
 import type { AppointmentStatus } from "@/lib/types/database";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
+import { appendAuditLog } from "@/lib/srs/audit";
 import clsx from "clsx";
 
 export interface RoutingAppt {
@@ -60,6 +61,16 @@ export function RoutingBoard({
     if (appt.status === next) return;
     setBusy(appt.id);
     await supabase.from("appointments").update({ status: next }).eq("id", appt.id);
+    appendAuditLog({
+      organization_id: clinic?.id ?? null,
+      actor_id: null,
+      actor_label: "routing-board",
+      action: "appointment.status_change",
+      resource_type: "appointment",
+      resource_id: appt.id,
+      summary_ar: `تغيير حالة → ${next}`,
+      summary_en: `Status → ${next}`,
+    });
     toast.success(ar ? "تم تحديث الحالة" : "Status updated");
     setBusy(null);
     onChanged?.();

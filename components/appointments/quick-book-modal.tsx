@@ -9,6 +9,9 @@ import { Button } from "@/components/ui/button";
 import { toast } from "@/lib/toast-store";
 import type { Patient } from "@/lib/types/database";
 import { format } from "date-fns";
+import { hasAppointmentSlotConflict } from "@/lib/srs/integrity";
+import { appendAuditLog } from "@/lib/srs/audit";
+import type { Appointment } from "@/lib/types/database";
 
 const SLOTS = ["09:00", "09:30", "10:00", "10:30", "11:00", "11:30", "12:00", "13:00", "14:00", "14:30", "15:00", "15:30", "16:00"];
 
@@ -25,7 +28,7 @@ export function QuickBookButton() {
 
 function QuickBookModal({ onClose }: { onClose: () => void }) {
   const { clinic, membership } = useClinic();
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const supabase = createClient();
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [patients, setPatients] = useState<Patient[]>([]);
@@ -36,11 +39,14 @@ function QuickBookModal({ onClose }: { onClose: () => void }) {
   const [saving, setSaving] = useState(false);
   const [quickName, setQuickName] = useState("");
   const [quickPhone, setQuickPhone] = useState("");
+  const [existingAppts, setExistingAppts] = useState<Appointment[]>([]);
 
   useEffect(() => {
     if (!clinic) return;
     supabase.from("patients").select("*").eq("clinic_id", clinic.id).eq("is_active", true).order("full_name")
       .then(({ data }) => setPatients((data ?? []) as Patient[]));
+    supabase.from("appointments").select("*").eq("clinic_id", clinic.id)
+      .then(({ data }) => setExistingAppts((data ?? []) as Appointment[]));
   }, [clinic, supabase]);
 
   const selected = patients.find((p) => p.id === patientId);
@@ -78,15 +84,37 @@ function QuickBookModal({ onClose }: { onClose: () => void }) {
     setSaving(true);
     const pid = await ensurePatient();
     if (!pid) { setSaving(false); return; }
+    const doctorId = membership?.user_id ?? null;
+    if (
+      hasAppointmentSlotConflict(existingAppts, {
+        doctor_id: doctorId,
+        appointment_date: date,
+        start_time: `${time}:00`,
+      })
+    ) {
+      toast.error(locale === "ar" ? "هذا الموعد محجوز مسبقاً" : "This appointment slot is already booked");
+      setSaving(false);
+      return;
+    }
     await supabase.from("appointments").insert({
       clinic_id: clinic.id,
       patient_id: pid,
-      doctor_id: membership?.user_id ?? null,
+      doctor_id: doctorId,
       appointment_date: date,
       start_time: `${time}:00`,
       end_time: null,
       status: "scheduled",
       notes: notes || null,
+    });
+    appendAuditLog({
+      organization_id: clinic.id,
+      actor_id: doctorId,
+      actor_label: "clinic",
+      action: "appointment.create",
+      resource_type: "appointment",
+      resource_id: null,
+      summary_ar: "حجز سريع",
+      summary_en: "Quick book",
     });
     setSaving(false);
     toast.success(t.booking.success);

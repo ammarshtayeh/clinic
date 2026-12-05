@@ -11,6 +11,7 @@ import {
 } from "@/lib/pharmacy/store";
 import { toast } from "@/lib/toast-store";
 import { useLocale } from "@/lib/i18n/locale";
+import { appendAuditLog } from "@/lib/srs/audit";
 
 type CartLine = { drug_id: string; qty: number };
 
@@ -96,12 +97,27 @@ export default function DispensePage() {
         sold_by: session?.full_name ?? "Pharmacist",
       });
       setWarnings(w);
+      appendAuditLog({
+        organization_id: session?.pharmacy_id ?? "pharmacy",
+        actor_id: session?.user_id ?? null,
+        actor_label: session?.full_name ?? "Pharmacist",
+        action: "pharmacy.dispense",
+        resource_type: "sale",
+        resource_id: sale.id,
+        summary_ar: `صرف ${sale.invoice_number}`,
+        summary_en: `Dispense ${sale.invoice_number}`,
+      });
       if (w.length) toast.info(ar ? "تنبيهات تفاعل — راجع قبل التسليم" : "Interaction alerts — review before handoff");
       else toast.success(ar ? `تم الصرف ${sale.invoice_number}` : `Dispensed ${sale.invoice_number}`);
       setCart([]);
       setDiscount(0);
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "Error");
+      const msg = err instanceof Error ? err.message : "Error";
+      if (msg.startsWith("INSUFFICIENT_STOCK")) {
+        toast.error(ar ? `مخزون غير كافٍ — ${msg.replace("INSUFFICIENT_STOCK: ", "")}` : msg);
+      } else {
+        toast.error(msg);
+      }
     }
   };
 

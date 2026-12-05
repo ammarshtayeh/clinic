@@ -216,7 +216,11 @@ export function createSale(input: {
   for (const l of input.lines) {
     const drug = db.drugs.find((d) => d.id === l.drug_id);
     if (!drug) throw new Error("Drug not found");
-    if (drug.qty < l.qty) throw new Error(`مخزون غير كافٍ: ${drug.name_ar}`);
+    if (drug.qty < l.qty) {
+      const err = new Error(`INSUFFICIENT_STOCK: ${drug.name_ar}`);
+      (err as Error & { code?: string }).code = "INSUFFICIENT_STOCK";
+      throw err;
+    }
     const unit = l.unit_price ?? drug.sell_price;
     const disc = l.discount ?? 0;
     const line_total = Math.max(0, unit * l.qty - disc);

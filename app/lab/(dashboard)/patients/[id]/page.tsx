@@ -13,6 +13,7 @@ import { toast } from "@/lib/toast-store";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { RequireLabModule } from "@/components/lab/auth/require-lab-module";
+import { filterLabResultsForRole } from "@/lib/lab/result-visibility";
 
 export default function LabPatientDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -33,7 +34,10 @@ export default function LabPatientDetailPage() {
     return {
       orders: db.orders.filter((o) => o.patient_id === id),
       samples: db.samples.filter((s) => s.patient_id === id),
-      results: db.results.filter((r) => r.patient_id === id),
+      results: filterLabResultsForRole(
+        db.results.filter((r) => r.patient_id === id),
+        db.session?.role,
+      ),
       invoices: db.invoices.filter((i) => i.patient_id === id),
     };
   }, [id, patient]);
