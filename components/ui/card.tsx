@@ -1,3 +1,4 @@
+import Link from "next/link";
 import clsx from "clsx";
 
 export function Card({ children, className, title, action, dark }: {
@@ -100,7 +101,7 @@ export function QuickAction({ href, label, icon, color }: {
   color: string;
 }) {
   return (
-    <a
+    <Link
       href={href}
       className="group flex flex-col items-center gap-3 rounded-2xl border border-[color:var(--line)] bg-[var(--surface)] p-5 shadow-panel transition hover:-translate-y-1 hover:border-[color:var(--accent)] hover:shadow-[var(--shadow-lift)]"
     >
@@ -108,6 +109,6 @@ export function QuickAction({ href, label, icon, color }: {
         {icon}
       </div>
       <span className="nx-label text-heading">{label}</span>
-    </a>
+    </Link>
   );
 }

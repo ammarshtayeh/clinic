@@ -181,7 +181,7 @@ function AccountantDash({ data }: { data: DashboardData }) {
         <ul className="space-y-2 text-sm">
           {data.openInvoices.map((inv) => (
             <li key={inv.id} className="flex justify-between rounded-xl bg-slate-50 px-3 py-2 dark:bg-slate-800">
-              <Link href={`/invoices/${inv.id}`} className="font-bold text-cyan-700">#{inv.invoice_number}</Link>
+              <Link href={`/invoices/${inv.id}`} className="font-bold text-[color:var(--accent-deep)] dark:text-[color:var(--accent-light)]">#{inv.invoice_number}</Link>
               <span>{Number(inv.total) - Number(inv.paid_amount)}</span>
             </li>
           ))}

@@ -14,14 +14,17 @@ import { Plus } from "lucide-react";
 import { format } from "date-fns";
 import { QuickBookButton } from "@/components/appointments/quick-book-modal";
 import { useLocale } from "@/lib/i18n/locale";
+import { specialtyPrimaryHref } from "@/lib/specialties/registry";
 
 export default function AppointmentsPage() {
   const { clinic } = useClinic();
   const { t, locale } = useLocale();
+  const ar = locale === "ar";
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(true);
   const supabase = createClient();
   const today = format(new Date(), "yyyy-MM-dd");
+  const clinicalHref = specialtyPrimaryHref(clinic?.specialty);
 
   useEffect(() => {
     if (!clinic) return;
@@ -66,10 +69,21 @@ export default function AppointmentsPage() {
           <div className="space-y-2">
             {appointments.map((a) => {
               return (
-                <div key={a.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[color:var(--line)] p-4 transition hover:border-cyan-200 hover:shadow-sm">
-                  <div>
+                <div key={a.id} className="nx-list-row gap-3 !p-4">
+                  <div className="min-w-0 flex-1">
                     <p className="font-bold text-heading">{a.patient?.full_name} <span className="text-xs font-semibold text-muted-brand">#{a.patient?.file_number}</span></p>
                     <p className="text-sm font-semibold text-muted-brand">{a.appointment_date} · <span dir="ltr">{a.start_time?.slice(0, 5)}</span></p>
+                    <div className="mt-2 flex flex-wrap gap-1.5">
+                      <Link href={`/patients/${a.patient_id}`}>
+                        <Button size="sm" variant="ghost" className="!h-7 !px-2 !text-[10px]">{ar ? "الملف" : "File"}</Button>
+                      </Link>
+                      <Link href={`${clinicalHref}?patient=${a.patient_id}`}>
+                        <Button size="sm" variant="ghost" className="!h-7 !px-2 !text-[10px]">{ar ? "فحص" : "Exam"}</Button>
+                      </Link>
+                      <Link href={`/invoices/new?patient=${a.patient_id}`}>
+                        <Button size="sm" variant="ghost" className="!h-7 !px-2 !text-[10px]">{ar ? "فاتورة" : "Bill"}</Button>
+                      </Link>
+                    </div>
                   </div>
                   <div className="flex flex-wrap items-center gap-2">
                     <StatusBadge status={a.status} type="appointment" />
@@ -77,7 +91,7 @@ export default function AppointmentsPage() {
                       className="rounded-xl border-2 border-[color:var(--line)] bg-[var(--input-bg)] px-3 py-2 text-xs font-bold text-heading"
                       value={a.status}
                       onChange={(e) => updateStatus(a.id, e.target.value as Appointment["status"])}
-                      aria-label={locale === "ar" ? "تغيير الحالة" : "Change status"}
+                      aria-label={ar ? "تغيير الحالة" : "Change status"}
                     >
                       {statusOptions.map((s) => (
                         <option key={s.value} value={s.value}>{s.label}</option>

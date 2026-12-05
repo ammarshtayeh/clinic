@@ -73,7 +73,7 @@ export function RoutingBoard({
     <Card
       title={ar ? "لوحة التوجيه — يوم العيادة" : "Routing board — clinic day"}
       action={
-        <Link href="/appointments" className="text-xs font-bold text-cyan-700 hover:underline">
+        <Link href="/appointments" className="text-xs font-bold text-[color:var(--accent-deep)] hover:underline dark:text-[color:var(--accent-light)]">
           {ar ? "كل المواعيد" : "All appointments"}
         </Link>
       }
@@ -132,7 +132,7 @@ export function RoutingBoard({
                     <div className="mt-2 flex flex-wrap gap-1">
                       <Link href={`/patients/${a.patient_id}`}>
                         <Button size="sm" variant="ghost" className="!h-7 !px-2 !text-[10px]">
-                          {ar ? "الملف" : "Chart"}
+                          {ar ? "الملف" : "File"}
                         </Button>
                       </Link>
                       <Link href={`${clinicalHref}?patient=${a.patient_id}`}>

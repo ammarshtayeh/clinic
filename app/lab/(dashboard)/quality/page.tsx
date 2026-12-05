@@ -168,11 +168,11 @@ export default function LabQualityPage() {
           </ul>
         </Card>
 
-        <Card title={locale === "ar" ? "واجهات الأجهزة (placeholder)" : "Instrument interfaces (placeholder)"}>
+        <Card title={locale === "ar" ? "واجهات الأجهزة — مخطّط" : "Instrument interfaces — planned"}>
           <p className="mb-3 text-xs text-muted-brand">
             {locale === "ar"
-              ? "محاكاة HL7/ASTM — جاهزة للربط لاحقاً دون كسر مسار العمل اليدوي"
-              : "HL7/ASTM stubs — ready to wire later without breaking manual workflow"}
+              ? "مسار العمل اليدوي كامل الآن. ربط HL7/ASTM سيُضاف لاحقاً دون كسر المسار الحالي."
+              : "Manual workflow is complete today. HL7/ASTM wiring will land later without breaking this path."}
           </p>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {instruments.map((inst) => (

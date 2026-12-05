@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { Suspense, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 import { createClient } from "@/lib/supabase/client";
 import { useClinic } from "@/lib/hooks/use-clinic";
 import { PageHeader, Card, EmptyState } from "@/components/ui/card";
@@ -13,13 +14,16 @@ import { format } from "date-fns";
 
 import { useLocale } from "@/lib/i18n/locale";
 
-export default function PrescriptionsPage() {
-  const { t } = useLocale();
+function PrescriptionsPageInner() {
+  const { t, locale } = useLocale();
+  const ar = locale === "ar";
   const { clinic, profile } = useClinic();
+  const searchParams = useSearchParams();
   const [rows, setRows] = useState<Prescription[]>([]);
   const [patients, setPatients] = useState<Patient[]>([]);
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
+  const [presetPatient, setPresetPatient] = useState(searchParams.get("patient") ?? "");
   const supabase = createClient();
 
   const load = () => {
@@ -37,20 +41,28 @@ export default function PrescriptionsPage() {
 
   useEffect(load, [clinic, supabase]);
 
+  useEffect(() => {
+    const pid = searchParams.get("patient");
+    if (pid) {
+      setPresetPatient(pid);
+      setCreating(true);
+    }
+  }, [searchParams]);
+
   return (
     <div>
       <PageHeader
         title={t.prescriptions.title}
-        action={<Button size="sm" onClick={() => setCreating(true)}><Plus size={16} /> {t.prescriptions.new}</Button>}
+        action={<Button size="sm" onClick={() => { setPresetPatient(""); setCreating(true); }}><Plus size={16} /> {t.prescriptions.new}</Button>}
       />
 
       <Card>
         {loading ? <TableSkeleton /> : rows.length === 0 ? (
           <EmptyState
             icon={<Pill size={48} />}
-            title="لا توجد وصفات بعد"
-            description="ابدأ بإصدار أول وصفة طبية لمريض"
-            action={<Button onClick={() => setCreating(true)}><Plus size={16} /> وصفة جديدة</Button>}
+            title={ar ? "لا توجد وصفات بعد" : "No prescriptions yet"}
+            description={ar ? "ابدأ بإصدار أول وصفة طبية لمريض" : "Issue the first prescription for a patient"}
+            action={<Button onClick={() => setCreating(true)}><Plus size={16} /> {t.prescriptions.new}</Button>}
           />
         ) : (
           <div className="space-y-3">
@@ -66,11 +78,21 @@ export default function PrescriptionsPage() {
           patients={patients}
           clinicId={clinic?.id ?? ""}
           doctorId={profile?.id ?? null}
+          initialPatientId={presetPatient}
           onClose={() => setCreating(false)}
           onCreated={() => { setCreating(false); load(); }}
         />
       )}
     </div>
+  );
+}
+
+export default function PrescriptionsPage() {
+  const { t } = useLocale();
+  return (
+    <Suspense fallback={<div className="nx-label py-12 text-center">{t.loading}</div>}>
+      <PrescriptionsPageInner />
+    </Suspense>
   );
 }
 
@@ -134,15 +156,16 @@ function PrescriptionRow({ rx, doctorName, clinicName }: { rx: Prescription; doc
 const EMPTY_ITEM: PrescriptionItem = { drug: "", dose: "", frequency: "", duration: "" };
 
 function CreatePrescription({
-  patients, clinicId, doctorId, onClose, onCreated,
+  patients, clinicId, doctorId, initialPatientId = "", onClose, onCreated,
 }: {
   patients: Patient[];
   clinicId: string;
   doctorId: string | null;
+  initialPatientId?: string;
   onClose: () => void;
   onCreated: () => void;
 }) {
-  const [patientId, setPatientId] = useState("");
+  const [patientId, setPatientId] = useState(initialPatientId);
   const [diagnosis, setDiagnosis] = useState("");
   const [notes, setNotes] = useState("");
   const [items, setItems] = useState<PrescriptionItem[]>([{ ...EMPTY_ITEM }]);
