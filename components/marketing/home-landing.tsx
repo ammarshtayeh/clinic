@@ -81,19 +81,28 @@ export function HomeLanding() {
           </p>
 
           <div className="mt-10 flex flex-col items-center gap-4">
-            <Link
-              href="/login"
-              className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-l from-[#00C2CB] to-[#0891a8] px-8 py-3.5 text-sm font-bold text-[#031016] shadow-[0_12px_40px_-12px_rgba(0,194,203,0.55)] transition hover:brightness-110"
-            >
-              {t.home.enterClinic}
-              <Arrow size={16} />
-            </Link>
-            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+            <div className="flex flex-wrap items-center justify-center gap-3">
+              <Link
+                href="/login"
+                className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-l from-[#00C2CB] to-[#0891a8] px-8 py-3.5 text-sm font-bold text-[#031016] shadow-[0_12px_40px_-12px_rgba(0,194,203,0.55)] transition hover:brightness-110"
+              >
+                {t.home.enterClinic}
+                <Arrow size={16} />
+              </Link>
               <Link
                 href="/lab/login"
+                className="inline-flex items-center gap-2 rounded-2xl border border-teal-400/40 bg-teal-950/60 px-8 py-3.5 text-sm font-bold text-teal-100 transition hover:border-teal-300 hover:bg-teal-900/70"
+              >
+                {locale === "ar" ? "دخول المختبر" : "Enter lab"}
+                <Arrow size={16} />
+              </Link>
+            </div>
+            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+              <Link
+                href="/lab"
                 className="text-xs font-medium text-slate-500 underline-offset-4 transition hover:text-teal-300 hover:underline"
               >
-                {locale === "ar" ? "بوابة المختبرات والمراكز" : "Labs & medical centers"}
+                {locale === "ar" ? "نظام المختبرات والمراكز الطبية" : "Labs & medical centers product"}
               </Link>
               <Link
                 href="/admin/login"

@@ -92,7 +92,33 @@ export default function AdminClinicsPage() {
         title={t.admin.clinicsTitle}
         description={t.admin.clinicsDesc}
         badge={<Badge variant="gold">{clinics.length} {t.admin.clinicUnit}</Badge>}
-        action={<Button variant="gold" onClick={() => setAdding(true)}><Plus size={16} /> {t.admin.newClinicDoctor}</Button>}
+        action={
+          <div className="flex flex-wrap gap-2">
+            <Button
+              variant="ghost"
+              onClick={() => {
+                const rows = [
+                  ["name", "city", "owner", "email", "plan", "status", "specialty", "monthly_fee"],
+                  ...filtered.map((c) => [
+                    c.name, c.city ?? "", c.owner_name ?? "", c.email ?? "", c.plan,
+                    c.subscription_status, c.specialty ?? "dental", String(c.monthly_fee),
+                  ]),
+                ];
+                const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(",")).join("\n");
+                const blob = new Blob([csv], { type: "text/csv;charset=utf-8" });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement("a");
+                a.href = url;
+                a.download = "nexclin-clinics.csv";
+                a.click();
+                URL.revokeObjectURL(url);
+              }}
+            >
+              {locale === "ar" ? "تصدير CSV" : "Export CSV"}
+            </Button>
+            <Button variant="gold" onClick={() => setAdding(true)}><Plus size={16} /> {t.admin.newClinicDoctor}</Button>
+          </div>
+        }
         dark
       />
 
