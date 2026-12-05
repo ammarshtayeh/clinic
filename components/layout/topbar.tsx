@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useCallback } from "react";
-import { Search, Bell } from "lucide-react";
+import { Search, Bell, PanelLeftClose, PanelLeftOpen, PanelRightClose, PanelRightOpen } from "lucide-react";
 import Link from "next/link";
 import { useClinic } from "@/lib/hooks/use-clinic";
 import { format } from "date-fns";
@@ -11,9 +11,20 @@ import { CommandSearch } from "@/components/layout/command-search";
 import { LocaleThemeControls } from "@/components/layout/locale-theme-controls";
 import { useLocale } from "@/lib/i18n/locale";
 
-export function Topbar({ onMenuClick }: { onMenuClick: () => void }) {
+export function Topbar({
+  onMenuClick,
+  sidebarOpen,
+  onToggleSidebar,
+}: {
+  onMenuClick: () => void;
+  sidebarOpen?: boolean;
+  onToggleSidebar?: () => void;
+}) {
   const { profile, membership } = useClinic();
   const { locale, t } = useLocale();
+  const HideIcon = locale === "ar" ? PanelRightClose : PanelLeftClose;
+  const ShowIcon = locale === "ar" ? PanelRightOpen : PanelLeftOpen;
+  const ToggleIcon = sidebarOpen ? HideIcon : ShowIcon;
   const [searchOpen, setSearchOpen] = useState(false);
   const today = format(new Date(), locale === "ar" ? "EEEE، d MMMM yyyy" : "EEEE, d MMMM yyyy", {
     locale: locale === "ar" ? ar : enUS,
@@ -40,6 +51,17 @@ export function Topbar({ onMenuClick }: { onMenuClick: () => void }) {
       <header className="flex items-center justify-between gap-4 rounded-2xl border border-[color:var(--line)] bg-[var(--surface)]/80 px-3 py-2.5 shadow-panel backdrop-blur-md sm:px-4">
         <div className="flex items-center gap-3">
           <MobileMenuButton onClick={onMenuClick} />
+          {onToggleSidebar && (
+            <button
+              type="button"
+              onClick={onToggleSidebar}
+              className="hidden h-10 w-10 items-center justify-center rounded-xl border border-[color:var(--line)] bg-[var(--bg)] text-heading transition hover:border-[#00C2CB]/50 hover:text-[#0A7A84] lg:inline-flex"
+              title={sidebarOpen ? (locale === "ar" ? "إخفاء القائمة" : "Hide sidebar") : (locale === "ar" ? "إظهار القائمة" : "Show sidebar")}
+              aria-label={sidebarOpen ? (locale === "ar" ? "إخفاء القائمة" : "Hide sidebar") : (locale === "ar" ? "إظهار القائمة" : "Show sidebar")}
+            >
+              <ToggleIcon size={18} />
+            </button>
+          )}
           <div>
             <p className="nx-subtitle !text-base md:!text-lg">
               {greeting}{profile?.full_name ? `، ${profile.full_name.split(" ")[0]}` : ""}

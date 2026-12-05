@@ -157,11 +157,14 @@ export function HomeLanding() {
         </section>
 
         <section id="portals" className="mx-auto max-w-6xl px-6 pb-20 md:px-8">
-          <div className="mb-8 text-center">
+          <div className="mb-10 text-center">
+            <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#5ec8d1]">
+              {ar ? "الوصول" : "Access"}
+            </p>
             <h2 className="font-display text-2xl font-bold text-white md:text-3xl">
               {ar ? "مداخل المنصة" : "Platform portals"}
             </h2>
-            <p className="mt-2 text-sm text-slate-400">
+            <p className="mx-auto mt-2 max-w-lg text-sm font-medium text-slate-300">
               {ar
                 ? "كل منتج معزول وواضح: عيادة · مختبر · صيدلية · إدارة"
                 : "Each product is isolated and clear: clinic · lab · pharmacy · admin"}
@@ -174,23 +177,23 @@ export function HomeLanding() {
                 <Link
                   key={p.href}
                   href={p.href}
-                  className="nx-portal-card group relative z-[1] flex flex-col p-5"
+                  className="nx-portal-card group relative z-[1] flex min-h-[11.5rem] flex-col p-6"
                   style={{ ["--portal-accent" as string]: p.accent }}
                 >
                   <span
-                    className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl text-white shadow-lg transition group-hover:scale-105"
-                    style={{ background: `linear-gradient(145deg, ${p.accent}, color-mix(in srgb, ${p.accent} 55%, #031016))` }}
+                    className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl text-white shadow-[0_12px_28px_-12px_rgba(0,0,0,0.55)] transition group-hover:scale-105"
+                    style={{ background: `linear-gradient(145deg, ${p.accent}, color-mix(in srgb, ${p.accent} 45%, #031016))` }}
                   >
-                    <Icon size={18} />
+                    <Icon size={20} />
                   </span>
-                  <h3 className="font-display text-sm font-bold text-white">{p.title}</h3>
-                  <p className="mt-1.5 flex-1 text-xs leading-relaxed text-slate-400">{p.desc}</p>
+                  <h3 className="font-display text-base font-bold text-white">{p.title}</h3>
+                  <p className="mt-2 flex-1 text-sm font-medium leading-relaxed text-slate-300">{p.desc}</p>
                   <span
-                    className="mt-5 inline-flex items-center gap-1.5 text-xs font-bold"
+                    className="mt-5 inline-flex items-center gap-1.5 text-sm font-bold"
                     style={{ color: p.accent }}
                   >
                     {p.cta}
-                    <Arrow size={12} className="transition group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
+                    <Arrow size={14} className="transition group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
                   </span>
                 </Link>
               );
@@ -201,64 +204,70 @@ export function HomeLanding() {
         <div className="mx-auto max-w-6xl px-6 pb-16 md:px-8">
           <ClinicDayPreview />
 
-          <section className="mb-16 mt-4">
-            <div className="mb-8 text-center">
+          <section className="mb-16 mt-2">
+            <div className="mb-10 text-center">
+              <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#5ec8d1]">
+                {ar ? "التخصصات" : "Specialties"}
+              </p>
               <h2 className="font-display text-2xl font-bold tracking-tight text-white md:text-3xl">{t.home.specialtiesTitle}</h2>
-              <p className="mt-2 text-sm text-slate-400">{t.home.specialtiesSub}</p>
+              <p className="mx-auto mt-2 max-w-lg text-sm font-medium text-slate-300">{t.home.specialtiesSub}</p>
             </div>
-            <div className="page-enter-stagger grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
+            <div className="page-enter-stagger grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
               {specialties.map(({ icon: Icon, title, desc, color }) => (
                 <div
                   key={title}
-                  className="rounded-2xl border border-white/[0.08] bg-white/[0.025] p-5 text-center transition hover:-translate-y-1 hover:border-white/20 hover:bg-white/[0.05]"
+                  className="rounded-2xl border border-white/12 bg-gradient-to-b from-white/[0.06] to-white/[0.02] p-6 text-center transition duration-300 hover:-translate-y-1 hover:border-white/25"
                 >
                   <div
-                    className="mx-auto mb-3 flex h-11 w-11 items-center justify-center rounded-xl text-white shadow-[0_10px_28px_-12px_rgba(0,0,0,0.6)]"
+                    className="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-2xl text-white shadow-[0_12px_28px_-12px_rgba(0,0,0,0.55)]"
                     style={{ background: color }}
                   >
-                    <Icon size={18} />
+                    <Icon size={20} />
                   </div>
                   <h3 className="font-display text-sm font-bold text-white">{title}</h3>
-                  <p className="mt-1 text-[12px] leading-relaxed text-slate-400">{desc}</p>
+                  <p className="mt-2 text-xs font-medium leading-relaxed text-slate-300">{desc}</p>
                 </div>
               ))}
             </div>
           </section>
 
           <section className="mb-16">
-            <div className="mb-8 text-center">
+            <div className="mb-10 text-center">
+              <p className="mb-2 text-[11px] font-bold uppercase tracking-[0.14em] text-[#5ec8d1]">
+                {ar ? "القدرات" : "Capabilities"}
+              </p>
               <h2 className="font-display text-2xl font-bold tracking-tight text-white md:text-3xl">{t.home.featuresTitle}</h2>
-              <p className="mt-2 text-sm text-slate-400">{t.home.featuresSub}</p>
+              <p className="mx-auto mt-2 max-w-lg text-sm font-medium text-slate-300">{t.home.featuresSub}</p>
             </div>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {features.map(({ icon: Icon, title, desc }) => (
                 <div
                   key={title}
-                  className="group rounded-2xl border border-white/[0.08] bg-gradient-to-br from-white/[0.04] to-transparent p-5 transition hover:border-[#00C2CB]/35"
+                  className="group rounded-2xl border border-white/12 bg-gradient-to-br from-white/[0.06] via-white/[0.02] to-transparent p-6 transition duration-300 hover:-translate-y-0.5 hover:border-[#00C2CB]/40"
                 >
-                  <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-[#00C2CB]/12 text-[#7ef0f6] transition group-hover:bg-[#00C2CB]/2">
+                  <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-[#00C2CB]/15 text-[#7ef0f6] transition group-hover:bg-[#00C2CB]/25">
                     <Icon size={18} />
                   </div>
-                  <h3 className="font-display text-sm font-semibold text-white">{title}</h3>
-                  <p className="mt-1 text-sm text-slate-400">{desc}</p>
+                  <h3 className="font-display text-base font-bold text-white">{title}</h3>
+                  <p className="mt-2 text-sm font-medium leading-relaxed text-slate-300">{desc}</p>
                 </div>
               ))}
             </div>
           </section>
 
-          <section className="mb-14 grid gap-6 rounded-3xl border border-white/[0.08] bg-white/[0.03] p-6 sm:grid-cols-3 sm:p-8">
+          <section className="mb-14 grid gap-6 rounded-3xl border border-white/12 bg-gradient-to-br from-white/[0.06] to-white/[0.02] p-7 sm:grid-cols-3 sm:p-9">
             {[
               { icon: ShieldCheck, title: t.home.secure, desc: t.home.secureDesc },
               { icon: Zap, title: t.home.fast, desc: t.home.fastDesc },
               { icon: Clock, title: t.home.savesTime, desc: t.home.savesTimeDesc },
             ].map(({ icon: Icon, title, desc }) => (
-              <div key={title} className="flex items-start gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#00C2CB]/15 text-[#00C2CB]">
-                  <Icon size={16} />
+              <div key={title} className="flex items-start gap-3.5">
+                <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#00C2CB]/18 text-[#7ef0f6]">
+                  <Icon size={18} />
                 </span>
                 <div>
-                  <p className="font-display text-sm font-semibold text-white">{title}</p>
-                  <p className="mt-0.5 text-xs leading-relaxed text-slate-400">{desc}</p>
+                  <p className="font-display text-sm font-bold text-white">{title}</p>
+                  <p className="mt-1 text-xs font-medium leading-relaxed text-slate-300">{desc}</p>
                 </div>
               </div>
             ))}

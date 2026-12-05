@@ -481,20 +481,22 @@ button:active:not(:disabled) { transform: translateY(0); }
   .nx-portal-card {
     position: relative;
     overflow: hidden;
-    border-radius: 1.25rem;
-    border: 1px solid rgba(255, 255, 255, 0.1);
-    background: linear-gradient(165deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.02));
+    border-radius: 1.35rem;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    background: linear-gradient(165deg, rgba(255, 255, 255, 0.08), rgba(255, 255, 255, 0.025));
+    box-shadow: 0 18px 40px -28px rgba(0, 0, 0, 0.55);
     transition: transform 0.28s var(--ease-out), border-color 0.28s, box-shadow 0.28s, background 0.28s;
   }
   .nx-portal-card:hover {
-    transform: translateY(-4px);
-    box-shadow: var(--shadow-lift);
+    transform: translateY(-5px);
+    border-color: color-mix(in srgb, var(--portal-accent, #00C2CB) 55%, rgba(255, 255, 255, 0.2));
+    box-shadow: 0 24px 50px -24px color-mix(in srgb, var(--portal-accent, #00C2CB) 45%, transparent);
   }
   .nx-portal-card::before {
     content: "";
     position: absolute;
     inset: 0;
-    background: radial-gradient(circle at 20% 0%, rgba(0, 194, 203, 0.18), transparent 55%);
+    background: radial-gradient(circle at 18% 0%, color-mix(in srgb, var(--portal-accent, #00C2CB) 28%, transparent), transparent 58%);
     opacity: 0;
     transition: opacity 0.3s;
   }

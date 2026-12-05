@@ -235,7 +235,7 @@ export function Sidebar() {
   const spec = getSpecialty(clinic?.specialty);
   return (
     <aside
-      className="relative hidden h-screen w-72 shrink-0 flex-col overflow-hidden border-e border-white/[0.06] lg:flex"
+      className="relative hidden h-full w-72 shrink-0 flex-col overflow-hidden border-e border-white/[0.06] lg:flex"
       style={{ background: `linear-gradient(180deg, ${spec.theme.sidebarFrom}, ${spec.theme.sidebarTo})` }}
     >
       <div
@@ -243,7 +243,7 @@ export function Sidebar() {
         style={{ background: `radial-gradient(ellipse at 50% 0%, ${spec.theme.accent}55, transparent 70%)` }}
         aria-hidden
       />
-      <div className="relative z-10 flex h-full flex-col">
+      <div className="relative z-10 flex h-full min-h-0 flex-col">
         <SidebarContent />
       </div>
     </aside>
@@ -258,10 +258,10 @@ export function MobileSidebar({ open, onClose }: { open: boolean; onClose: () =>
     <div className="fixed inset-0 z-50 lg:hidden">
       <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
       <aside
-        className="absolute right-0 flex h-full w-72 flex-col shadow-2xl animate-slide-up"
+        className="absolute inset-y-0 end-0 flex h-full w-72 flex-col shadow-2xl animate-slide-up"
         style={{ background: `linear-gradient(180deg, ${spec.theme.sidebarFrom}, ${spec.theme.sidebarTo})` }}
       >
-        <button onClick={onClose} className="absolute left-4 top-4 text-slate-400"><X size={24} /></button>
+        <button onClick={onClose} className="absolute start-4 top-4 text-slate-400"><X size={24} /></button>
         <SidebarContent onNavigate={onClose} />
       </aside>
     </div>
