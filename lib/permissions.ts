@@ -21,9 +21,9 @@ export type Permission =
   | "admin";
 
 const ROLE_PERMISSIONS: Record<MemberRole, Permission[]> = {
-  owner: ["dashboard", "patients", "appointments", "calendar", "treatments", "procedures", "prescriptions", "invoices", "clinical_chart", "dental_chart", "consent_forms", "consultation", "files", "notifications", "reports", "team", "settings"],
+  owner: ["dashboard", "patients", "appointments", "calendar", "treatments", "procedures", "prescriptions", "invoices", "clinical_chart", "dental_chart", "consent_forms", "consultation", "files", "notifications", "reports", "team", "settings", "admin"],
   doctor: ["dashboard", "patients", "appointments", "calendar", "treatments", "procedures", "prescriptions", "clinical_chart", "dental_chart", "consent_forms", "consultation", "files", "notifications", "reports"],
-  receptionist: ["dashboard", "patients", "appointments", "calendar", "consent_forms", "notifications", "files"],
+  receptionist: ["dashboard", "patients", "appointments", "calendar", "consent_forms", "notifications", "files", "invoices"],
   accountant: ["dashboard", "patients", "invoices", "reports", "notifications"],
 };
 

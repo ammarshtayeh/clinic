@@ -72,7 +72,12 @@ export default function ReportsPage() {
       <PageHeader
         title={t.reports.title}
         description={`${t.reports.statsOf} ${monthLabel}`}
-        action={<button type="button" onClick={exportCsv} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-slate-700 shadow-sm hover:bg-slate-50">{t.reports.exportCsv}</button>}
+        action={
+          <div className="flex gap-2 print:hidden">
+            <button type="button" onClick={() => window.print()} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-slate-700 shadow-sm hover:bg-slate-50">{t.print}</button>
+            <button type="button" onClick={exportCsv} className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-sm font-bold text-slate-700 shadow-sm hover:bg-slate-50">{t.reports.exportCsv}</button>
+          </div>
+        }
       />
 
       {loading ? (
@@ -80,7 +85,7 @@ export default function ReportsPage() {
           {Array.from({ length: 4 }).map((_, i) => <StatSkeleton key={i} />)}
         </div>
       ) : (
-        <>
+        <div className="reports-print">
           <div className="mb-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             <StatCard label={t.reports.totalPatients} value={data.totalPatients} icon={<Users size={22} />} glow="#06b6d4" />
             <StatCard label={t.reports.monthAppts} value={data.monthAppointments} icon={<Calendar size={22} />} glow="#8b5cf6" />
@@ -110,7 +115,7 @@ export default function ReportsPage() {
               </div>
             )}
           </Card>
-        </>
+        </div>
       )}
     </div>
   );

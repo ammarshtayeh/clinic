@@ -9,6 +9,7 @@ import { MockBanner } from "@/components/ui/mock-banner";
 import { ImpersonationBanner } from "@/components/layout/impersonation-banner";
 import { KeyboardShortcuts } from "@/components/layout/keyboard-shortcuts";
 import { PageEnter } from "@/components/ui/page-enter";
+import { RequirePermission } from "@/components/auth/require-permission";
 import { useClinic } from "@/lib/hooks/use-clinic";
 import { useSpecialtyTheme } from "@/lib/specialties/theme";
 import { getSpecialty } from "@/lib/specialties/registry";
@@ -49,7 +50,9 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
           <Topbar onMenuClick={() => setMobileOpen(true)} />
           <ImpersonationBanner />
           <MockBanner />
-          <PageEnter className="mt-6">{children}</PageEnter>
+          <PageEnter className="mt-6">
+            <RequirePermission>{children}</RequirePermission>
+          </PageEnter>
         </div>
       </main>
       <MobileBottomNav />

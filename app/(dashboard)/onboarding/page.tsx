@@ -69,8 +69,8 @@ export default function OnboardingPage() {
       <Card>
         {step === 1 && (
           <div className="space-y-3">
-            <label className="block text-sm font-semibold">Clinic name<input className="mt-1 w-full rounded-xl border px-3 py-2" value={name} onChange={(e) => setName(e.target.value)} /></label>
-            <label className="block text-sm font-semibold">Phone<input className="mt-1 w-full rounded-xl border px-3 py-2" dir="ltr" value={phone} onChange={(e) => setPhone(e.target.value)} /></label>
+            <label className="block text-sm font-semibold">{t.onboarding.clinicName}<input className="mt-1 w-full rounded-xl border px-3 py-2" value={name} onChange={(e) => setName(e.target.value)} /></label>
+            <label className="block text-sm font-semibold">{t.onboarding.phone}<input className="mt-1 w-full rounded-xl border px-3 py-2" dir="ltr" value={phone} onChange={(e) => setPhone(e.target.value)} /></label>
           </div>
         )}
         {step === 2 && (
@@ -78,7 +78,7 @@ export default function OnboardingPage() {
             {SPECIALTY_LIST.map((s) => (
               <button key={s.id} type="button" onClick={() => setSpecialty(s.id)}
                 className={`rounded-2xl border px-3 py-3 text-sm font-bold ${specialty === s.id ? "border-cyan-500 bg-cyan-50 text-cyan-800" : "border-slate-200"}`}>
-                {s.label_ar}
+                {locale === "ar" ? s.label_ar : s.label_en}
               </button>
             ))}
           </div>
@@ -86,7 +86,7 @@ export default function OnboardingPage() {
         {step === 3 && (
           <div className="space-y-3 text-sm">
             <p className="font-semibold">{t.settings.workingHours}</p>
-            <p className="text-slate-500">Sun–Thu 09:00–17:00 (editable later in settings)</p>
+            <p className="text-slate-500">{t.onboarding.hoursHint}</p>
             <label className="block font-semibold">{t.settings.rooms}
               <input className="mt-1 w-full rounded-xl border px-3 py-2" value={rooms} onChange={(e) => setRooms(e.target.value)} />
             </label>

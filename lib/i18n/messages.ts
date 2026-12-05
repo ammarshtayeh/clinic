@@ -338,10 +338,17 @@ const ar = {
     confirmBook: "تأكيد الحجز",
     success: "تم حجز الموعد",
   },
+  noAccess: {
+    title: "لا صلاحية لهذه الصفحة",
+    body: "دور حسابك الحالي لا يسمح بفتح هذه الوحدة. اطلب من مالك العيادة تحديث صلاحياتك.",
+  },
   onboarding: {
     title: "إعداد العيادة",
     trialBanner: "فترتك التجريبية تنتهي في",
     upgrade: "ترقية الاشتراك",
+    clinicName: "اسم العيادة",
+    phone: "الهاتف",
+    hoursHint: "الأحد–الخميس 09:00–17:00 (يمكن تعديلها لاحقاً من الإعدادات)",
   },
   files: {
     title: "ملفات المريض",
@@ -918,10 +925,17 @@ const en: Messages = {
     confirmBook: "Confirm booking",
     success: "Appointment booked",
   },
+  noAccess: {
+    title: "No access to this page",
+    body: "Your current role cannot open this module. Ask the clinic owner to update your permissions.",
+  },
   onboarding: {
     title: "Clinic setup",
     trialBanner: "Your trial ends on",
     upgrade: "Upgrade plan",
+    clinicName: "Clinic name",
+    phone: "Phone",
+    hoursHint: "Sun–Thu 09:00–17:00 (editable later in settings)",
   },
   files: {
     title: "Patient files",

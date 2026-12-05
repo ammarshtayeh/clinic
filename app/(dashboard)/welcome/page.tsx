@@ -9,6 +9,7 @@ import {
   specialtyPrimaryLabel,
   specialtyWelcomeBlurb,
 } from "@/lib/specialties/registry";
+import { canAccess, type Permission } from "@/lib/permissions";
 import { Button } from "@/components/ui/button";
 import {
   ArrowLeft, ArrowRight, LayoutDashboard, Calendar, Users,
@@ -16,7 +17,7 @@ import {
 } from "lucide-react";
 
 export default function SpecialtyWelcomePage() {
-  const { clinic, profile, loading } = useClinic();
+  const { clinic, profile, loading, membership } = useClinic();
   const { t, locale } = useLocale();
   const spec = getSpecialty(clinic?.specialty);
   const primaryHref = specialtyPrimaryHref(clinic?.specialty);
@@ -24,14 +25,15 @@ export default function SpecialtyWelcomePage() {
   const blurb = specialtyWelcomeBlurb(clinic?.specialty, locale);
   const Arrow = locale === "ar" ? ArrowLeft : ArrowRight;
   const firstName = profile?.full_name?.split(" ")[0];
+  const role = membership?.role;
 
-  const path = [
-    { href: "/appointments", label: t.welcome.todayAppts, icon: Calendar },
-    { href: "/patients", label: t.welcome.pathPatients, icon: Users },
-    { href: "/consent-forms", label: t.welcome.pathConsents, icon: FileSignature },
-    { href: "/invoices", label: t.welcome.pathInvoices, icon: FileText },
-    { href: "/reports", label: t.welcome.pathReports, icon: BarChart3 },
-  ];
+  const path = ([
+    { href: "/appointments", label: t.welcome.todayAppts, icon: Calendar, permission: "appointments" as Permission },
+    { href: "/patients", label: t.welcome.pathPatients, icon: Users, permission: "patients" as Permission },
+    { href: "/consent-forms", label: t.welcome.pathConsents, icon: FileSignature, permission: "consent_forms" as Permission },
+    { href: "/invoices", label: t.welcome.pathInvoices, icon: FileText, permission: "invoices" as Permission },
+    { href: "/reports", label: t.welcome.pathReports, icon: BarChart3, permission: "reports" as Permission },
+  ]).filter((item) => canAccess(role, item.permission));
 
   if (loading) {
     return (
