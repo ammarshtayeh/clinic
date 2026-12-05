@@ -49,11 +49,15 @@ export function EmptyState({ title, description, action, icon }: {
   icon?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center py-20 text-center">
-      {icon && <div className="mb-4 text-muted-brand opacity-50">{icon}</div>}
-      <p className="font-display text-xl font-bold text-heading">{title}</p>
-      {description && <p className="mt-2 max-w-sm text-sm text-muted-brand">{description}</p>}
-      {action && <div className="mt-8">{action}</div>}
+    <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-[color:var(--line)] bg-[var(--surface)]/60 px-6 py-16 text-center">
+      {icon && (
+        <div className="mb-4 flex h-14 w-14 items-center justify-center rounded-2xl bg-[color:var(--step-idle-bg)] text-muted-brand">
+          {icon}
+        </div>
+      )}
+      <p className="font-display text-lg font-bold text-heading">{title}</p>
+      {description && <p className="mt-2 max-w-sm text-sm leading-relaxed text-muted-brand">{description}</p>}
+      {action && <div className="mt-6">{action}</div>}
     </div>
   );
 }

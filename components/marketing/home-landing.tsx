@@ -2,8 +2,9 @@
 
 import Link from "next/link";
 import {
-  Stethoscope, ArrowLeft, ArrowRight,
-  Smile, Eye, Ear, Flower2, FileText, BarChart3, ShieldCheck, Zap, Clock, Users, CalendarCheck,
+  Stethoscope, ArrowLeft, ArrowRight, Smile, Eye, Ear, Flower2,
+  FileText, BarChart3, ShieldCheck, Zap, Clock, Users, CalendarCheck,
+  FlaskConical, Pill, Building2,
 } from "lucide-react";
 import { BRAND } from "@/lib/brand";
 import { isMockMode } from "@/lib/mock/config";
@@ -15,6 +16,7 @@ import { ClinicDayPreview } from "@/components/marketing/clinic-day-preview";
 export function HomeLanding() {
   const { t, locale, dir } = useLocale();
   const Arrow = locale === "ar" ? ArrowLeft : ArrowRight;
+  const ar = locale === "ar";
 
   const specialties = [
     { icon: Smile, title: t.home.dental, desc: t.home.dentalDesc, color: "#00C2CB" },
@@ -33,25 +35,57 @@ export function HomeLanding() {
     { icon: ShieldCheck, title: t.home.secure, desc: t.home.secureDesc },
   ];
 
+  const portals = [
+    {
+      href: "/login",
+      icon: Stethoscope,
+      title: ar ? "بوابة العيادة" : "Clinic portal",
+      desc: ar ? "أطباء وموظفين — تخصصات متعددة" : "Doctors & staff — multi-specialty",
+      cta: t.home.enterClinic,
+      tone: "cyan" as const,
+    },
+    {
+      href: "/lab/login",
+      icon: FlaskConical,
+      title: ar ? "بوابة المختبر" : "Lab portal",
+      desc: ar ? "طلبات · عينات · نتائج · جودة" : "Orders · samples · results · QC",
+      cta: ar ? "دخول المختبر" : "Enter lab",
+      tone: "teal" as const,
+    },
+    {
+      href: "/pharmacy/login",
+      icon: Pill,
+      title: ar ? "بوابة الصيدلية" : "Pharmacy portal",
+      desc: ar ? "صرف · مخزون · نقطة بيع — معزول" : "Dispense · stock · POS — isolated",
+      cta: ar ? "دخول الصيدلية" : "Enter pharmacy",
+      tone: "emerald" as const,
+    },
+    {
+      href: "/admin/login",
+      icon: Building2,
+      title: ar ? "إدارة المنصة" : "Platform admin",
+      desc: ar ? "عيادات · اشتراكات · صيدليات" : "Clinics · subscriptions · pharmacies",
+      cta: t.home.enterAdmin,
+      tone: "amber" as const,
+    },
+  ];
+
+  const toneClass = {
+    cyan: "border-[#00C2CB]/35 hover:border-[#00C2CB]/70 hover:bg-[#00C2CB]/08",
+    teal: "border-teal-400/35 hover:border-teal-300/70 hover:bg-teal-500/10",
+    emerald: "border-emerald-400/35 hover:border-emerald-300/70 hover:bg-emerald-500/10",
+    amber: "border-amber-400/30 hover:border-amber-300/60 hover:bg-amber-500/10",
+  };
+
   return (
     <div className="relative min-h-screen overflow-hidden bg-[#03070c] text-white" dir={dir}>
       <div className="pointer-events-none absolute inset-0">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_85%_50%_at_50%_-8%,rgba(0,194,203,0.22),transparent_55%)]" />
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_50%_40%_at_80%_70%,rgba(8,46,71,0.55),transparent)]" />
-        <div className="absolute -start-32 top-40 h-[32rem] w-[32rem] rounded-full bg-[#00C2CB]/12 blur-[120px]" />
-        <div className="absolute -end-24 bottom-0 h-[28rem] w-[28rem] rounded-full bg-[#082E47]/70 blur-[100px]" />
-        <div
-          className="absolute inset-0 opacity-[0.035]"
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(168,221,227,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(168,221,227,0.5) 1px, transparent 1px)",
-            backgroundSize: "72px 72px",
-          }}
-        />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_45%_at_50%_-5%,rgba(0,194,203,0.18),transparent_55%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_45%_35%_at_85%_75%,rgba(8,46,71,0.5),transparent)]" />
       </div>
 
-      <header className="relative z-10 flex flex-wrap items-center justify-between gap-4 px-6 py-5 md:px-12">
-        <NexclinLogo variant="wordmark" priority className="!h-10 !w-[9.5rem] rounded-lg" />
+      <header className="relative z-10 mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-6 py-5 md:px-8">
+        <NexclinLogo variant="wordmark" plate="none" priority className="!h-10 !w-[9.5rem] rounded-lg brightness-110" />
         <div className="flex items-center gap-3">
           <LocaleThemeControls compact />
           <Link
@@ -64,72 +98,84 @@ export function HomeLanding() {
       </header>
 
       <main className="relative z-10">
-        <section className="page-enter-stagger mx-auto flex min-h-[calc(100vh-5.5rem)] max-w-5xl flex-col items-center justify-center px-6 pb-16 pt-4 text-center md:pb-20">
-          <div>
-            <NexclinLogo variant="full" href={null} priority className="mx-auto drop-shadow-[0_0_48px_rgba(0,194,203,0.25)]" />
-          </div>
-
-          <h1 className="font-display mt-8 max-w-2xl text-2xl font-semibold leading-relaxed tracking-tight text-white md:text-3xl">
-            {t.home.heroLine1}{" "}
-            <span className="bg-gradient-to-l from-[#7ef0f6] via-[#00C2CB] to-[#a8dde3] bg-clip-text text-transparent">
-              {t.home.heroLine2}
-            </span>
+        {/* Hero — brand first, one job */}
+        <section className="page-enter mx-auto flex min-h-[min(78vh,720px)] max-w-3xl flex-col items-center justify-center px-6 pb-12 pt-6 text-center">
+          <NexclinLogo variant="full" href={null} plate="light" priority className="mx-auto" />
+          <h1 className="font-display mt-8 text-3xl font-bold leading-tight tracking-tight text-white md:text-4xl">
+            {BRAND.name}
           </h1>
-
-          <p className="mt-4 max-w-xl text-base text-slate-300 md:text-lg">
-            {t.home.heroSub}
+          <p className="mt-3 max-w-lg text-base leading-relaxed text-slate-300 md:text-lg">
+            {ar ? BRAND.tagline : BRAND.taglineEn}
           </p>
-
-          <div className="mt-10 flex flex-col items-center gap-4">
-            <div className="flex flex-wrap items-center justify-center gap-3">
-              <Link
-                href="/login"
-                className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-l from-[#00C2CB] to-[#0891a8] px-8 py-3.5 text-sm font-bold text-[#031016] shadow-[0_12px_40px_-12px_rgba(0,194,203,0.55)] transition hover:brightness-110"
-              >
-                {t.home.enterClinic}
-                <Arrow size={16} />
-              </Link>
-              <Link
-                href="/lab/login"
-                className="inline-flex items-center gap-2 rounded-2xl border border-teal-400/40 bg-teal-950/60 px-8 py-3.5 text-sm font-bold text-teal-100 transition hover:border-teal-300 hover:bg-teal-900/70"
-              >
-                {locale === "ar" ? "دخول المختبر" : "Enter lab"}
-                <Arrow size={16} />
-              </Link>
-            </div>
-            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
-              <Link
-                href="/lab"
-                className="text-xs font-medium text-slate-500 underline-offset-4 transition hover:text-teal-300 hover:underline"
-              >
-                {locale === "ar" ? "نظام المختبرات والمراكز الطبية" : "Labs & medical centers product"}
-              </Link>
-              <Link
-                href="/admin/login"
-                className="text-xs font-medium text-slate-500 underline-offset-4 transition hover:text-amber-400/90 hover:underline"
-              >
-                {t.home.platformLink}
-              </Link>
-            </div>
+          <p className="mt-2 max-w-md text-sm text-slate-400">
+            {ar ? BRAND.description : BRAND.descriptionEn}
+          </p>
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
+            <Link
+              href="/login"
+              className="inline-flex items-center gap-2 rounded-2xl bg-[#00C2CB] px-7 py-3 text-sm font-bold text-[#031016] transition hover:brightness-110"
+            >
+              {t.home.enterClinic}
+              <Arrow size={16} />
+            </Link>
+            <Link
+              href="#portals"
+              className="inline-flex items-center gap-2 rounded-2xl border border-white/15 px-7 py-3 text-sm font-bold text-white/90 transition hover:border-white/30 hover:bg-white/5"
+            >
+              {ar ? "كل البوابات" : "All portals"}
+            </Link>
           </div>
         </section>
 
-        <div className="page-enter-stagger mx-auto max-w-6xl px-6 pb-20">
+        {/* Portals — clear entry map */}
+        <section id="portals" className="mx-auto max-w-6xl px-6 pb-16 md:px-8">
+          <div className="mb-6 text-center">
+            <h2 className="font-display text-xl font-bold text-white md:text-2xl">
+              {ar ? "مداخل المنصة" : "Platform portals"}
+            </h2>
+            <p className="mt-2 text-sm text-slate-400">
+              {ar
+                ? "كل منتج معزول: عيادة · مختبر · صيدلية · إدارة"
+                : "Each product is isolated: clinic · lab · pharmacy · admin"}
+            </p>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+            {portals.map((p) => {
+              const Icon = p.icon;
+              return (
+                <Link
+                  key={p.href}
+                  href={p.href}
+                  className={`group flex flex-col rounded-2xl border bg-white/[0.03] p-5 transition ${toneClass[p.tone]}`}
+                >
+                  <span className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl bg-white/5 text-white">
+                    <Icon size={18} />
+                  </span>
+                  <h3 className="font-display text-sm font-bold text-white">{p.title}</h3>
+                  <p className="mt-1 flex-1 text-xs leading-relaxed text-slate-400">{p.desc}</p>
+                  <span className="mt-4 inline-flex items-center gap-1 text-xs font-bold text-[#7ef0f6]">
+                    {p.cta}
+                    <Arrow size={12} className="transition group-hover:translate-x-0.5 rtl:group-hover:-translate-x-0.5" />
+                  </span>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
+
+        <div className="mx-auto max-w-6xl px-6 pb-16 md:px-8">
           <ClinicDayPreview />
 
-          <section className="mb-20">
+          <section className="mb-16 mt-16">
             <div className="mb-8 text-center">
               <h2 className="font-display text-2xl font-bold tracking-tight text-white md:text-3xl">{t.home.specialtiesTitle}</h2>
-              <p className="mt-2 text-sm text-slate-300">{t.home.specialtiesSub}</p>
+              <p className="mt-2 text-sm text-slate-400">{t.home.specialtiesSub}</p>
             </div>
-            <div className="flex flex-col divide-y divide-white/[0.06] border-y border-white/[0.08] sm:flex-row sm:divide-x sm:divide-y-0 sm:divide-white/[0.06]">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
               {specialties.map(({ icon: Icon, title, desc, color }) => (
-                <div
-                  key={title}
-                  className="group flex-1 px-5 py-6 transition duration-300 hover:bg-[#00C2CB]/[0.04] sm:text-center"
-                >
+                <div key={title} className="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-5 text-center transition hover:border-white/15">
                   <div
-                    className="mb-3 flex h-10 w-10 items-center justify-center rounded-xl text-white sm:mx-auto"
+                    className="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-xl text-white"
                     style={{ background: color }}
                   >
                     <Icon size={18} />
@@ -142,48 +188,60 @@ export function HomeLanding() {
           </section>
 
           <section className="mb-16">
-            <div className="mb-10 text-center">
+            <div className="mb-8 text-center">
               <h2 className="font-display text-2xl font-bold tracking-tight text-white md:text-3xl">{t.home.featuresTitle}</h2>
-              <p className="mt-2 text-sm text-slate-300">{t.home.featuresSub}</p>
+              <p className="mt-2 text-sm text-slate-400">{t.home.featuresSub}</p>
             </div>
-            <div className="grid gap-px overflow-hidden bg-white/[0.06] sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {features.map(({ icon: Icon, title, desc }) => (
-                <div key={title} className="bg-[#03070c] p-6 transition hover:bg-[#071018]">
-                  <div className="mb-4 flex h-10 w-10 items-center justify-center rounded-xl bg-[#00C2CB]/12 text-[#7ef0f6]">
-                    <Icon size={20} />
+                <div key={title} className="rounded-2xl border border-white/[0.07] bg-white/[0.02] p-5 transition hover:bg-white/[0.04]">
+                  <div className="mb-3 flex h-9 w-9 items-center justify-center rounded-xl bg-[#00C2CB]/12 text-[#7ef0f6]">
+                    <Icon size={18} />
                   </div>
-                  <h3 className="font-display font-semibold text-white">{title}</h3>
-                  <p className="mt-1 text-sm text-slate-300">{desc}</p>
+                  <h3 className="font-display text-sm font-semibold text-white">{title}</h3>
+                  <p className="mt-1 text-sm text-slate-400">{desc}</p>
                 </div>
               ))}
             </div>
           </section>
 
-          <section className="grid gap-8 border-t border-white/[0.08] py-10 sm:grid-cols-3">
+          <section className="mb-12 grid gap-6 border-t border-white/[0.08] pt-10 sm:grid-cols-3">
             {[
               { icon: ShieldCheck, title: t.home.secure, desc: t.home.secureDesc },
               { icon: Zap, title: t.home.fast, desc: t.home.fastDesc },
               { icon: Clock, title: t.home.savesTime, desc: t.home.savesTimeDesc },
             ].map(({ icon: Icon, title, desc }) => (
               <div key={title} className="flex items-start gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#00C2CB]/12 text-[#00C2CB]">
-                  <Icon size={18} />
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#00C2CB]/12 text-[#00C2CB]">
+                  <Icon size={16} />
                 </span>
                 <div>
-                  <p className="font-display font-semibold text-white">{title}</p>
-                  <p className="text-xs leading-relaxed text-slate-300">{desc}</p>
+                  <p className="font-display text-sm font-semibold text-white">{title}</p>
+                  <p className="mt-0.5 text-xs leading-relaxed text-slate-400">{desc}</p>
                 </div>
               </div>
             ))}
           </section>
 
-          <footer className="mt-8 border-t border-white/[0.08] pt-10 text-center">
-            <NexclinLogo variant="wordmark" href={null} className="mx-auto !h-9 !w-[8.5rem] opacity-95" />
-            <p className="mt-4 text-xs text-slate-400">
-              © {new Date().getFullYear()} {BRAND.name} · {BRAND.domain} · {t.home.footerNote}
-            </p>
+          <footer className="border-t border-white/[0.08] pt-10 pb-6">
+            <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:justify-between sm:text-start">
+              <div>
+                <NexclinLogo variant="wordmark" href={null} plate="none" className="mx-auto !h-8 !w-[7.5rem] opacity-95 sm:mx-0" />
+                <p className="mt-2 text-xs text-slate-500">
+                  © {new Date().getFullYear()} {BRAND.name} · {BRAND.domain}
+                </p>
+              </div>
+              <div className="flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs text-slate-500">
+                <Link href="/login" className="hover:text-[#7ef0f6]">{ar ? "عيادة" : "Clinic"}</Link>
+                <Link href="/lab/login" className="hover:text-teal-300">{ar ? "مختبر" : "Lab"}</Link>
+                <Link href="/pharmacy/login" className="hover:text-emerald-300">{ar ? "صيدلية" : "Pharmacy"}</Link>
+                <Link href="/admin/login" className="hover:text-amber-300">{ar ? "إدارة" : "Admin"}</Link>
+                <Link href="/register" className="hover:text-white/80">{ar ? "تسجيل عيادة" : "Register clinic"}</Link>
+              </div>
+            </div>
+            <p className="mt-6 text-center text-[11px] text-slate-600">{t.home.footerNote}</p>
             {isMockMode() && (
-              <p className="mt-2 text-[10px] font-medium text-[#00C2CB]/70">{t.home.mockBadge}</p>
+              <p className="mt-2 text-center text-[10px] font-medium text-[#00C2CB]/60">{t.home.mockBadge}</p>
             )}
           </footer>
         </div>

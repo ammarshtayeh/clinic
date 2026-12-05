@@ -171,10 +171,18 @@ export function ClinicLoginForm() {
               )}
             </form>
 
-            <p className="mt-6 text-center text-xs text-slate-400">
-              {t.auth.platformAdmin}{" "}
-              <Link href="/admin/login" className="font-bold text-amber-600 hover:underline">{t.auth.adminEntry}</Link>
-            </p>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-center text-xs text-slate-400">
+              <span>
+                {t.auth.platformAdmin}{" "}
+                <Link href="/admin/login" className="font-bold text-amber-600 hover:underline">{t.auth.adminEntry}</Link>
+              </span>
+              <Link href="/lab/login" className="font-semibold text-teal-600 hover:underline">
+                {locale === "ar" ? "مختبر" : "Lab"}
+              </Link>
+              <Link href="/pharmacy/login" className="font-semibold text-emerald-600 hover:underline">
+                {locale === "ar" ? "صيدلية" : "Pharmacy"}
+              </Link>
+            </div>
           </div>
         </div>
       </div>

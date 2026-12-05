@@ -561,8 +561,8 @@ const ar = {
     fastDesc: "واجهة عربية وإنجليزية مع RTL/LTR",
     savesTime: "يوفّر وقتك",
     savesTimeDesc: "اختصارات لوحة مفاتيح وإجراءات سريعة",
-    footerNote: "نظام SaaS لعيادات متعددة التخصصات",
-    mockBadge: "وضع تجريبي",
+    footerNote: "منصة رعاية صحية: عيادات · مختبر · صيدلية · إدارة",
+    mockBadge: "وضع تجريبي — بيانات محلية",
   },
   welcome: {
     title: "يومك في العيادة",
@@ -1154,8 +1154,8 @@ const en: Messages = {
     fastDesc: "Arabic and English with RTL/LTR",
     savesTime: "Saves your time",
     savesTimeDesc: "Keyboard shortcuts and quick actions",
-    footerNote: "SaaS for multi-specialty clinics",
-    mockBadge: "Demo mode",
+    footerNote: "Healthcare platform: clinics · lab · pharmacy · admin",
+    mockBadge: "Demo mode — local data",
   },
   welcome: {
     title: "Your clinic day",
