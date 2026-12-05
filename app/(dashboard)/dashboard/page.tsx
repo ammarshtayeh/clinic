@@ -34,7 +34,7 @@ export default function DashboardPage() {
     ? ["أحد", "اثنين", "ثلاثاء", "أربعاء", "خميس", "جمعة", "سبت"]
     : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
-  useEffect(() => {
+  const loadDash = () => {
     if (clinicLoading) return;
     if (!clinic) { setLoading(false); return; }
     const today = format(new Date(), "yyyy-MM-dd");
@@ -46,8 +46,9 @@ export default function DashboardPage() {
       supabase.from("treatments").select("id", { count: "exact", head: true }).eq("clinic_id", clinic.id).eq("status", "planned"),
       supabase.from("invoices").select("id", { count: "exact", head: true }).eq("clinic_id", clinic.id).in("status", ["issued", "partial"]),
       supabase.from("invoices").select("paid_amount").eq("clinic_id", clinic.id).gte("created_at", monthStart),
-      supabase.from("appointments").select("id, appointment_date, start_time, status, patient:patients(full_name)")
-        .eq("clinic_id", clinic.id).gte("appointment_date", today).order("appointment_date").order("start_time").limit(6),
+      // Cliniko/Dentrix: today's board needs patient_id for one-click chart/bill
+      supabase.from("appointments").select("id, patient_id, appointment_date, start_time, status, notes, patient:patients(full_name, file_number)")
+        .eq("clinic_id", clinic.id).eq("appointment_date", today).order("start_time"),
       supabase.from("appointments").select("appointment_date, status").eq("clinic_id", clinic.id),
       supabase.from("invoices").select("*, patient:patients(full_name)").eq("clinic_id", clinic.id).in("status", ["issued", "partial"]).limit(5),
     ]).then(([patients, appointments, treatments, invoices, revenueData, recent, all, open]) => {
@@ -64,6 +65,11 @@ export default function DashboardPage() {
       setOpenInvoices((open.data ?? []) as Invoice[]);
       setLoading(false);
     });
+  };
+
+  useEffect(() => {
+    loadDash();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [clinic, clinicLoading, supabase]);
 
   const statusBreakdown = useMemo(() => {
@@ -104,6 +110,7 @@ export default function DashboardPage() {
     openInvoices,
     accent: spec.theme.accent,
     chartLabel: spec.chartLabel,
+    onRefresh: loadDash,
   };
 
   return (

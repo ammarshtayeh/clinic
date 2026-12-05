@@ -27,13 +27,40 @@ export default function SpecialtyWelcomePage() {
   const firstName = profile?.full_name?.split(" ")[0];
   const role = effectiveRole(membership?.role, !!clinic);
 
-  const path = ([
-    { href: "/appointments", label: t.welcome.todayAppts, icon: Calendar, permission: "appointments" as Permission },
-    { href: "/patients", label: t.welcome.pathPatients, icon: Users, permission: "patients" as Permission },
-    { href: "/consent-forms", label: t.welcome.pathConsents, icon: FileSignature, permission: "consent_forms" as Permission },
-    { href: "/invoices", label: t.welcome.pathInvoices, icon: FileText, permission: "invoices" as Permission },
-    { href: "/reports", label: t.welcome.pathReports, icon: BarChart3, permission: "reports" as Permission },
-  ]).filter((item) => canAccess(role, item.permission));
+  /** Role-first landing paths (Cliniko reception / Dentrix doctor home). */
+  const path = (role === "receptionist"
+    ? [
+        { href: "/dashboard", label: locale === "ar" ? "لوحة التوجيه" : "Routing board", icon: LayoutDashboard, permission: "dashboard" as Permission },
+        { href: "/appointments", label: t.welcome.todayAppts, icon: Calendar, permission: "appointments" as Permission },
+        { href: "/patients", label: t.welcome.pathPatients, icon: Users, permission: "patients" as Permission },
+        { href: "/consent-forms", label: t.welcome.pathConsents, icon: FileSignature, permission: "consent_forms" as Permission },
+        { href: "/privacy", label: locale === "ar" ? "موافقة خصوصية" : "Privacy consent", icon: FileSignature, permission: "privacy" as Permission },
+      ]
+    : role === "accountant"
+      ? [
+          { href: "/dashboard", label: locale === "ar" ? "المستحقات" : "Receivables", icon: LayoutDashboard, permission: "dashboard" as Permission },
+          { href: "/invoices", label: t.welcome.pathInvoices, icon: FileText, permission: "invoices" as Permission },
+          { href: "/reports", label: t.welcome.pathReports, icon: BarChart3, permission: "reports" as Permission },
+          { href: "/payroll", label: locale === "ar" ? "الرواتب" : "Payroll", icon: BarChart3, permission: "payroll" as Permission },
+          { href: "/subscription", label: locale === "ar" ? "اشتراك المنصة" : "Subscription", icon: FileText, permission: "subscription_billing" as Permission },
+        ]
+      : role === "doctor"
+        ? [
+            { href: "/dashboard", label: locale === "ar" ? "جدول اليوم" : "Today schedule", icon: LayoutDashboard, permission: "dashboard" as Permission },
+            { href: primaryHref, label: primaryLabel, icon: Sparkles, permission: "clinical_chart" as Permission },
+            { href: "/appointments", label: t.welcome.todayAppts, icon: Calendar, permission: "appointments" as Permission },
+            { href: "/prescriptions", label: locale === "ar" ? "وصفات" : "Rx", icon: FileText, permission: "prescriptions" as Permission },
+            { href: "/patients", label: t.welcome.pathPatients, icon: Users, permission: "patients" as Permission },
+          ]
+        : [
+            { href: "/dashboard", label: t.welcome.goDashboard, icon: LayoutDashboard, permission: "dashboard" as Permission },
+            { href: "/appointments", label: t.welcome.todayAppts, icon: Calendar, permission: "appointments" as Permission },
+            { href: "/patients", label: t.welcome.pathPatients, icon: Users, permission: "patients" as Permission },
+            { href: "/consent-forms", label: t.welcome.pathConsents, icon: FileSignature, permission: "consent_forms" as Permission },
+            { href: "/invoices", label: t.welcome.pathInvoices, icon: FileText, permission: "invoices" as Permission },
+            { href: "/reports", label: t.welcome.pathReports, icon: BarChart3, permission: "reports" as Permission },
+          ]
+  ).filter((item) => canAccess(role, item.permission));
 
   if (loading) {
     return (

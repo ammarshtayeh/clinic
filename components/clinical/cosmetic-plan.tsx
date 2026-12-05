@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Save, Sparkles, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLocale } from "@/lib/i18n/locale";
+import { ExamTemplates } from "@/components/clinical/exam-templates";
 import clsx from "clsx";
 
 const PROCEDURES = [
@@ -113,6 +114,7 @@ export function CosmeticPlan({
 
   return (
     <div className="space-y-6">
+      <ExamTemplates specialty="cosmetic" onApply={(partial) => setData((d) => ({ ...d, ...partial } as typeof d))} />
       <div>
         <h3 className="mb-3 font-display text-sm font-black text-heading">
           {locale === "ar" ? "فئة العلاج" : "Treatment category"}

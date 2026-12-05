@@ -109,6 +109,72 @@ export default function PatientDetailPage() {
         </Card>
 
         <div className="space-y-6 lg:col-span-2">
+          {/* Dentrix Ascend exit workflow checklist */}
+          <Card title={locale === "ar" ? "قائمة خروج الزيارة" : "Visit exit checklist"}>
+            <p className="mb-3 text-xs text-muted-brand">
+              {locale === "ar"
+                ? "قبل مغادرة المريض: جدولة المتابعة · التأكد من الهاتف · تحصيل الدفع"
+                : "Before the patient leaves: schedule recare · confirm phone · collect payment"}
+            </p>
+            <div className="flex flex-wrap gap-2">
+              <Link href={`/appointments/new?patient=${patient.id}`}>
+                <Button size="sm" variant="ghost">{locale === "ar" ? "① موعد متابعة" : "① Recare"}</Button>
+              </Link>
+              <Button size="sm" variant="ghost" onClick={() => {
+                const phone = window.prompt(locale === "ar" ? "هاتف المريض" : "Patient phone", patient.phone ?? "");
+                if (phone != null) createClient().from("patients").update({ phone }).eq("id", patient.id).then(() => window.location.reload());
+              }}>
+                {locale === "ar" ? "② تحديث الهاتف" : "② Update phone"}
+              </Button>
+              <Link href={`/invoices/new?patient=${patient.id}`}>
+                <Button size="sm">{locale === "ar" ? "③ تحصيل / فاتورة" : "③ Collect / bill"}</Button>
+              </Link>
+              <Link href={`/consent-forms?patient=${patient.id}`}>
+                <Button size="sm" variant="ghost">{locale === "ar" ? "موافقة" : "Consent"}</Button>
+              </Link>
+              <Link href={`/privacy`}>
+                <Button size="sm" variant="ghost">{locale === "ar" ? "خصوصية" : "Privacy"}</Button>
+              </Link>
+            </div>
+          </Card>
+
+          <Card title={locale === "ar" ? "الخط الزمني للمريض" : "Patient timeline"}>
+            {(() => {
+              const events = [
+                ...appointments.map((a) => ({
+                  id: `a-${a.id}`,
+                  date: a.appointment_date,
+                  label: locale === "ar" ? `موعد ${a.start_time?.slice(0, 5)}` : `Appt ${a.start_time?.slice(0, 5)}`,
+                  kind: "appt" as const,
+                })),
+                ...treatments.map((tr) => ({
+                  id: `t-${tr.id}`,
+                  date: tr.treatment_date,
+                  label: ((tr as Treatment & { procedure?: { name_ar?: string } }).procedure)?.name_ar ?? (locale === "ar" ? "علاج" : "Treatment"),
+                  kind: "tx" as const,
+                })),
+                ...invoices.map((inv) => ({
+                  id: `i-${inv.id}`,
+                  date: (inv.created_at || "").slice(0, 10),
+                  label: `${inv.invoice_number} · ${inv.total}₪`,
+                  kind: "inv" as const,
+                })),
+              ].sort((a, b) => String(b.date).localeCompare(String(a.date))).slice(0, 12);
+              if (!events.length) return <p className="py-4 text-center text-sm text-slate-400">{t.empty}</p>;
+              return (
+                <ol className="relative space-y-3 border-s-2 border-cyan-200 ps-4 dark:border-cyan-900">
+                  {events.map((e) => (
+                    <li key={e.id} className="relative">
+                      <span className="absolute -start-[1.4rem] top-1.5 h-2.5 w-2.5 rounded-full bg-cyan-500" />
+                      <p className="text-[10px] font-bold text-muted-brand" dir="ltr">{e.date}</p>
+                      <p className="text-sm font-bold text-heading">{e.label}</p>
+                    </li>
+                  ))}
+                </ol>
+              );
+            })()}
+          </Card>
+
           <Card title={locale === "ar" ? "سجل المواعيد / الزيارات" : "Visit / appointment history"}>
             {appointments.length === 0 ? <p className="py-4 text-center text-sm text-slate-400">{t.empty}</p> : (
               <div className="space-y-2">

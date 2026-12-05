@@ -3,6 +3,8 @@
 import { useState } from "react";
 import { Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ExamTemplates } from "@/components/clinical/exam-templates";
+import { HelpTip } from "@/components/ui/help-tip";
 
 export interface EyeExamData {
   va_od_dist: string;
@@ -54,6 +56,16 @@ export function EyeExam({
 
   return (
     <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <ExamTemplates
+          specialty="ophthalmology"
+          onApply={(partial) => setData((d) => ({ ...d, ...partial }))}
+        />
+        <HelpTip
+          tipAr="املأ حدة البصر والانكسار وIOP ثم احفظ. اطبع وصفة النظارة من أسفل الصفحة."
+          tipEn="Fill VA, refraction, IOP, then save. Print the glasses Rx from the bottom."
+        />
+      </div>
       <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
         <h3 className="mb-3 text-sm font-black text-slate-800">حدة البصر Visual Acuity</h3>
         <div className="grid gap-3 sm:grid-cols-4">
@@ -116,6 +128,26 @@ export function EyeExam({
           <Save size={16} /> حفظ الفحص
         </Button>
         <Button variant="ghost" onClick={() => window.print()}>طباعة تقرير OD/OS</Button>
+        <Button
+          variant="ghost"
+          onClick={() => {
+            const win = window.open("", "_blank", "width=720,height=900");
+            if (!win) return;
+            win.document.write(`<!doctype html><html dir="rtl"><head><title>Glasses Rx</title>
+              <style>body{font-family:Tahoma,sans-serif;padding:24px} table{width:100%;border-collapse:collapse;margin-top:16px}
+              td,th{border:1px solid #ccc;padding:8px;text-align:center}</style></head><body>
+              <h1>وصفة نظارات / Spectacle Rx</h1>
+              <table><tr><th></th><th>Sphere</th><th>Cylinder</th><th>Axis</th></tr>
+              <tr><th>OD</th><td>${data.sph_od||"—"}</td><td>${data.cyl_od||"—"}</td><td>${data.axis_od||"—"}</td></tr>
+              <tr><th>OS</th><td>${data.sph_os||"—"}</td><td>${data.cyl_os||"—"}</td><td>${data.axis_os||"—"}</td></tr></table>
+              <p style="margin-top:16px">VA OD ${data.va_od_dist||"—"} / OS ${data.va_os_dist||"—"} · IOP ${data.iop_od||"—"}/${data.iop_os||"—"}</p>
+              <p>${data.diagnosis||""} — ${data.plan||""}</p>
+              <script>window.print()</script></body></html>`);
+            win.document.close();
+          }}
+        >
+          طباعة وصفة نظارات
+        </Button>
       </div>
     </div>
   );

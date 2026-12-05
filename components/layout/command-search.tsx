@@ -22,7 +22,7 @@ export function CommandSearch({ open, onClose }: { open: boolean; onClose: () =>
   const { clinic } = useClinic();
   const router = useRouter();
   const supabase = createClient();
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
 
   useEffect(() => {
     if (!open) { setQuery(""); setResults([]); }
@@ -112,7 +112,30 @@ export function CommandSearch({ open, onClose }: { open: boolean; onClose: () =>
             );
           })}
           {query.length < 2 && (
-            <p className="p-4 text-center text-sm text-slate-400">{t.commandSearch.minChars}</p>
+            <div className="space-y-1 p-2">
+              <p className="px-3 pb-1 text-[10px] font-black uppercase tracking-widest text-slate-400">
+                {locale === "ar" ? "إجراءات سريعة" : "Quick actions"}
+              </p>
+              {[
+                { href: "/dashboard", label: locale === "ar" ? "لوحة اليوم" : "Today board", sub: "Ctrl+K → home" },
+                { href: "/patients/new", label: locale === "ar" ? "مريض جديد" : "New patient", sub: "Cliniko intake" },
+                { href: "/appointments/new", label: locale === "ar" ? "موعد جديد" : "New appointment", sub: "Book" },
+                { href: "/prescriptions", label: locale === "ar" ? "وصفة طبية" : "Prescription", sub: "Rx" },
+                { href: "/invoices/new", label: locale === "ar" ? "فاتورة" : "Invoice", sub: "Checkout" },
+                { href: "/consent-forms", label: locale === "ar" ? "موافقة" : "Consent", sub: "Forms" },
+              ].map((a) => (
+                <button
+                  key={a.href}
+                  type="button"
+                  onClick={() => { router.push(a.href); onClose(); }}
+                  className="flex w-full items-center justify-between rounded-2xl px-4 py-2.5 text-start transition hover:bg-slate-50"
+                >
+                  <span className="font-bold text-slate-800">{a.label}</span>
+                  <span className="text-[10px] text-slate-400">{a.sub}</span>
+                </button>
+              ))}
+              <p className="p-3 text-center text-xs text-slate-400">{t.commandSearch.minChars}</p>
+            </div>
           )}
         </div>
       </div>

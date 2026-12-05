@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { Plus, Trash2, Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { ExamTemplates } from "@/components/clinical/exam-templates";
 
 const REGIONS = [
   { key: "face", ar: "الوجه" },
@@ -71,6 +72,7 @@ export function DermMap({
 
   return (
     <div className="space-y-6">
+      <ExamTemplates specialty="dermatology" onApply={(partial) => setData((d) => ({ ...d, ...partial }))} />
       <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
         <h3 className="mb-3 text-sm font-black text-slate-800">مناطق الجسم</h3>
         <div className="flex flex-wrap gap-2">

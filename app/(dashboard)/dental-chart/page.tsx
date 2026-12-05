@@ -165,11 +165,26 @@ function DentalChartPageContent() {
           </span>
         }
         action={
-          <Link href={`/consent-forms${selectedPatient ? `?patient=${selectedPatient}` : ""}`}>
-            <Button variant="ghost" size="sm">
-              <FileSignature size={16} /> {t.clinical.consentLink}
-            </Button>
-          </Link>
+          <div className="flex flex-wrap gap-2">
+            {selectedPatient && (
+              <>
+                <Link href={`/prescriptions?patient=${selectedPatient}`}>
+                  <Button variant="ghost" size="sm">{locale === "ar" ? "وصفة" : "Rx"}</Button>
+                </Link>
+                <Link href={`/treatments/new?patient=${selectedPatient}`}>
+                  <Button variant="ghost" size="sm">{locale === "ar" ? "علاج" : "Tx"}</Button>
+                </Link>
+                <Link href={`/invoices/new?patient=${selectedPatient}`}>
+                  <Button variant="ghost" size="sm">{locale === "ar" ? "فاتورة" : "Bill"}</Button>
+                </Link>
+              </>
+            )}
+            <Link href={`/consent-forms${selectedPatient ? `?patient=${selectedPatient}` : ""}`}>
+              <Button variant="ghost" size="sm">
+                <FileSignature size={16} /> {t.clinical.consentLink}
+              </Button>
+            </Link>
+          </div>
         }
       />
 

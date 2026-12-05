@@ -9,6 +9,7 @@ import { PageHeader, Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { SPECIALTY_LIST, type SpecialtyCode } from "@/lib/specialties/registry";
 import { toast } from "@/lib/toast-store";
+import { HelpTip } from "@/components/ui/help-tip";
 
 const STEPS = 5;
 
@@ -53,7 +54,16 @@ export default function OnboardingPage() {
 
   return (
     <div className="mx-auto max-w-xl">
-      <PageHeader title={t.onboarding.title} description={`${step} / ${STEPS}`} />
+      <PageHeader
+        title={t.onboarding.title}
+        description={`${step} / ${STEPS}`}
+        action={
+          <HelpTip
+            tipAr="٥ خطوات فقط ثم تنتقل مباشرة إلى لوحة اليوم — التخصص يحدد المخطط السريري."
+            tipEn="Only 5 steps, then you land on today’s board — specialty picks your clinical chart."
+          />
+        }
+      />
       <div className="mb-4 flex flex-wrap gap-2">
         {Array.from({ length: STEPS }, (_, i) => {
           const n = i + 1;

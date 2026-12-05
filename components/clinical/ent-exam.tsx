@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AudiogramChart, emptyAudiogram, type AudiogramData } from "@/components/clinical/audiogram";
+import { ExamTemplates } from "@/components/clinical/exam-templates";
 
 export interface EntExamData {
   ear_r_canal: string;
@@ -58,6 +59,7 @@ export function EntExam({
 
   return (
     <div className="space-y-6">
+      <ExamTemplates specialty="ent" onApply={(partial) => setData((d) => ({ ...d, ...partial }))} />
       <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-sm">
         <h3 className="mb-3 text-sm font-black text-slate-800">الأذن اليمنى</h3>
         <div className="grid gap-3 sm:grid-cols-3">

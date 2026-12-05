@@ -6,7 +6,11 @@ import { FlaskConical, FileCheck2, Users, Package, ArrowLeft, ArrowRight, AlertT
 import { Card, PageHeader, StatCard } from "@/components/ui/card";
 import { LAB_BRAND } from "@/lib/lab/brand";
 import { LAB_NAV } from "@/lib/lab/registry";
-import { getSession, loadLabDb, tatStatus } from "@/lib/lab/store";
+import { getSession, loadLabDb, tatStatus, updateOrder } from "@/lib/lab/store";
+import { HelpTip } from "@/components/ui/help-tip";
+import { Button } from "@/components/ui/button";
+import { toast } from "@/lib/toast-store";
+import type { LabOrderStatus } from "@/lib/lab/types";
 import { canAccessModule } from "@/lib/lab/permissions";
 import { ORDER_STATUS, STOCK_STATUS } from "@/lib/lab/labels";
 import { useLocale } from "@/lib/i18n/locale";
@@ -50,6 +54,55 @@ export default function LabDashboardPage() {
           <StatCard key={s.label} label={s.label} value={s.value} icon={s.icon} glow={s.glow} />
         ))}
       </div>
+
+      {/* Orchard Harvest–style worklist: advance order with one click */}
+      <Card
+        title={locale === "ar" ? "قائمة العمل — مسار الطلب" : "Worklist — order pipeline"}
+        action={
+          <HelpTip
+            tipAr="اضغط «تقديم» لنقل الطلب للخطوة التالية: طلب → جمع → استلام → معالجة → تحقق → مكتمل."
+            tipEn="Tap Advance to move the order: ordered → collected → accessioned → processing → validation → done."
+          />
+        }
+      >
+        <div className="space-y-2">
+          {db.orders.filter((o) => o.status !== "completed" && o.status !== "cancelled").slice(0, 6).map((o) => {
+            const p = db.patients.find((x) => x.id === o.patient_id);
+            const st = ORDER_STATUS[o.status];
+            const pipeline: LabOrderStatus[] = ["ordered", "collected", "accessioned", "processing", "awaiting_validation", "completed"];
+            const idx = pipeline.indexOf(o.status);
+            const next = idx >= 0 && idx < pipeline.length - 1 ? pipeline[idx + 1] : null;
+            return (
+              <div key={o.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[color:var(--line)] px-3 py-2 text-sm">
+                <div>
+                  <p className="font-bold text-heading">{p?.full_name}</p>
+                  <p className="font-mono text-[11px] text-muted-brand">{o.order_number} · {locale === "ar" ? st.ar : st.en}</p>
+                </div>
+                {next && (
+                  <Button
+                    size="sm"
+                    onClick={() => {
+                      updateOrder(o.id, { status: next });
+                      toast.success(locale === "ar" ? `→ ${ORDER_STATUS[next].ar}` : `→ ${ORDER_STATUS[next].en}`);
+                      setTick((n) => n + 1);
+                    }}
+                  >
+                    {locale === "ar" ? "تقديم" : "Advance"}
+                  </Button>
+                )}
+              </div>
+            );
+          })}
+          {db.orders.every((o) => o.status === "completed" || o.status === "cancelled") && (
+            <p className="py-4 text-center text-sm text-muted-brand">{locale === "ar" ? "لا طلبات مفتوحة" : "No open orders"}</p>
+          )}
+        </div>
+        <div className="mt-3 flex flex-wrap gap-2">
+          <Link href="/lab/orders"><Button size="sm" variant="ghost">{locale === "ar" ? "طلب جديد" : "New order"}</Button></Link>
+          <Link href="/lab/results"><Button size="sm" variant="ghost">{locale === "ar" ? "النتائج" : "Results"}</Button></Link>
+          <Link href="/lab/samples"><Button size="sm" variant="ghost">{locale === "ar" ? "العينات" : "Samples"}</Button></Link>
+        </div>
+      </Card>
 
       <div className="grid gap-4 lg:grid-cols-2">
         <Card title={locale === "ar" ? "آخر الطلبات" : "Latest orders"}>
