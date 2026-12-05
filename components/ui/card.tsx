@@ -27,16 +27,16 @@ export function StatCard({ label, value, icon, glow }: {
   glow?: string;
 }) {
   return (
-    <div className="stat-glow premium-card flex items-center gap-4" style={{ "--glow-color": glow ?? "#06b6d4" } as React.CSSProperties}>
+    <div className="stat-glow premium-card flex items-center gap-4" style={{ "--glow-color": glow ?? "#00C2CB" } as React.CSSProperties}>
       <div
-        className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl text-white shadow-lg"
-        style={{ background: `linear-gradient(135deg, ${glow ?? "#06b6d4"}, ${glow ? glow : "#0891b2"})` }}
+        className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-white shadow-[0_12px_28px_-14px_rgba(0,194,203,0.7)]"
+        style={{ background: `linear-gradient(145deg, ${glow ?? "#2DE0EA"}, ${glow ?? "#0A7A84"})` }}
       >
         {icon}
       </div>
       <div>
         <p className="text-sm font-medium text-muted-brand">{label}</p>
-        <p className="text-3xl font-black tracking-tight text-heading">{value}</p>
+        <p className="font-display text-3xl font-bold tracking-tight text-heading">{value}</p>
       </div>
     </div>
   );

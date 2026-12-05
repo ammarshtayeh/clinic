@@ -25,11 +25,14 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[var(--bg)]">
+      <div className="nx-app-canvas flex min-h-screen items-center justify-center">
         <div className="text-center">
           <div
-            className="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-4 border-t-transparent"
-            style={{ borderColor: `${spec.theme.accent}33`, borderTopColor: spec.theme.accent }}
+            className="nx-loader mx-auto mb-4"
+            style={{
+              borderColor: `${spec.theme.accent}33`,
+              borderTopColor: spec.theme.accent,
+            }}
           />
           <p className="text-sm font-medium text-muted-brand">{t.loading}</p>
         </div>
@@ -42,7 +45,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="flex min-h-screen bg-[var(--bg)]" data-specialty={specialty} data-dir={dir}>
+    <div className="nx-app-canvas flex min-h-screen" data-specialty={specialty} data-dir={dir}>
       <Sidebar />
       <MobileSidebar open={mobileOpen} onClose={() => setMobileOpen(false)} />
       <main className="flex-1 overflow-x-hidden pb-20 lg:pb-0">

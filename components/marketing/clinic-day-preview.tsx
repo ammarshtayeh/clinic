@@ -13,9 +13,9 @@ function Frame({
   className?: string;
 }) {
   return (
-    <div className={`overflow-hidden rounded-2xl border border-white/10 bg-[#071018] shadow-[0_24px_60px_-28px_rgba(0,194,203,0.35)] ${className}`}>
-      <div className="flex items-center gap-2 border-b border-white/[0.06] px-4 py-2.5">
-        <span className="h-2 w-2 rounded-full bg-[#00C2CB]/80" />
+    <div className={`overflow-hidden rounded-2xl border border-white/10 bg-gradient-to-b from-[#0a1520] to-[#060d14] shadow-cinema transition hover:-translate-y-1 hover:border-[#00C2CB]/35 ${className}`}>
+      <div className="flex items-center gap-2 border-b border-white/[0.07] bg-white/[0.02] px-4 py-2.5">
+        <span className="h-2 w-2 rounded-full bg-[#00C2CB] shadow-[0_0_8px_#00C2CB]" />
         <span className="font-display text-[11px] font-semibold tracking-wide text-slate-300">{title}</span>
       </div>
       <div className="p-4">{children}</div>

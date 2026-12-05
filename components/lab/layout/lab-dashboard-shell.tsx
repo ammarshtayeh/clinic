@@ -13,12 +13,12 @@ export function LabDashboardShell({ children }: { children: React.ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <div className="flex min-h-screen bg-[var(--bg)]" data-product="lab" dir={dir}>
+    <div className="nx-app-canvas flex min-h-screen" data-product="lab" dir={dir}>
       <LabSidebar />
       <LabMobileSidebar open={mobileOpen} onClose={() => setMobileOpen(false)} />
       <main className="flex-1 overflow-x-hidden">
         <div className="mx-auto max-w-[1440px] p-4 md:p-6 lg:p-8">
-          <header className="mb-6 flex items-center justify-between gap-3">
+          <header className="mb-6 flex items-center justify-between gap-3 rounded-2xl border border-[color:var(--line)] bg-[var(--surface)]/80 px-3 py-2.5 shadow-panel backdrop-blur-md sm:px-4">
             <div className="flex items-center gap-3">
               <button
                 type="button"
@@ -28,7 +28,7 @@ export function LabDashboardShell({ children }: { children: React.ReactNode }) {
                 <Menu size={18} />
               </button>
               <div>
-                <p className="font-display text-lg font-black text-heading">
+                <p className="font-display text-lg font-bold text-heading">
                   {locale === "ar" ? LAB_BRAND.productNameAr : LAB_BRAND.productName}
                 </p>
                 <p className="text-xs text-muted-brand">

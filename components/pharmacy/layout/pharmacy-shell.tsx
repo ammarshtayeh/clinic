@@ -34,12 +34,12 @@ export function PharmacyShell({ children }: { children: React.ReactNode }) {
   }, []);
 
   return (
-    <div className="flex min-h-screen bg-[var(--bg)]" data-product="pharmacy" dir={dir}>
+    <div className="nx-app-canvas flex min-h-screen" data-product="pharmacy" dir={dir}>
       <PharmacySidebar />
       <PharmacyMobileSidebar open={mobileOpen} onClose={() => setMobileOpen(false)} />
       <main className="flex-1 overflow-x-hidden">
         <div className="mx-auto max-w-[1440px] p-4 md:p-6 lg:p-8">
-          <header className="mb-6 flex items-center justify-between gap-3">
+          <header className="mb-6 flex items-center justify-between gap-3 rounded-2xl border border-[color:var(--line)] bg-[var(--surface)]/80 px-3 py-2.5 shadow-panel backdrop-blur-md sm:px-4">
             <div className="flex items-center gap-3">
               <button
                 type="button"

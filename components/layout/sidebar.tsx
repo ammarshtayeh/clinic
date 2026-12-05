@@ -226,10 +226,17 @@ export function Sidebar() {
   const spec = getSpecialty(clinic?.specialty);
   return (
     <aside
-      className="hidden h-screen w-72 shrink-0 flex-col lg:flex"
+      className="relative hidden h-screen w-72 shrink-0 flex-col overflow-hidden border-e border-white/[0.06] lg:flex"
       style={{ background: `linear-gradient(180deg, ${spec.theme.sidebarFrom}, ${spec.theme.sidebarTo})` }}
     >
-      <SidebarContent />
+      <div
+        className="pointer-events-none absolute inset-x-0 top-0 h-40 opacity-40"
+        style={{ background: `radial-gradient(ellipse at 50% 0%, ${spec.theme.accent}55, transparent 70%)` }}
+        aria-hidden
+      />
+      <div className="relative z-10 flex h-full flex-col">
+        <SidebarContent />
+      </div>
     </aside>
   );
 }

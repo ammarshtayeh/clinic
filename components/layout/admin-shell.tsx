@@ -85,27 +85,31 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <div className="flex min-h-screen bg-[#0a0f18]">
-      <aside className="hidden h-screen w-72 shrink-0 flex-col border-l border-amber-500/10 bg-[#0d1117] lg:flex">
+    <div className="relative flex min-h-screen overflow-hidden bg-[#070b12]">
+      <div
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_40%_at_90%_0%,rgba(245,158,11,0.12),transparent_55%),radial-gradient(ellipse_40%_30%_at_10%_100%,rgba(0,194,203,0.06),transparent_50%)]"
+        aria-hidden
+      />
+      <aside className="relative z-10 hidden h-screen w-72 shrink-0 flex-col border-e border-amber-500/10 bg-[#0b1018]/95 lg:flex">
         <AdminSidebarContent />
       </aside>
 
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="absolute inset-0 bg-black/70" onClick={() => setMobileOpen(false)} />
-          <aside className="absolute right-0 flex h-full w-72 flex-col bg-[#0d1117] shadow-2xl">
-            <button onClick={() => setMobileOpen(false)} className="absolute left-4 top-4 text-slate-400"><X size={22} /></button>
+          <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setMobileOpen(false)} />
+          <aside className="absolute end-0 flex h-full w-72 flex-col bg-[#0b1018] shadow-2xl">
+            <button onClick={() => setMobileOpen(false)} className="absolute start-4 top-4 text-slate-400"><X size={22} /></button>
             <AdminSidebarContent onNavigate={() => setMobileOpen(false)} />
           </aside>
         </div>
       )}
 
-      <main className="flex-1 overflow-x-hidden">
+      <main className="relative z-10 flex-1 overflow-x-hidden">
         <div className="mx-auto max-w-[1400px] p-4 md:p-8">
-          <header className="mb-6 flex items-center justify-between gap-4">
+          <header className="mb-6 flex items-center justify-between gap-4 rounded-2xl border border-white/[0.06] bg-white/[0.03] px-4 py-3 backdrop-blur-md">
             <div>
               <p className="text-xs font-bold uppercase tracking-widest text-amber-500/70">{BRAND.name} Platform</p>
-              <p className="text-lg font-black text-white">{t.admin.managePlatform}</p>
+              <p className="font-display text-lg font-bold text-white">{t.admin.managePlatform}</p>
             </div>
             <div className="flex items-center gap-2">
               <LocaleThemeControls compact />

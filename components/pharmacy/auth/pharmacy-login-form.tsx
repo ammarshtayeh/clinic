@@ -79,9 +79,18 @@ export function PharmacyLoginForm() {
   };
 
   return (
-    <div className="page-enter flex min-h-screen bg-[#022c22]" dir={dir}>
+    <div className="page-enter relative flex min-h-screen overflow-hidden bg-[#021a14]" dir={dir}>
       <div className="relative hidden w-[48%] flex-col justify-between overflow-hidden p-12 lg:flex">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_30%_20%,rgba(16,185,129,0.28),transparent_55%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_30%_20%,rgba(16,185,129,0.32),transparent_55%),radial-gradient(ellipse_50%_40%_at_90%_90%,rgba(6,78,59,0.5),transparent)]" />
+        <div
+          className="pointer-events-none absolute inset-0 opacity-[0.07]"
+          style={{
+            backgroundImage:
+              "linear-gradient(rgba(167,243,208,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(167,243,208,0.5) 1px, transparent 1px)",
+            backgroundSize: "48px 48px",
+          }}
+          aria-hidden
+        />
         <div className="relative z-10">
           <Link href="/" className="inline-flex items-center gap-2 text-sm font-semibold text-emerald-200/70 hover:text-emerald-100">
             <Arrow size={16} />
@@ -95,7 +104,7 @@ export function PharmacyLoginForm() {
           </div>
         </div>
         <div className="relative z-10">
-          <h2 className="font-display text-3xl font-black leading-tight text-white md:text-4xl">
+          <h2 className="font-display text-3xl font-bold leading-tight text-white md:text-4xl">
             {locale === "ar" ? PHARM_BRAND.tagline : PHARM_BRAND.taglineEn}
           </h2>
           <p className="mt-4 max-w-md text-sm leading-relaxed text-emerald-100/70">
@@ -112,9 +121,9 @@ export function PharmacyLoginForm() {
         <div className="absolute end-6 top-6">
           <LocaleThemeControls compact />
         </div>
-        <div className="w-full max-w-md rounded-[1.75rem] border-2 border-[color:var(--line)] bg-white/95 p-8 shadow-2xl backdrop-blur dark:bg-slate-900/95">
+        <div className="w-full max-w-md rounded-[1.75rem] border border-[color:var(--line)] bg-white/95 p-8 shadow-panel backdrop-blur-xl dark:bg-slate-900/95">
           <div className="mb-6">
-            <h1 className="font-display text-xl font-black text-heading">
+            <h1 className="font-display text-xl font-bold text-heading">
               {locale === "ar" ? "دخول الصيدلي" : "Pharmacist sign-in"}
             </h1>
             <p className="mt-1 text-xs text-muted-brand">

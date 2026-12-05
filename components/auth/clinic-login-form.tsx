@@ -39,19 +39,12 @@ export function ClinicLoginForm() {
   };
 
   return (
-    <div className="page-enter flex min-h-screen bg-[#03070c]" dir={dir}>
+    <div className="page-enter nx-cinema flex min-h-screen" dir={dir}>
       <div className="relative hidden w-[52%] flex-col justify-between overflow-hidden p-12 lg:flex">
-        <div className="pointer-events-none absolute inset-0 bg-gradient-to-br from-[#050b12] via-[#082E47] to-[#031820]" />
-        <div className="pointer-events-none absolute -start-16 top-20 h-72 w-72 rounded-full bg-[#00C2CB]/20 blur-3xl" />
-        <div className="pointer-events-none absolute -end-10 bottom-10 h-64 w-64 rounded-full bg-[#2DE0EA]/10 blur-3xl" />
-        <div
-          className="pointer-events-none absolute inset-0 opacity-[0.06]"
-          style={{
-            backgroundImage:
-              "linear-gradient(rgba(168,221,227,0.45) 1px, transparent 1px), linear-gradient(90deg, rgba(168,221,227,0.45) 1px, transparent 1px)",
-            backgroundSize: "48px 48px",
-          }}
-        />
+        <div className="nx-cinema-mesh" aria-hidden />
+        <div className="nx-cinema-grid" aria-hidden />
+        <div className="nx-orb-blob nx-orb -start-10 top-16 h-72 w-72 bg-[#00C2CB]" aria-hidden />
+        <div className="nx-orb-blob nx-orb -end-8 bottom-8 h-64 w-64 bg-[#2DE0EA]" style={{ animationDelay: "-5s" }} aria-hidden />
 
         <div className="relative z-10">
           <Link href="/" className="inline-flex items-center gap-2 text-sm font-semibold text-[#a8dde3]/80 hover:text-white">
@@ -103,10 +96,10 @@ export function ClinicLoginForm() {
             <LocaleThemeControls compact />
           </div>
 
-          <div className="rounded-[1.75rem] border-2 border-[color:var(--line)] bg-white/95 p-8 shadow-2xl shadow-slate-300/40 backdrop-blur dark:border-slate-700 dark:bg-slate-900/95 dark:shadow-black/40">
+          <div className="rounded-[1.75rem] border border-[color:var(--line)] bg-white/95 p-8 shadow-panel backdrop-blur-xl dark:border-slate-700 dark:bg-slate-900/95">
             <div className="mb-6 flex items-start justify-between gap-3">
               <div>
-                <h2 className="font-display text-xl font-black text-heading">{t.auth.clinicLogin}</h2>
+                <h2 className="font-display text-xl font-bold text-heading">{t.auth.clinicLogin}</h2>
                 <p className="mt-1 text-xs text-muted-brand">{t.auth.loginScenario}</p>
               </div>
               <div className="hidden lg:block">

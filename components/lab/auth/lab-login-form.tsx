@@ -48,9 +48,18 @@ export function LabLoginForm() {
   };
 
   return (
-    <div className="page-enter flex min-h-screen bg-[#042f2e]" dir={dir}>
+    <div className="page-enter relative flex min-h-screen overflow-hidden bg-[#031c1b]" dir={dir}>
       <div className="relative hidden w-[48%] flex-col justify-between overflow-hidden p-12 lg:flex">
-        <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_30%_20%,rgba(20,184,166,0.25),transparent_55%)]" />
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_70%_50%_at_30%_20%,rgba(20,184,166,0.3),transparent_55%),radial-gradient(ellipse_45%_35%_at_85%_85%,rgba(15,118,110,0.45),transparent)]" />
+        <div
+          className="pointer-events-none absolute inset-0 opacity-[0.07]"
+          style={{
+            backgroundImage:
+              "linear-gradient(rgba(153,246,228,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(153,246,228,0.5) 1px, transparent 1px)",
+            backgroundSize: "48px 48px",
+          }}
+          aria-hidden
+        />
         <div className="relative z-10">
           <Link href="/" className="inline-flex items-center gap-2 text-sm font-semibold text-teal-200/70 hover:text-teal-100">
             <Arrow size={16} />
@@ -64,7 +73,7 @@ export function LabLoginForm() {
           </div>
         </div>
         <div className="relative z-10">
-          <h2 className="font-display text-3xl font-black leading-tight text-white md:text-4xl">
+          <h2 className="font-display text-3xl font-bold leading-tight text-white md:text-4xl">
             {locale === "ar" ? LAB_BRAND.tagline : LAB_BRAND.taglineEn}
           </h2>
           <p className="mt-4 max-w-md text-sm leading-relaxed text-teal-100/70">
@@ -81,9 +90,9 @@ export function LabLoginForm() {
         <div className="absolute end-6 top-6">
           <LocaleThemeControls compact />
         </div>
-        <div className="w-full max-w-md rounded-[1.75rem] border-2 border-[color:var(--line)] bg-white/95 p-8 shadow-2xl backdrop-blur dark:bg-slate-900/95">
+        <div className="w-full max-w-md rounded-[1.75rem] border border-[color:var(--line)] bg-white/95 p-8 shadow-panel backdrop-blur-xl dark:bg-slate-900/95">
           <div className="mb-6">
-            <h1 className="font-display text-xl font-black text-heading">
+            <h1 className="font-display text-xl font-bold text-heading">
               {locale === "ar" ? "دخول المختبر / المركز" : "Lab / center sign-in"}
             </h1>
             <p className="mt-1 text-xs text-muted-brand">

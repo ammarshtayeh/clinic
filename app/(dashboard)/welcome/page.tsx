@@ -70,12 +70,22 @@ export default function SpecialtyWelcomePage() {
 
   return (
     <div className="page-enter-stagger space-y-6">
-      <div className="relative overflow-hidden rounded-[1.75rem] border border-slate-200/80 bg-white shadow-lg dark:border-slate-800 dark:bg-slate-950">
+      <div className="relative overflow-hidden rounded-3xl border border-white/10 shadow-cinema dark:border-slate-800">
         <div
           className="absolute inset-0 opacity-95"
           style={{
-            background: `radial-gradient(ellipse 70% 80% at 100% 0%, ${spec.theme.accent}28, transparent), linear-gradient(145deg, ${spec.theme.sidebarFrom}, ${spec.theme.sidebarTo})`,
+            background: `radial-gradient(ellipse 70% 80% at 100% 0%, ${spec.theme.accent}35, transparent), linear-gradient(145deg, ${spec.theme.sidebarFrom}, ${spec.theme.sidebarTo})`,
           }}
+        />
+        <div
+          className="pointer-events-none absolute inset-0 opacity-[0.08]"
+          style={{
+            backgroundImage:
+              "linear-gradient(rgba(255,255,255,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.5) 1px, transparent 1px)",
+            backgroundSize: "40px 40px",
+            maskImage: "radial-gradient(ellipse 70% 60% at 50% 40%, #000, transparent)",
+          }}
+          aria-hidden
         />
         <div className="relative z-10 grid gap-8 p-8 md:grid-cols-[1.35fr_0.65fr] md:p-10">
           <div className="text-white">
@@ -83,7 +93,7 @@ export default function SpecialtyWelcomePage() {
               <Sparkles size={14} />
               {locale === "ar" ? spec.label_ar : spec.label_en}
             </div>
-            <h1 className="font-display text-3xl font-black leading-tight md:text-4xl">
+            <h1 className="font-display text-3xl font-bold leading-tight md:text-4xl">
               {t.welcome.title}
               {firstName ? `، ${firstName}` : ""}
             </h1>
