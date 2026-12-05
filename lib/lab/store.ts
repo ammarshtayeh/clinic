@@ -2,13 +2,14 @@
 
 import { flagFromValue, getTestDef, LAB_TEST_CATALOG } from "@/lib/lab/catalog";
 import type {
-  LabDb, LabFacility, LabInventoryItem, LabInvoice, LabInvoiceLine, LabOrder,
-  LabOrderItem, LabPatient, LabPayment, LabRejectionReason, LabResult, LabSample,
-  LabSession, LabSettings, LabStaffMember, LabStaffRole,
+  LabCriticalAlert, LabDb, LabFacility, LabInstrument, LabInventoryItem, LabInvoice,
+  LabInvoiceLine, LabOrder, LabOrderItem, LabPatient, LabPayment, LabQcPoint,
+  LabRejectionReason, LabResult, LabSample, LabSession, LabSettings, LabStaffMember,
+  LabStaffRole,
 } from "@/lib/lab/types";
 
-const KEY = "nexclin_lab_db_v2";
-const LEGACY_KEY = "nexclin_lab_db_v1";
+const KEY = "nexclin_lab_db_v3";
+const LEGACY_KEYS = ["nexclin_lab_db_v2", "nexclin_lab_db_v1"];
 
 function uid(prefix: string) {
   return `${prefix}-${Math.random().toString(36).slice(2, 9)}`;
@@ -204,25 +205,49 @@ function seed(): LabDb {
     {
       id: "inv-001", sku: "RGT-CBC-01", name_ar: "كاشف CBC", name_en: "CBC reagent kit",
       category: "كواشف", quantity: 42, reorder_at: 15, unit: "علبة", expiry_date: "2027-03-01",
-      supplier: "MedSupply PS", status: "ok", consumption_log: [],
+      supplier: "MedSupply PS", status: "ok", lot_number: "LOT-CBC-2401", lot_received_at: today, consumption_log: [],
     },
     {
       id: "inv-002", sku: "TUBE-EDTA", name_ar: "أنابيب EDTA", name_en: "EDTA tubes",
       category: "مستهلكات", quantity: 8, reorder_at: 50, unit: "علبة", expiry_date: "2028-01-01",
-      supplier: "LabPack", status: "low", consumption_log: [],
+      supplier: "LabPack", status: "low", lot_number: "LOT-EDTA-118", lot_received_at: today, consumption_log: [],
     },
     {
       id: "inv-003", sku: "RGT-GLU", name_ar: "كاشف جلوكوز", name_en: "Glucose reagent",
       category: "كواشف", quantity: 3, reorder_at: 10, unit: "زجاجة", expiry_date: "2026-04-15",
-      supplier: "MedSupply PS", status: "low", consumption_log: [],
+      supplier: "MedSupply PS", status: "low", lot_number: "LOT-GLU-77", lot_received_at: today, consumption_log: [],
     },
     {
       id: "inv-004", sku: "CTRL-L1", name_ar: "كونترول مستوى 1", name_en: "QC Control L1",
       category: "ضبط جودة", quantity: 12, reorder_at: 5, unit: "فيال", expiry_date: "2026-02-01",
-      supplier: "QC Labs", status: "expired", consumption_log: [],
+      supplier: "QC Labs", status: "expired", lot_number: "LOT-CTRL-L1-09", lot_received_at: "2025-06-01", consumption_log: [],
     },
   ];
   const inventory = inventorySeed.map(refreshStockStatus);
+
+  const critical_alerts: LabCriticalAlert[] = [
+    {
+      id: "crit-001", result_id: "lr-004", patient_id: "lp-002", test_code: "HBA1C", value: "8.1",
+      created_at: now, notified_to: "د. سامر خليل", acknowledged: false, channel: "in_app", attempts: 1,
+    },
+  ];
+
+  const qc_points: LabQcPoint[] = [
+    { id: "qc-001", analyte: "FBS", level: "L1", lot_number: "LOT-CTRL-L1-09", mean: 100, sd: 3, value: 101, at: now, westgard: "pass", entered_by: "ls-002" },
+    { id: "qc-002", analyte: "FBS", level: "L1", lot_number: "LOT-CTRL-L1-09", mean: 100, sd: 3, value: 99, at: hoursFromNow(-24), westgard: "pass", entered_by: "ls-002" },
+    { id: "qc-003", analyte: "FBS", level: "L1", lot_number: "LOT-CTRL-L1-09", mean: 100, sd: 3, value: 107, at: hoursFromNow(-48), westgard: "1-2s", entered_by: "ls-002" },
+    { id: "qc-004", analyte: "FBS", level: "L1", lot_number: "LOT-CTRL-L1-09", mean: 100, sd: 3, value: 98, at: hoursFromNow(-72), westgard: "pass", entered_by: "ls-002" },
+    { id: "qc-005", analyte: "FBS", level: "L1", lot_number: "LOT-CTRL-L1-09", mean: 100, sd: 3, value: 102, at: hoursFromNow(-96), westgard: "pass", entered_by: "ls-002" },
+    { id: "qc-006", analyte: "FBS", level: "L1", lot_number: "LOT-CTRL-L1-09", mean: 100, sd: 3, value: 100, at: hoursFromNow(-120), westgard: "pass", entered_by: "ls-002" },
+    { id: "qc-007", analyte: "HGB", level: "L1", lot_number: "LOT-CTRL-L1-09", mean: 13, sd: 0.4, value: 13.1, at: now, westgard: "pass", entered_by: "ls-002" },
+    { id: "qc-008", analyte: "HGB", level: "L1", lot_number: "LOT-CTRL-L1-09", mean: 13, sd: 0.4, value: 12.2, at: hoursFromNow(-24), westgard: "1-2s", entered_by: "ls-002" },
+  ];
+
+  const instruments: LabInstrument[] = [
+    { id: "inst-001", name: "Chemistry Analyzer", manufacturer: "Roche", model: "cobas c 311", interface: "HL7", status: "placeholder", notes: "Host-query placeholder — wire ASTM/HL7 later" },
+    { id: "inst-002", name: "Hematology", manufacturer: "Sysmex", model: "XN-350", interface: "ASTM", status: "placeholder", notes: "Bidirectional interface stub" },
+    { id: "inst-003", name: "Manual entry station", manufacturer: "NEXCLIN", model: "Desk-1", interface: "manual", status: "online", last_ping: now },
+  ];
 
   const settings: LabSettings = {
     facility_name_ar: "مختبرات NEXCLIN",
@@ -246,16 +271,42 @@ function seed(): LabDb {
     full_name: "د. هبة صلاح",
   };
 
-  return { patients, orders, samples, results, invoices, inventory, staff, facilities, settings, session };
+  return {
+    patients, orders, samples, results, invoices, inventory, staff, facilities, settings, session,
+    critical_alerts, qc_points, instruments,
+  };
+}
+
+function normalizeDb(db: LabDb): LabDb {
+  const fresh = seed();
+  return {
+    ...fresh,
+    ...db,
+    inventory: (db.inventory ?? []).map((i) => refreshStockStatus({
+      ...i,
+      lot_number: i.lot_number || "LOT-UNKNOWN",
+      consumption_log: i.consumption_log ?? [],
+    })),
+    results: (db.results ?? []).map((r) => ({
+      ...r,
+      amendments: r.amendments ?? [],
+      delta_percent: r.delta_percent ?? null,
+      delta_flag: r.delta_flag ?? null,
+      previous_value: r.previous_value ?? null,
+    })),
+    critical_alerts: db.critical_alerts ?? fresh.critical_alerts,
+    qc_points: db.qc_points ?? fresh.qc_points,
+    instruments: db.instruments ?? fresh.instruments,
+    session: db.session ?? fresh.session,
+  };
 }
 
 export function loadLabDb(): LabDb {
   if (typeof window === "undefined") return seed();
   try {
     const raw = localStorage.getItem(KEY);
-    if (raw) return JSON.parse(raw) as LabDb;
-    // migrate away from v1 silently
-    localStorage.removeItem(LEGACY_KEY);
+    if (raw) return normalizeDb(JSON.parse(raw) as LabDb);
+    for (const k of LEGACY_KEYS) localStorage.removeItem(k);
     const fresh = seed();
     localStorage.setItem(KEY, JSON.stringify(fresh));
     return fresh;
@@ -331,7 +382,7 @@ function consumeInventory(db: LabDb, order: LabOrder) {
       const item = { ...db.inventory[idx] };
       item.quantity = Math.max(0, item.quantity - c.qty);
       item.consumption_log = [
-        { at: now, order_id: order.id, qty: c.qty, sku: c.sku },
+        { at: now, order_id: order.id, qty: c.qty, sku: c.sku, lot_number: item.lot_number },
         ...item.consumption_log,
       ].slice(0, 50);
       db.inventory[idx] = refreshStockStatus(item);
@@ -510,6 +561,37 @@ export function markLabelPrinted(sampleId: string) {
   return db.samples[i];
 }
 
+const DELTA_THRESHOLD_PCT = 20;
+
+export function computeDelta(
+  db: LabDb,
+  patientId: string,
+  testCode: string,
+  value: string,
+  excludeId?: string,
+): { previous_value: string | null; delta_percent: number | null; delta_flag: "ok" | "delta" | null } {
+  const num = Number(value);
+  if (Number.isNaN(num)) return { previous_value: null, delta_percent: null, delta_flag: null };
+  const prior = db.results
+    .filter((x) =>
+      x.patient_id === patientId
+      && x.test_code === testCode
+      && x.id !== excludeId
+      && x.value
+      && (x.status === "released" || x.status === "signed_off" || x.status === "validated"),
+    )
+    .sort((a, b) => (b.released_at ?? b.signed_off_at ?? "").localeCompare(a.released_at ?? a.signed_off_at ?? ""))[0];
+  if (!prior) return { previous_value: null, delta_percent: null, delta_flag: null };
+  const prev = Number(prior.value);
+  if (Number.isNaN(prev) || prev === 0) return { previous_value: prior.value, delta_percent: null, delta_flag: null };
+  const pct = Math.round(((num - prev) / Math.abs(prev)) * 1000) / 10;
+  return {
+    previous_value: prior.value,
+    delta_percent: pct,
+    delta_flag: Math.abs(pct) >= DELTA_THRESHOLD_PCT ? "delta" : "ok",
+  };
+}
+
 export function enterResultValue(id: string, value: string) {
   const db = loadLabDb();
   const i = db.results.findIndex((r) => r.id === id);
@@ -517,6 +599,7 @@ export function enterResultValue(id: string, value: string) {
   const r = db.results[i];
   const flag = flagFromValue(r.test_code, value);
   const def = getTestDef(r.test_code);
+  const delta = computeDelta(db, r.patient_id, r.test_code, value, r.id);
   db.results[i] = {
     ...r,
     value,
@@ -526,9 +609,67 @@ export function enterResultValue(id: string, value: string) {
     status: "pending_qc",
     qc_passed: false,
     entered_by: db.session.staff_id,
+    ...delta,
   };
+
+  if (flag === "critical") {
+    const patient = db.patients.find((p) => p.id === r.patient_id);
+    const alert: LabCriticalAlert = {
+      id: uid("crit"),
+      result_id: r.id,
+      patient_id: r.patient_id,
+      test_code: r.test_code,
+      value,
+      created_at: new Date().toISOString(),
+      notified_to: patient?.referring_doctor ?? "مسؤول المختبر",
+      acknowledged: false,
+      channel: "in_app",
+      attempts: 1,
+    };
+    db.critical_alerts = [alert, ...(db.critical_alerts ?? [])].slice(0, 100);
+  }
+
   saveLabDb(db);
   return db.results[i];
+}
+
+export function acknowledgeCritical(id: string) {
+  const db = loadLabDb();
+  const i = db.critical_alerts.findIndex((a) => a.id === id);
+  if (i < 0) return null;
+  db.critical_alerts[i] = {
+    ...db.critical_alerts[i],
+    acknowledged: true,
+    acknowledged_at: new Date().toISOString(),
+    acknowledged_by: db.session.full_name,
+    attempts: db.critical_alerts[i].attempts + 1,
+  };
+  saveLabDb(db);
+  return db.critical_alerts[i];
+}
+
+function westgardRule(value: number, mean: number, sd: number): LabQcPoint["westgard"] {
+  if (sd <= 0) return "pass";
+  const z = Math.abs(value - mean) / sd;
+  if (z >= 3) return "1-3s";
+  if (z >= 2) return "1-2s";
+  return "pass";
+}
+
+export function addQcPoint(input: {
+  analyte: string; level: "L1" | "L2"; lot_number: string; mean: number; sd: number; value: number;
+}) {
+  const db = loadLabDb();
+  const point: LabQcPoint = {
+    id: uid("qc"),
+    ...input,
+    at: new Date().toISOString(),
+    westgard: westgardRule(input.value, input.mean, input.sd),
+    entered_by: db.session.staff_id,
+  };
+  db.qc_points = [point, ...(db.qc_points ?? [])].slice(0, 200);
+  saveLabDb(db);
+  return point;
 }
 
 export function runQc(id: string, pass: boolean, notes?: string) {

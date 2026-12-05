@@ -42,8 +42,14 @@ export default function LabResultsPage() {
       toast.error(locale === "ar" ? "أدخل قيمة" : "Enter a value");
       return;
     }
-    enterResultValue(r.id, value);
-    toast.success(locale === "ar" ? "حُفظت القيمة مع العلم التلقائي — بانتظار QC" : "Saved with auto-flag — pending QC");
+    const saved = enterResultValue(r.id, value);
+    if (saved?.flag === "critical") {
+      toast.error(locale === "ar" ? "قيمة حرجة — أُنشئ تنبيه إبلاغ" : "Critical value — notification created");
+    } else if (saved?.delta_flag === "delta") {
+      toast.error(locale === "ar" ? "تنبيه دلتا — تغيّر كبير عن النتيجة السابقة" : "Delta check — large change vs prior");
+    } else {
+      toast.success(locale === "ar" ? "حُفظت القيمة مع العلم التلقائي — بانتظار QC" : "Saved with auto-flag — pending QC");
+    }
     refresh();
   };
 
@@ -126,6 +132,17 @@ export default function LabResultsPage() {
                     <p className="text-xs text-muted-brand">
                       {locale === "ar" ? "المرجع" : "Ref"}: {r.ref_range} {r.unit ? `· ${r.unit}` : ""}
                     </p>
+                    {r.delta_flag === "delta" && (
+                      <p className="mt-1 text-xs font-bold text-amber-700 dark:text-amber-300">
+                        Δ {r.delta_percent}% {locale === "ar" ? "مقابل" : "vs"} {r.previous_value}
+                        {" — "}{locale === "ar" ? "تجاوز حد الدلتا 20%" : "delta check exceeded 20%"}
+                      </p>
+                    )}
+                    {r.flag === "critical" && (
+                      <p className="mt-1 text-xs font-bold text-rose-700">
+                        {locale === "ar" ? "قيمة حرجة — راجع تنبيهات الجودة" : "Critical — see QC alerts"}
+                      </p>
+                    )}
                     {r.amendments.length > 0 && (
                       <div className="mt-2 rounded-lg bg-orange-50 px-3 py-2 text-[11px] dark:bg-orange-950/30">
                         <p className="font-bold text-orange-800 dark:text-orange-300">

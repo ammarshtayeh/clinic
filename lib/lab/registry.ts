@@ -1,7 +1,7 @@
 import type { LucideIcon } from "lucide-react";
 import {
   LayoutDashboard, Users, FlaskConical, FileCheck2, Receipt,
-  Package, UserCog, Settings, Building2, Microscope, TestTubes, FileText,
+  Package, UserCog, Settings, Building2, Microscope, TestTubes, FileText, Activity,
 } from "lucide-react";
 import type { LabModuleId } from "@/lib/lab/types";
 
@@ -22,6 +22,7 @@ export const LAB_NAV: LabNavItem[] = [
   { id: "orders", href: "/lab/orders", icon: FlaskConical, labelAr: "طلبات التحاليل", labelEn: "Test orders" },
   { id: "samples", href: "/lab/samples", icon: TestTubes, labelAr: "العينات", labelEn: "Samples" },
   { id: "results", href: "/lab/results", icon: FileCheck2, labelAr: "النتائج", labelEn: "Results" },
+  { id: "quality", href: "/lab/quality", icon: Activity, labelAr: "الجودة والأجهزة", labelEn: "QC & instruments" },
   { id: "reports", href: "/lab/reports", icon: FileText, labelAr: "التقارير", labelEn: "Reports" },
   { id: "billing", href: "/lab/billing", icon: Receipt, labelAr: "الفوترة", labelEn: "Billing" },
   { id: "inventory", href: "/lab/inventory", icon: Package, labelAr: "المخزون", labelEn: "Inventory" },

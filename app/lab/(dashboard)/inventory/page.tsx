@@ -81,7 +81,8 @@ export default function LabInventoryPage() {
                     </div>
                     <p className="mt-1 font-bold text-heading">{locale === "ar" ? item.name_ar : item.name_en}</p>
                     <p className="text-xs text-muted-brand">
-                      {item.category} · {item.supplier} · {locale === "ar" ? "ينتهي" : "Expires"} {item.expiry_date}
+                      {item.category} · {item.supplier} · lot <span className="font-mono">{item.lot_number || "—"}</span>
+                      {" · "}{locale === "ar" ? "ينتهي" : "Expires"} {item.expiry_date}
                       {daysToExpiry < 60 && daysToExpiry >= 0 && (
                         <span className="ms-1 font-bold text-amber-700">({daysToExpiry}d)</span>
                       )}

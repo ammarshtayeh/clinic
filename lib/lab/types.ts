@@ -30,7 +30,7 @@ export type LabStaffRole = "manager" | "lab_tech" | "receptionist" | "pathologis
 export type StockStatus = "ok" | "low" | "expired" | "ordered";
 export type LabModuleId =
   | "dashboard" | "patients" | "orders" | "samples" | "results"
-  | "reports" | "billing" | "inventory" | "staff" | "facilities" | "settings";
+  | "reports" | "quality" | "billing" | "inventory" | "staff" | "facilities" | "settings";
 
 export interface LabPatient {
   id: string;
@@ -123,6 +123,49 @@ export interface LabResult {
   released_at?: string;
   notes?: string;
   amendments: LabResultAmendment[];
+  /** Delta vs previous patient result for same test (Orchard/SoftLab parity) */
+  delta_percent?: number | null;
+  delta_flag?: "ok" | "delta" | null;
+  previous_value?: string | null;
+}
+
+export interface LabCriticalAlert {
+  id: string;
+  result_id: string;
+  patient_id: string;
+  test_code: string;
+  value: string;
+  created_at: string;
+  notified_to: string;
+  acknowledged: boolean;
+  acknowledged_at?: string;
+  acknowledged_by?: string;
+  channel: "in_app" | "phone_log" | "whatsapp_placeholder";
+  attempts: number;
+}
+
+export interface LabQcPoint {
+  id: string;
+  analyte: string;
+  level: "L1" | "L2";
+  lot_number: string;
+  mean: number;
+  sd: number;
+  value: number;
+  at: string;
+  westgard: "pass" | "1-2s" | "1-3s" | "2-2s" | "R-4s" | "fail";
+  entered_by: string;
+}
+
+export interface LabInstrument {
+  id: string;
+  name: string;
+  manufacturer: string;
+  model: string;
+  interface: "HL7" | "ASTM" | "file" | "manual";
+  status: "online" | "offline" | "maintenance" | "placeholder";
+  last_ping?: string;
+  notes?: string;
 }
 
 export interface LabInvoiceLine {
@@ -168,7 +211,10 @@ export interface LabInventoryItem {
   expiry_date: string;
   supplier: string;
   status: StockStatus;
-  consumption_log: { at: string; order_id: string; qty: number; sku: string }[];
+  /** Reagent / kit lot tracking (Harvest / SoftLab) */
+  lot_number: string;
+  lot_received_at?: string;
+  consumption_log: { at: string; order_id: string; qty: number; sku: string; lot_number?: string }[];
 }
 
 export interface LabStaffMember {
@@ -227,4 +273,7 @@ export interface LabDb {
   facilities: LabFacility[];
   settings: LabSettings;
   session: LabSession;
+  critical_alerts: LabCriticalAlert[];
+  qc_points: LabQcPoint[];
+  instruments: LabInstrument[];
 }

@@ -1,10 +1,10 @@
 import type { LabModuleId, LabStaffRole } from "@/lib/lab/types";
 
 export const ROLE_MODULES: Record<LabStaffRole, LabModuleId[]> = {
-  manager: ["dashboard", "patients", "orders", "samples", "results", "reports", "billing", "inventory", "staff", "facilities", "settings"],
-  lab_tech: ["dashboard", "orders", "samples", "results", "reports", "inventory"],
+  manager: ["dashboard", "patients", "orders", "samples", "results", "quality", "reports", "billing", "inventory", "staff", "facilities", "settings"],
+  lab_tech: ["dashboard", "orders", "samples", "results", "quality", "reports", "inventory"],
   receptionist: ["dashboard", "patients", "orders", "samples", "billing", "reports"],
-  pathologist: ["dashboard", "orders", "samples", "results", "reports"],
+  pathologist: ["dashboard", "orders", "samples", "results", "quality", "reports"],
   referring_doctor: ["dashboard", "patients", "orders", "results", "reports"],
 };
 
