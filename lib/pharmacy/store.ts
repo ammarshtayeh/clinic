@@ -1,10 +1,13 @@
 "use client";
 
 import { checkDispenseSafety } from "@/lib/pharmacy/interactions";
+import { STATIC_PHARM_CREDENTIALS } from "@/lib/pharmacy/credentials";
 import type {
   PharmCredential, PharmDb, PharmDrug, PharmPatient, PharmPurchase, PharmSale,
   PharmSaleLine, PharmSession, PharmSupplier, PharmacyAccount,
 } from "@/lib/pharmacy/types";
+
+export { STATIC_PHARM_CREDENTIALS } from "@/lib/pharmacy/credentials";
 
 const KEY = "nexclin_pharmacy_db_v1";
 
@@ -32,15 +35,7 @@ function seed(): PharmDb {
     created_by_admin: true,
   };
 
-  const credentials: PharmCredential[] = [
-    {
-      email: "ammar.pharmacy@nexclin.ps",
-      password: "ammarking123",
-      userId: "pharm-user-ammar",
-      full_name: "عمار — الصيدلي",
-      role: "pharmacist",
-    },
-  ];
+  const credentials: PharmCredential[] = [...STATIC_PHARM_CREDENTIALS];
 
   const suppliers: PharmSupplier[] = [
     { id: "sup-001", name: "شركة الدواء الفلسطينية", phone: "02-2400000", city: "رام الله", notes: "توريد أسبوعي", is_active: true },
@@ -151,17 +146,6 @@ export function findPharmCredential(email: string, password: string): PharmCrede
   }
   return null;
 }
-
-/** Server-safe static credential check for API (seed defaults + provisioned in cookie body). */
-export const STATIC_PHARM_CREDENTIALS: PharmCredential[] = [
-  {
-    email: "ammar.pharmacy@nexclin.ps",
-    password: "ammarking123",
-    userId: "pharm-user-ammar",
-    full_name: "عمار — الصيدلي",
-    role: "pharmacist",
-  },
-];
 
 export function searchDrugs(q: string): PharmDrug[] {
   const db = loadPharmDb();

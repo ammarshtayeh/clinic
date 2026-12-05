@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { NexclinLogo } from "@/components/brand/nexclin-logo";
 import { LocaleThemeControls } from "@/components/layout/locale-theme-controls";
 import { PHARM_BRAND } from "@/lib/pharmacy/brand";
+import { STATIC_PHARM_CREDENTIALS } from "@/lib/pharmacy/credentials";
 import { findPharmCredential, loadPharmDb, setPharmSession } from "@/lib/pharmacy/store";
 import { useLocale } from "@/lib/i18n/locale";
 
@@ -27,24 +28,40 @@ export function PharmacyLoginForm() {
     setError("");
     try {
       loadPharmDb();
-      const cred = findPharmCredential(email.trim().toLowerCase(), password);
-      const extras = typeof window !== "undefined"
-        ? (JSON.parse(localStorage.getItem("nexclin_pharmacy_creds_extra") || "[]") as { email: string; password: string; userId: string; full_name: string; role: string }[])
-        : [];
+      const emailNorm = email.trim().toLowerCase();
+      const extras =
+        typeof window !== "undefined"
+          ? (JSON.parse(localStorage.getItem("nexclin_pharmacy_creds_extra") || "[]") as typeof STATIC_PHARM_CREDENTIALS)
+          : [];
 
       const res = await fetch("/api/auth/pharmacy-session", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email: email.trim().toLowerCase(), password, extras }),
+        credentials: "same-origin",
+        body: JSON.stringify({ email: emailNorm, password, extras }),
       });
+
+      const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        setError(locale === "ar" ? "بيانات الدخول غير صحيحة" : "Invalid credentials");
+        setError(
+          locale === "ar"
+            ? data?.error === "Invalid credentials"
+              ? "بيانات الدخول غير صحيحة — استخدم ammar.pharmacy@nexclin.ps / ammarking123"
+              : "تعذر الدخول (خطأ خادم). أعد تحميل الصفحة وحاول مرة أخرى."
+            : "Sign-in failed. Use ammar.pharmacy@nexclin.ps / ammarking123",
+        );
         setLoading(false);
         return;
       }
-      const data = await res.json();
+
       const db = loadPharmDb();
-      const matched = cred ?? db.credentials.find((c) => c.userId === data.userId) ?? db.credentials[0];
+      const local = findPharmCredential(emailNorm, password);
+      const matched =
+        local ??
+        db.credentials.find((c) => c.userId === data.userId) ??
+        STATIC_PHARM_CREDENTIALS.find((c) => c.userId === data.userId) ??
+        STATIC_PHARM_CREDENTIALS[0];
+
       setPharmSession({
         user_id: matched.userId,
         full_name: matched.full_name,
@@ -52,10 +69,11 @@ export function PharmacyLoginForm() {
         pharmacy_id: db.pharmacy.id,
         pharmacy_name: db.pharmacy.name,
       });
-      router.push("/pharmacy/dashboard");
-      router.refresh();
+
+      // Hard navigation so middleware sees the new cookie reliably
+      window.location.href = "/pharmacy/dashboard";
     } catch {
-      setError(locale === "ar" ? "تعذر الدخول" : "Sign-in failed");
+      setError(locale === "ar" ? "تعذر الاتصال بالخادم" : "Could not reach server");
       setLoading(false);
     }
   };
