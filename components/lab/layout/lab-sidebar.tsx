@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { LogOut, X } from "lucide-react";
@@ -7,18 +8,37 @@ import clsx from "clsx";
 import { NexclinLogo } from "@/components/brand/nexclin-logo";
 import { LAB_BRAND } from "@/lib/lab/brand";
 import { LAB_MODULES_META, LAB_NAV } from "@/lib/lab/registry";
+import { canAccessModule } from "@/lib/lab/permissions";
+import { getSession, switchSessionRole } from "@/lib/lab/store";
+import { STAFF_ROLE } from "@/lib/lab/labels";
+import type { LabSession, LabStaffRole } from "@/lib/lab/types";
 import { useLocale } from "@/lib/i18n/locale";
+
+const ROLES: LabStaffRole[] = ["manager", "lab_tech", "receptionist", "pathologist", "referring_doctor"];
 
 function LabSidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const { locale } = useLocale();
   const pathname = usePathname();
   const router = useRouter();
+  const [session, setSession] = useState<LabSession | null>(null);
+
+  useEffect(() => {
+    setSession(getSession());
+  }, [pathname]);
 
   const logout = async () => {
     await fetch("/api/auth/mock-session", { method: "DELETE" }).catch(() => null);
     router.push("/lab/login");
     router.refresh();
   };
+
+  const onRole = (role: LabStaffRole) => {
+    const next = switchSessionRole(role);
+    setSession(next);
+    router.refresh();
+  };
+
+  const nav = LAB_NAV.filter((item) => !session || canAccessModule(session.role, item.id));
 
   return (
     <>
@@ -32,13 +52,35 @@ function LabSidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             </p>
           </div>
         </div>
+        {session && (
+          <div className="mt-4 rounded-xl border border-white/10 bg-white/5 p-3">
+            <p className="text-xs font-bold text-white">{session.full_name}</p>
+            <p className="text-[10px] text-teal-300/80">
+              {locale === "ar" ? STAFF_ROLE[session.role].ar : STAFF_ROLE[session.role].en}
+            </p>
+            <label className="mt-2 block text-[10px] font-semibold text-slate-400">
+              {locale === "ar" ? "تبديل الدور (تجريبي)" : "Switch role (demo)"}
+              <select
+                className="mt-1 w-full rounded-lg border border-white/10 bg-teal-950 px-2 py-1.5 text-xs text-white"
+                value={session.role}
+                onChange={(e) => onRole(e.target.value as LabStaffRole)}
+              >
+                {ROLES.map((r) => (
+                  <option key={r} value={r}>
+                    {locale === "ar" ? STAFF_ROLE[r].ar : STAFF_ROLE[r].en}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </div>
+        )}
       </div>
 
       <nav className="flex-1 space-y-1 overflow-y-auto p-4">
         <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-widest text-teal-500/70">
           {locale === "ar" ? "وحدات النظام" : "Modules"}
         </p>
-        {LAB_NAV.map(({ href, labelAr, labelEn, icon: Icon }) => {
+        {nav.map(({ href, labelAr, labelEn, icon: Icon }) => {
           const active = pathname === href || pathname.startsWith(`${href}/`);
           return (
             <Link

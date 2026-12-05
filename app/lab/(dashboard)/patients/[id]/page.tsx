@@ -7,11 +7,12 @@ import { ArrowLeft, ArrowRight } from "lucide-react";
 import { PageHeader, Card } from "@/components/ui/card";
 import { loadLabDb, upsertPatient } from "@/lib/lab/store";
 import type { LabPatient } from "@/lib/lab/types";
-import { ORDER_STATUS, RESULT_STATUS } from "@/lib/lab/labels";
+import { INVOICE_STATUS, ORDER_STATUS, RESULT_STATUS, SAMPLE_STATUS } from "@/lib/lab/labels";
 import { useLocale } from "@/lib/i18n/locale";
 import { toast } from "@/lib/toast-store";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { RequireLabModule } from "@/components/lab/auth/require-lab-module";
 
 export default function LabPatientDetailPage() {
   const { id } = useParams<{ id: string }>();
@@ -31,6 +32,7 @@ export default function LabPatientDetailPage() {
     const db = loadLabDb();
     return {
       orders: db.orders.filter((o) => o.patient_id === id),
+      samples: db.samples.filter((s) => s.patient_id === id),
       results: db.results.filter((r) => r.patient_id === id),
       invoices: db.invoices.filter((i) => i.patient_id === id),
     };
@@ -38,12 +40,14 @@ export default function LabPatientDetailPage() {
 
   if (!patient) {
     return (
-      <Card>
-        <p className="text-sm text-muted-brand">{locale === "ar" ? "الملف غير موجود" : "Record not found"}</p>
-        <Link href="/lab/patients" className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-teal-700">
-          <Arrow size={14} /> {locale === "ar" ? "العودة" : "Back"}
-        </Link>
-      </Card>
+      <RequireLabModule module="patients">
+        <Card>
+          <p className="text-sm text-muted-brand">{locale === "ar" ? "الملف غير موجود" : "Record not found"}</p>
+          <Link href="/lab/patients" className="mt-3 inline-flex items-center gap-1 text-sm font-bold text-teal-700">
+            <Arrow size={14} /> {locale === "ar" ? "العودة" : "Back"}
+          </Link>
+        </Card>
+      </RequireLabModule>
     );
   }
 
@@ -55,6 +59,7 @@ export default function LabPatientDetailPage() {
   };
 
   return (
+    <RequireLabModule module="patients">
     <div className="space-y-6">
       <PageHeader
         title={patient.full_name}
@@ -105,6 +110,23 @@ export default function LabPatientDetailPage() {
         </Card>
       </div>
 
+      <Card title={locale === "ar" ? "سجل الزيارات / العينات" : "Visit / sample history"}>
+        <ul className="space-y-2 text-sm">
+          {related.samples.length === 0 && <li className="text-muted-brand">—</li>}
+          {related.samples.map((s) => (
+            <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[color:var(--line)] px-3 py-2">
+              <div>
+                <span className="font-mono text-xs font-bold">{s.barcode}</span>
+                <span className="ms-2 text-xs text-muted-brand">{s.specimen_type}</span>
+              </div>
+              <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${SAMPLE_STATUS[s.status].tone}`}>
+                {locale === "ar" ? SAMPLE_STATUS[s.status].ar : SAMPLE_STATUS[s.status].en}
+              </span>
+            </li>
+          ))}
+        </ul>
+      </Card>
+
       <div className="grid gap-4 lg:grid-cols-3">
         <Card title={locale === "ar" ? "الطلبات" : "Orders"}>
           <ul className="space-y-2 text-sm">
@@ -142,14 +164,20 @@ export default function LabPatientDetailPage() {
           <ul className="space-y-2 text-sm">
             {related.invoices.length === 0 && <li className="text-muted-brand">—</li>}
             {related.invoices.map((inv) => (
-              <li key={inv.id} className="flex items-center justify-between rounded-xl border border-[color:var(--line)] px-3 py-2">
-                <span className="font-mono text-xs">{inv.invoice_number}</span>
-                <span className="font-bold" dir="ltr">{inv.patient_due} ₪</span>
+              <li key={inv.id} className="rounded-xl border border-[color:var(--line)] px-3 py-2">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-xs">{inv.invoice_number}</span>
+                  <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold ${INVOICE_STATUS[inv.status].tone}`}>
+                    {locale === "ar" ? INVOICE_STATUS[inv.status].ar : INVOICE_STATUS[inv.status].en}
+                  </span>
+                </div>
+                <p className="mt-1 text-xs" dir="ltr">{inv.paid_amount}/{inv.patient_due} ₪</p>
               </li>
             ))}
           </ul>
         </Card>
       </div>
     </div>
+    </RequireLabModule>
   );
 }

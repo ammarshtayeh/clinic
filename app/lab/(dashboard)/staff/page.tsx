@@ -5,19 +5,13 @@ import { Plus } from "lucide-react";
 import { PageHeader, Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { createStaff, loadLabDb, upsertStaff } from "@/lib/lab/store";
+import { createStaff, getSession, loadLabDb, upsertStaff } from "@/lib/lab/store";
 import type { LabStaffMember, LabStaffRole } from "@/lib/lab/types";
 import { STAFF_ROLE } from "@/lib/lab/labels";
+import { ROLE_MODULES, canManageStaff } from "@/lib/lab/permissions";
 import { useLocale } from "@/lib/i18n/locale";
 import { toast } from "@/lib/toast-store";
-
-const ROLE_PERMS: Record<LabStaffRole, string[]> = {
-  manager: ["dashboard", "patients", "orders", "results", "billing", "inventory", "staff", "facilities", "settings"],
-  lab_tech: ["dashboard", "orders", "results", "inventory"],
-  receptionist: ["dashboard", "patients", "orders", "billing"],
-  pathologist: ["dashboard", "results", "orders"],
-  referring_doctor: ["dashboard", "patients", "orders", "results"],
-};
+import { RequireLabModule } from "@/components/lab/auth/require-lab-module";
 
 export default function LabStaffPage() {
   const { locale } = useLocale();
@@ -27,7 +21,11 @@ export default function LabStaffPage() {
     full_name: "", email: "", phone: "", role: "lab_tech" as LabStaffRole, department: "",
   });
 
-  const refresh = () => setStaff(loadLabDb().staff);
+  const [canManage, setCanManage] = useState(false);
+  const refresh = () => {
+    setStaff(loadLabDb().staff);
+    setCanManage(canManageStaff(getSession().role));
+  };
   useEffect(() => { refresh(); }, []);
 
   const toggleActive = (m: LabStaffMember) => {
@@ -57,11 +55,12 @@ export default function LabStaffPage() {
   };
 
   return (
+    <RequireLabModule module="staff">
     <div className="space-y-6">
       <PageHeader
         title={locale === "ar" ? "الطاقم والصلاحيات" : "Staff & permissions"}
-        description={locale === "ar" ? "أدوار منفصلة عن نظام عيادات الأسنان" : "Roles separate from the dental clinic system"}
-        action={<Button onClick={() => setShowForm((v) => !v)}><Plus size={16} /> {locale === "ar" ? "إضافة" : "Add"}</Button>}
+        description={locale === "ar" ? "أدوار منفصلة عن نظام عيادات الأسنان — تُفرض على الصفحات" : "Roles separate from dental — enforced on pages"}
+        action={canManage ? <Button onClick={() => setShowForm((v) => !v)}><Plus size={16} /> {locale === "ar" ? "إضافة" : "Add"}</Button> : undefined}
       />
 
       {showForm && (
@@ -96,7 +95,7 @@ export default function LabStaffPage() {
                 <p className="text-xs text-muted-brand">{locale === "ar" ? STAFF_ROLE[m.role].ar : STAFF_ROLE[m.role].en} · {m.department}</p>
                 <p className="mt-1 text-xs" dir="ltr">{m.email} · {m.phone}</p>
                 <div className="mt-3 flex flex-wrap gap-1">
-                  {ROLE_PERMS[m.role].map((perm) => (
+                  {ROLE_MODULES[m.role].map((perm) => (
                     <span key={perm} className="rounded-md bg-teal-50 px-2 py-0.5 text-[10px] font-bold text-teal-800 dark:bg-teal-950/40 dark:text-teal-200">{perm}</span>
                   ))}
                 </div>
@@ -114,5 +113,6 @@ export default function LabStaffPage() {
         ))}
       </div>
     </div>
+    </RequireLabModule>
   );
 }

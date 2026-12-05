@@ -10,6 +10,7 @@ import { createPatient, loadLabDb } from "@/lib/lab/store";
 import type { LabPatient } from "@/lib/lab/types";
 import { useLocale } from "@/lib/i18n/locale";
 import { toast } from "@/lib/toast-store";
+import { RequireLabModule } from "@/components/lab/auth/require-lab-module";
 
 export default function LabPatientsPage() {
   const { locale } = useLocale();
@@ -58,6 +59,7 @@ export default function LabPatientsPage() {
   };
 
   return (
+    <RequireLabModule module="patients">
     <div className="space-y-6">
       <PageHeader
         title={locale === "ar" ? "المراجعون" : "Patients"}
@@ -135,5 +137,6 @@ export default function LabPatientsPage() {
         )}
       </Card>
     </div>
+    </RequireLabModule>
   );
 }

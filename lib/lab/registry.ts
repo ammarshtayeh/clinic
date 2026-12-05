@@ -1,19 +1,11 @@
 import type { LucideIcon } from "lucide-react";
 import {
   LayoutDashboard, Users, FlaskConical, FileCheck2, Receipt,
-  Package, UserCog, Settings, Building2, Microscope,
+  Package, UserCog, Settings, Building2, Microscope, TestTubes, FileText,
 } from "lucide-react";
+import type { LabModuleId } from "@/lib/lab/types";
 
-export type LabModuleId =
-  | "dashboard"
-  | "patients"
-  | "orders"
-  | "results"
-  | "billing"
-  | "inventory"
-  | "staff"
-  | "facilities"
-  | "settings";
+export type { LabModuleId };
 
 export interface LabNavItem {
   id: LabModuleId;
@@ -28,7 +20,9 @@ export const LAB_NAV: LabNavItem[] = [
   { id: "dashboard", href: "/lab/dashboard", icon: LayoutDashboard, labelAr: "لوحة التحكم", labelEn: "Dashboard" },
   { id: "patients", href: "/lab/patients", icon: Users, labelAr: "المراجعون", labelEn: "Patients" },
   { id: "orders", href: "/lab/orders", icon: FlaskConical, labelAr: "طلبات التحاليل", labelEn: "Test orders" },
+  { id: "samples", href: "/lab/samples", icon: TestTubes, labelAr: "العينات", labelEn: "Samples" },
   { id: "results", href: "/lab/results", icon: FileCheck2, labelAr: "النتائج", labelEn: "Results" },
+  { id: "reports", href: "/lab/reports", icon: FileText, labelAr: "التقارير", labelEn: "Reports" },
   { id: "billing", href: "/lab/billing", icon: Receipt, labelAr: "الفوترة", labelEn: "Billing" },
   { id: "inventory", href: "/lab/inventory", icon: Package, labelAr: "المخزون", labelEn: "Inventory" },
   { id: "staff", href: "/lab/staff", icon: UserCog, labelAr: "الطاقم", labelEn: "Staff" },
@@ -42,3 +36,8 @@ export const LAB_MODULES_META = {
   sidebarFrom: "#042f2e",
   sidebarTo: "#0f172a",
 } as const;
+
+export function moduleFromPath(pathname: string): LabModuleId | null {
+  const hit = LAB_NAV.find((n) => pathname === n.href || pathname.startsWith(`${n.href}/`));
+  return hit?.id ?? null;
+}

@@ -9,6 +9,7 @@ import { loadLabDb, upsertFacility } from "@/lib/lab/store";
 import type { LabFacility } from "@/lib/lab/types";
 import { useLocale } from "@/lib/i18n/locale";
 import { toast } from "@/lib/toast-store";
+import { RequireLabModule } from "@/components/lab/auth/require-lab-module";
 
 export default function LabFacilitiesPage() {
   const { locale } = useLocale();
@@ -55,6 +56,7 @@ export default function LabFacilitiesPage() {
       : ({ laboratory: "Laboratory", medical_center: "Medical center", collection_point: "Collection point" }[t]);
 
   return (
+    <RequireLabModule module="facilities">
     <div className="space-y-6">
       <PageHeader
         title={locale === "ar" ? "المرافق والفروع" : "Facilities & branches"}
@@ -113,5 +115,6 @@ export default function LabFacilitiesPage() {
         ))}
       </div>
     </div>
+    </RequireLabModule>
   );
 }

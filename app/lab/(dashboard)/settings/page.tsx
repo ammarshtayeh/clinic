@@ -8,6 +8,7 @@ import { loadLabDb, resetLabDb, saveSettings } from "@/lib/lab/store";
 import type { LabSettings } from "@/lib/lab/types";
 import { useLocale } from "@/lib/i18n/locale";
 import { toast } from "@/lib/toast-store";
+import { RequireLabModule } from "@/components/lab/auth/require-lab-module";
 
 export default function LabSettingsPage() {
   const { locale } = useLocale();
@@ -35,6 +36,7 @@ export default function LabSettingsPage() {
   };
 
   return (
+    <RequireLabModule module="settings">
     <div className="space-y-6">
       <PageHeader
         title={locale === "ar" ? "إعدادات المختبر" : "Lab settings"}
@@ -62,6 +64,10 @@ export default function LabSettingsPage() {
             {locale === "ar" ? "إلزام ضبط الجودة قبل الاعتماد" : "Require QC before validation"}
           </label>
           <label className="flex items-center gap-3 text-sm font-semibold text-body">
+            <input type="checkbox" checked={settings.doctor_signoff_required} onChange={(e) => patch("doctor_signoff_required", e.target.checked)} className="h-4 w-4 accent-teal-600" />
+            {locale === "ar" ? "إلزام التوقيع الطبي قبل الإصدار" : "Require doctor sign-off before release"}
+          </label>
+          <label className="flex items-center gap-3 text-sm font-semibold text-body">
             <input type="checkbox" checked={settings.auto_release_normal} onChange={(e) => patch("auto_release_normal", e.target.checked)} className="h-4 w-4 accent-teal-600" />
             {locale === "ar" ? "إصدار تلقائي للنتائج الطبيعية" : "Auto-release normal results"}
           </label>
@@ -79,5 +85,6 @@ export default function LabSettingsPage() {
         <Button variant="ghost" onClick={reset}>{locale === "ar" ? "إعادة ضبط بيانات المختبر التجريبية" : "Reset lab demo data"}</Button>
       </Card>
     </div>
+    </RequireLabModule>
   );
 }

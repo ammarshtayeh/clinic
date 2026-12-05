@@ -6,7 +6,8 @@ import { FlaskConical, FileCheck2, Users, Package, ArrowLeft, ArrowRight, AlertT
 import { Card, PageHeader, StatCard } from "@/components/ui/card";
 import { LAB_BRAND } from "@/lib/lab/brand";
 import { LAB_NAV } from "@/lib/lab/registry";
-import { loadLabDb } from "@/lib/lab/store";
+import { getSession, loadLabDb, tatStatus } from "@/lib/lab/store";
+import { canAccessModule } from "@/lib/lab/permissions";
 import { ORDER_STATUS, STOCK_STATUS } from "@/lib/lab/labels";
 import { useLocale } from "@/lib/i18n/locale";
 
@@ -21,17 +22,20 @@ export default function LabDashboardPage() {
   }, []);
 
   const db = useMemo(() => loadLabDb(), [tick]);
+  const session = useMemo(() => getSession(), [tick]);
   const today = new Date().toISOString().slice(0, 10);
   const ordersToday = db.orders.filter((o) => o.ordered_at.startsWith(today) || o.ordered_at === today).length;
-  const resultsReady = db.results.filter((r) => r.status === "validated" || r.status === "released").length;
+  const resultsReady = db.results.filter((r) => r.status === "validated" || r.status === "signed_off" || r.status === "released").length;
   const newPatients = db.patients.length;
   const stockAlerts = db.inventory.filter((i) => i.status === "low" || i.status === "expired").length;
+  const tatRisk = db.orders.filter((o) => tatStatus(o) !== "ok").length;
+  const pendingSamples = db.samples.filter((s) => s.status === "pending_collection" || s.status === "collected").length;
 
   const stats = [
     { label: locale === "ar" ? "طلبات اليوم" : "Orders today", value: ordersToday || db.orders.length, icon: <FlaskConical size={22} />, glow: "#0d9488" },
     { label: locale === "ar" ? "نتائج جاهزة" : "Results ready", value: resultsReady, icon: <FileCheck2 size={22} />, glow: "#14b8a6" },
     { label: locale === "ar" ? "المراجعون" : "Patients", value: newPatients, icon: <Users size={22} />, glow: "#00C2CB" },
-    { label: locale === "ar" ? "تنبيهات مخزون" : "Stock alerts", value: stockAlerts, icon: <Package size={22} />, glow: "#f59e0b" },
+    { label: locale === "ar" ? `TAT ${tatRisk} · عينات ${pendingSamples}` : `TAT ${tatRisk} · samples ${pendingSamples}`, value: stockAlerts, icon: <Package size={22} />, glow: "#f59e0b" },
   ];
 
   return (
@@ -99,7 +103,7 @@ export default function LabDashboardPage() {
 
       <Card title={locale === "ar" ? "الوحدات" : "Modules"}>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {LAB_NAV.filter((n) => n.id !== "dashboard").map(({ href, labelAr, labelEn, icon: Icon }) => (
+          {LAB_NAV.filter((n) => n.id !== "dashboard" && canAccessModule(session.role, n.id)).map(({ href, labelAr, labelEn, icon: Icon }) => (
             <Link
               key={href}
               href={href}

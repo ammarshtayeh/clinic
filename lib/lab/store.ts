@@ -1,14 +1,34 @@
 "use client";
 
+import { flagFromValue, getTestDef, LAB_TEST_CATALOG } from "@/lib/lab/catalog";
 import type {
-  LabDb, LabFacility, LabInventoryItem, LabInvoice, LabOrder, LabPatient,
-  LabResult, LabSettings, LabStaffMember,
+  LabDb, LabFacility, LabInventoryItem, LabInvoice, LabInvoiceLine, LabOrder,
+  LabOrderItem, LabPatient, LabPayment, LabRejectionReason, LabResult, LabSample,
+  LabSession, LabSettings, LabStaffMember, LabStaffRole,
 } from "@/lib/lab/types";
 
-const KEY = "nexclin_lab_db_v1";
+const KEY = "nexclin_lab_db_v2";
+const LEGACY_KEY = "nexclin_lab_db_v1";
 
 function uid(prefix: string) {
   return `${prefix}-${Math.random().toString(36).slice(2, 9)}`;
+}
+
+function hoursFromNow(h: number) {
+  return new Date(Date.now() + h * 3600_000).toISOString();
+}
+
+function barcodeFor(n: number) {
+  return `NXL${String(240000 + n).padStart(8, "0")}`;
+}
+
+function refreshStockStatus(item: LabInventoryItem): LabInventoryItem {
+  const next = { ...item };
+  if (new Date(next.expiry_date) < new Date()) next.status = "expired";
+  else if (next.quantity <= 0) next.status = "ordered";
+  else if (next.quantity <= next.reorder_at) next.status = "low";
+  else next.status = "ok";
+  return next;
 }
 
 function seed(): LabDb {
@@ -42,103 +62,6 @@ function seed(): LabDb {
     },
   ];
 
-  const orders: LabOrder[] = [
-    {
-      id: "lo-001", order_number: "ORD-2401", patient_id: "lp-001", status: "completed", priority: "routine",
-      specimen: "دم وريدي", ordered_at: today,
-      items: [
-        { code: "CBC", name_ar: "صورة دم كاملة", name_en: "CBC", price: 40 },
-        { code: "FER", name_ar: "فيريتين", name_en: "Ferritin", price: 55 },
-      ],
-    },
-    {
-      id: "lo-002", order_number: "ORD-2402", patient_id: "lp-002", status: "awaiting_validation", priority: "urgent",
-      specimen: "دم صائم", ordered_at: today,
-      items: [
-        { code: "FBS", name_ar: "سكر صائم", name_en: "Fasting glucose", price: 25 },
-        { code: "HBA1C", name_ar: "تراكمي", name_en: "HbA1c", price: 60 },
-        { code: "LIPID", name_ar: "دهون", name_en: "Lipid panel", price: 70 },
-      ],
-      notes: "مستعجل للعيادة",
-    },
-    {
-      id: "lo-003", order_number: "ORD-2403", patient_id: "lp-003", status: "processing", priority: "routine",
-      specimen: "مسحة حلق", ordered_at: today,
-      items: [{ code: "CRP", name_ar: "CRP", name_en: "CRP", price: 45 }],
-    },
-    {
-      id: "lo-004", order_number: "ORD-2404", patient_id: "lp-004", status: "received", priority: "stat",
-      specimen: "دم شرياني", ordered_at: today,
-      items: [
-        { code: "ABG", name_ar: "غازات الدم", name_en: "Arterial blood gas", price: 90 },
-        { code: "TROP", name_ar: "تروبونين", name_en: "Troponin", price: 85 },
-      ],
-    },
-  ];
-
-  const results: LabResult[] = [
-    {
-      id: "lr-001", order_id: "lo-001", patient_id: "lp-001", test_code: "CBC-HGB",
-      test_name_ar: "هيموغلوبين", test_name_en: "Hemoglobin", value: "10.8", unit: "g/dL",
-      ref_range: "12–15", flag: "low", status: "released", qc_passed: true,
-      validated_by: "فني. أحمد", released_at: now,
-    },
-    {
-      id: "lr-002", order_id: "lo-001", patient_id: "lp-001", test_code: "FER",
-      test_name_ar: "فيريتين", test_name_en: "Ferritin", value: "18", unit: "ng/mL",
-      ref_range: "30–400", flag: "low", status: "released", qc_passed: true,
-      validated_by: "فني. أحمد", released_at: now,
-    },
-    {
-      id: "lr-003", order_id: "lo-002", patient_id: "lp-002", test_code: "FBS",
-      test_name_ar: "سكر صائم", test_name_en: "Fasting glucose", value: "168", unit: "mg/dL",
-      ref_range: "70–99", flag: "high", status: "pending_qc", qc_passed: false, notes: "يحتاج إعادة QC",
-    },
-    {
-      id: "lr-004", order_id: "lo-002", patient_id: "lp-002", test_code: "HBA1C",
-      test_name_ar: "تراكمي", test_name_en: "HbA1c", value: "8.1", unit: "%",
-      ref_range: "< 5.7", flag: "critical", status: "draft", qc_passed: false,
-    },
-  ];
-
-  const invoices: LabInvoice[] = [
-    {
-      id: "li-001", invoice_number: "INV-LAB-901", patient_id: "lp-001", order_id: "lo-001",
-      status: "paid", subtotal: 95, insurance_cover: 40, patient_due: 55, payer: "تأمين وطني", issued_at: today,
-    },
-    {
-      id: "li-002", invoice_number: "INV-LAB-902", patient_id: "lp-002", order_id: "lo-002",
-      status: "insurance_pending", subtotal: 155, insurance_cover: 100, patient_due: 55, payer: "شركة ترست", issued_at: today,
-    },
-    {
-      id: "li-003", invoice_number: "INV-LAB-903", patient_id: "lp-004", order_id: "lo-004",
-      status: "issued", subtotal: 175, insurance_cover: 0, patient_due: 175, payer: "نقدي", issued_at: today,
-    },
-  ];
-
-  const inventory: LabInventoryItem[] = [
-    {
-      id: "inv-001", sku: "RGT-CBC-01", name_ar: "كاشف CBC", name_en: "CBC reagent kit",
-      category: "كواشف", quantity: 42, reorder_at: 15, unit: "علبة", expiry_date: "2027-03-01",
-      supplier: "MedSupply PS", status: "ok",
-    },
-    {
-      id: "inv-002", sku: "TUBE-EDTA", name_ar: "أنابيب EDTA", name_en: "EDTA tubes",
-      category: "مستهلكات", quantity: 8, reorder_at: 50, unit: "علبة", expiry_date: "2028-01-01",
-      supplier: "LabPack", status: "low",
-    },
-    {
-      id: "inv-003", sku: "RGT-GLU", name_ar: "كاشف جلوكوز", name_en: "Glucose reagent",
-      category: "كواشف", quantity: 3, reorder_at: 10, unit: "زجاجة", expiry_date: "2026-04-15",
-      supplier: "MedSupply PS", status: "low",
-    },
-    {
-      id: "inv-004", sku: "CTRL-L1", name_ar: "كونترول مستوى 1", name_en: "QC Control L1",
-      category: "ضبط جودة", quantity: 12, reorder_at: 5, unit: "فيال", expiry_date: "2026-02-01",
-      supplier: "QC Labs", status: "expired",
-    },
-  ];
-
   const staff: LabStaffMember[] = [
     { id: "ls-001", full_name: "د. هبة صلاح", email: "heba@nexclin.ps", phone: "0597001111", role: "manager", department: "الإدارة", is_active: true, hired_at: "2022-01-10" },
     { id: "ls-002", full_name: "أحمد فارس", email: "ahmad.lab@nexclin.ps", phone: "0597002222", role: "lab_tech", department: "الكيمياء", is_active: true, hired_at: "2023-05-01" },
@@ -165,6 +88,142 @@ function seed(): LabDb {
     },
   ];
 
+  const item = (code: string): LabOrderItem => {
+    const d = getTestDef(code)!;
+    return { code: d.code, name_ar: d.name_ar, name_en: d.name_en, price: d.price, tat_hours: d.tat_hours };
+  };
+
+  const orders: LabOrder[] = [
+    {
+      id: "lo-001", order_number: "ORD-2401", barcode: barcodeFor(1), patient_id: "lp-001", facility_id: "lf-001",
+      status: "completed", priority: "routine", specimen_type: "دم وريدي",
+      items: [item("CBC"), item("FER")], ordered_at: today, collected_at: now, accessioned_at: now,
+      completed_at: now, due_at: hoursFromNow(-2), created_by: "ls-003",
+    },
+    {
+      id: "lo-002", order_number: "ORD-2402", barcode: barcodeFor(2), patient_id: "lp-002", facility_id: "lf-001",
+      status: "awaiting_validation", priority: "urgent", specimen_type: "دم صائم",
+      items: [item("FBS"), item("HBA1C"), item("LIPID")], ordered_at: today, collected_at: now, accessioned_at: now,
+      due_at: hoursFromNow(2), notes: "مستعجل للعيادة", created_by: "ls-003",
+    },
+    {
+      id: "lo-003", order_number: "ORD-2403", barcode: barcodeFor(3), patient_id: "lp-003", facility_id: "lf-002",
+      status: "processing", priority: "routine", specimen_type: "مسحة حلق",
+      items: [item("CRP")], ordered_at: today, collected_at: now, accessioned_at: now,
+      due_at: hoursFromNow(3), created_by: "ls-003",
+    },
+    {
+      id: "lo-004", order_number: "ORD-2404", barcode: barcodeFor(4), patient_id: "lp-004", facility_id: "lf-001",
+      status: "ordered", priority: "stat", specimen_type: "دم شرياني",
+      items: [item("ABG"), item("TROP")], ordered_at: today, due_at: hoursFromNow(1),
+      notes: "STAT — طوارئ", created_by: "ls-003",
+    },
+  ];
+
+  const samples: LabSample[] = [
+    {
+      id: "lsmp-001", order_id: "lo-001", patient_id: "lp-001", barcode: barcodeFor(1),
+      specimen_type: "دم وريدي", status: "done", collected_at: now, collected_by: "ls-002",
+      accessioned_at: now, accessioned_by: "ls-002", label_printed: true,
+    },
+    {
+      id: "lsmp-002", order_id: "lo-002", patient_id: "lp-002", barcode: barcodeFor(2),
+      specimen_type: "دم صائم", status: "in_process", collected_at: now, collected_by: "ls-002",
+      accessioned_at: now, accessioned_by: "ls-002", label_printed: true,
+    },
+    {
+      id: "lsmp-003", order_id: "lo-003", patient_id: "lp-003", barcode: barcodeFor(3),
+      specimen_type: "مسحة حلق", status: "accessioned", collected_at: now, collected_by: "ls-003",
+      accessioned_at: now, accessioned_by: "ls-002", label_printed: true,
+    },
+    {
+      id: "lsmp-004", order_id: "lo-004", patient_id: "lp-004", barcode: barcodeFor(4),
+      specimen_type: "دم شرياني", status: "pending_collection", label_printed: false,
+    },
+  ];
+
+  const results: LabResult[] = [
+    {
+      id: "lr-001", order_id: "lo-001", patient_id: "lp-001", sample_id: "lsmp-001", test_code: "CBC-HGB",
+      test_name_ar: "هيموغلوبين", test_name_en: "Hemoglobin", value: "10.8", unit: "g/dL",
+      ref_range: "12–15", flag: "low", status: "released", qc_passed: true,
+      entered_by: "ls-002", validated_by: "ls-002", signed_off_by: "ls-004",
+      signed_off_at: now, released_at: now, amendments: [],
+    },
+    {
+      id: "lr-002", order_id: "lo-001", patient_id: "lp-001", sample_id: "lsmp-001", test_code: "FER",
+      test_name_ar: "فيريتين", test_name_en: "Ferritin", value: "18", unit: "ng/mL",
+      ref_range: "30–400", flag: "low", status: "released", qc_passed: true,
+      entered_by: "ls-002", validated_by: "ls-002", signed_off_by: "ls-004",
+      signed_off_at: now, released_at: now, amendments: [],
+    },
+    {
+      id: "lr-003", order_id: "lo-002", patient_id: "lp-002", sample_id: "lsmp-002", test_code: "FBS",
+      test_name_ar: "سكر صائم", test_name_en: "Fasting glucose", value: "168", unit: "mg/dL",
+      ref_range: "70–99", flag: "high", status: "pending_qc", qc_passed: false,
+      entered_by: "ls-002", notes: "يحتاج إعادة QC", amendments: [],
+    },
+    {
+      id: "lr-004", order_id: "lo-002", patient_id: "lp-002", sample_id: "lsmp-002", test_code: "HBA1C",
+      test_name_ar: "تراكمي", test_name_en: "HbA1c", value: "8.1", unit: "%",
+      ref_range: "< 5.7", flag: "critical", status: "draft", qc_passed: false, amendments: [],
+    },
+    {
+      id: "lr-005", order_id: "lo-002", patient_id: "lp-002", sample_id: "lsmp-002", test_code: "LIPID",
+      test_name_ar: "دهون", test_name_en: "Lipid panel", value: "", unit: "mg/dL",
+      ref_range: "حسب المكوّنات", flag: "normal", status: "draft", qc_passed: false, amendments: [],
+    },
+  ];
+
+  const linesFor = (codes: string[]): LabInvoiceLine[] =>
+    codes.map((c) => {
+      const d = getTestDef(c)!;
+      return { code: d.code, name_ar: d.name_ar, name_en: d.name_en, price: d.price };
+    });
+
+  const invoices: LabInvoice[] = [
+    {
+      id: "li-001", invoice_number: "INV-LAB-901", patient_id: "lp-001", order_id: "lo-001",
+      status: "paid", lines: linesFor(["CBC", "FER"]), subtotal: 95, insurance_cover: 40, patient_due: 55,
+      paid_amount: 55, payer: "تأمين وطني", issued_at: today,
+      payments: [{ id: "pay-001", amount: 55, method: "cash", at: now, receipt_number: "RCP-5001" }],
+    },
+    {
+      id: "li-002", invoice_number: "INV-LAB-902", patient_id: "lp-002", order_id: "lo-002",
+      status: "insurance_pending", lines: linesFor(["FBS", "HBA1C", "LIPID"]), subtotal: 155,
+      insurance_cover: 100, patient_due: 55, paid_amount: 0, payer: "شركة ترست", issued_at: today, payments: [],
+    },
+    {
+      id: "li-003", invoice_number: "INV-LAB-903", patient_id: "lp-004", order_id: "lo-004",
+      status: "issued", lines: linesFor(["ABG", "TROP"]), subtotal: 175, insurance_cover: 0,
+      patient_due: 175, paid_amount: 0, payer: "نقدي", issued_at: today, payments: [],
+    },
+  ];
+
+  const inventorySeed: LabInventoryItem[] = [
+    {
+      id: "inv-001", sku: "RGT-CBC-01", name_ar: "كاشف CBC", name_en: "CBC reagent kit",
+      category: "كواشف", quantity: 42, reorder_at: 15, unit: "علبة", expiry_date: "2027-03-01",
+      supplier: "MedSupply PS", status: "ok", consumption_log: [],
+    },
+    {
+      id: "inv-002", sku: "TUBE-EDTA", name_ar: "أنابيب EDTA", name_en: "EDTA tubes",
+      category: "مستهلكات", quantity: 8, reorder_at: 50, unit: "علبة", expiry_date: "2028-01-01",
+      supplier: "LabPack", status: "low", consumption_log: [],
+    },
+    {
+      id: "inv-003", sku: "RGT-GLU", name_ar: "كاشف جلوكوز", name_en: "Glucose reagent",
+      category: "كواشف", quantity: 3, reorder_at: 10, unit: "زجاجة", expiry_date: "2026-04-15",
+      supplier: "MedSupply PS", status: "low", consumption_log: [],
+    },
+    {
+      id: "inv-004", sku: "CTRL-L1", name_ar: "كونترول مستوى 1", name_en: "QC Control L1",
+      category: "ضبط جودة", quantity: 12, reorder_at: 5, unit: "فيال", expiry_date: "2026-02-01",
+      supplier: "QC Labs", status: "expired", consumption_log: [],
+    },
+  ];
+  const inventory = inventorySeed.map(refreshStockStatus);
+
   const settings: LabSettings = {
     facility_name_ar: "مختبرات NEXCLIN",
     facility_name_en: "NEXCLIN Laboratories",
@@ -175,24 +234,31 @@ function seed(): LabDb {
     working_hours: "الأحد–الخميس 08:00–16:00",
     default_currency: "ILS",
     qc_required: true,
+    doctor_signoff_required: true,
     auto_release_normal: false,
     report_footer_ar: "النتائج للاستخدام السريري — يرجى مراجعة الطبيب المعالج",
     report_footer_en: "For clinical use — please consult the treating physician",
   };
 
-  return { patients, orders, results, invoices, inventory, staff, facilities, settings };
+  const session: LabSession = {
+    staff_id: "ls-001",
+    role: "manager",
+    full_name: "د. هبة صلاح",
+  };
+
+  return { patients, orders, samples, results, invoices, inventory, staff, facilities, settings, session };
 }
 
 export function loadLabDb(): LabDb {
   if (typeof window === "undefined") return seed();
   try {
     const raw = localStorage.getItem(KEY);
-    if (!raw) {
-      const fresh = seed();
-      localStorage.setItem(KEY, JSON.stringify(fresh));
-      return fresh;
-    }
-    return JSON.parse(raw) as LabDb;
+    if (raw) return JSON.parse(raw) as LabDb;
+    // migrate away from v1 silently
+    localStorage.removeItem(LEGACY_KEY);
+    const fresh = seed();
+    localStorage.setItem(KEY, JSON.stringify(fresh));
+    return fresh;
   } catch {
     return seed();
   }
@@ -207,6 +273,25 @@ export function resetLabDb() {
   const fresh = seed();
   saveLabDb(fresh);
   return fresh;
+}
+
+export function getSession(): LabSession {
+  return loadLabDb().session;
+}
+
+export function setSession(session: LabSession) {
+  const db = loadLabDb();
+  db.session = session;
+  saveLabDb(db);
+  return session;
+}
+
+export function switchSessionRole(role: LabStaffRole) {
+  const db = loadLabDb();
+  const member = db.staff.find((s) => s.role === role && s.is_active) ?? db.staff[0];
+  db.session = { staff_id: member.id, role: member.role, full_name: member.full_name };
+  saveLabDb(db);
+  return db.session;
 }
 
 export function upsertPatient(patient: LabPatient) {
@@ -231,16 +316,94 @@ export function createPatient(input: Omit<LabPatient, "id" | "file_number" | "cr
   return patient;
 }
 
-export function createOrder(input: Omit<LabOrder, "id" | "order_number">) {
+export function patientById(id: string) {
+  return loadLabDb().patients.find((p) => p.id === id) ?? null;
+}
+
+function consumeInventory(db: LabDb, order: LabOrder) {
+  const now = new Date().toISOString();
+  for (const it of order.items) {
+    const def = getTestDef(it.code);
+    if (!def) continue;
+    for (const c of def.consumes) {
+      const idx = db.inventory.findIndex((x) => x.sku === c.sku);
+      if (idx < 0) continue;
+      const item = { ...db.inventory[idx] };
+      item.quantity = Math.max(0, item.quantity - c.qty);
+      item.consumption_log = [
+        { at: now, order_id: order.id, qty: c.qty, sku: c.sku },
+        ...item.consumption_log,
+      ].slice(0, 50);
+      db.inventory[idx] = refreshStockStatus(item);
+    }
+  }
+}
+
+export function createOrder(input: {
+  patient_id: string;
+  facility_id?: string;
+  priority: LabOrder["priority"];
+  specimen_type: string;
+  item_codes: string[];
+  notes?: string;
+}) {
   const db = loadLabDb();
+  const session = db.session;
+  const defs = input.item_codes.map((c) => getTestDef(c)).filter(Boolean) as typeof LAB_TEST_CATALOG;
+  if (defs.length === 0) throw new Error("no tests");
+  const maxTat = Math.max(...defs.map((d) => d.tat_hours));
+  const n = db.orders.length + 1;
   const order: LabOrder = {
-    ...input,
     id: uid("lo"),
-    order_number: `ORD-${2400 + db.orders.length + 1}`,
+    order_number: `ORD-${2400 + n}`,
+    barcode: barcodeFor(n),
+    patient_id: input.patient_id,
+    facility_id: input.facility_id ?? db.facilities[0]?.id ?? "lf-001",
+    status: "ordered",
+    priority: input.priority,
+    specimen_type: input.specimen_type,
+    items: defs.map((d) => ({
+      code: d.code, name_ar: d.name_ar, name_en: d.name_en, price: d.price, tat_hours: d.tat_hours,
+    })),
+    ordered_at: new Date().toISOString(),
+    due_at: hoursFromNow(input.priority === "stat" ? Math.min(1, maxTat) : input.priority === "urgent" ? Math.ceil(maxTat / 2) : maxTat),
+    notes: input.notes,
+    created_by: session.staff_id,
   };
+  const sample: LabSample = {
+    id: uid("lsmp"),
+    order_id: order.id,
+    patient_id: order.patient_id,
+    barcode: order.barcode,
+    specimen_type: order.specimen_type,
+    status: "pending_collection",
+    label_printed: false,
+  };
+  const lines: LabInvoiceLine[] = order.items.map((i) => ({
+    code: i.code, name_ar: i.name_ar, name_en: i.name_en, price: i.price,
+  }));
+  const subtotal = lines.reduce((s, l) => s + l.price, 0);
+  const invoice: LabInvoice = {
+    id: uid("li"),
+    invoice_number: `INV-LAB-${900 + db.invoices.length + 1}`,
+    patient_id: order.patient_id,
+    order_id: order.id,
+    status: "issued",
+    lines,
+    subtotal,
+    insurance_cover: 0,
+    patient_due: subtotal,
+    paid_amount: 0,
+    payer: "نقدي",
+    issued_at: new Date().toISOString().slice(0, 10),
+    payments: [],
+  };
+
   db.orders.unshift(order);
+  db.samples.unshift(sample);
+  db.invoices.unshift(invoice);
   saveLabDb(db);
-  return order;
+  return { order, sample, invoice };
 }
 
 export function updateOrder(id: string, patch: Partial<LabOrder>) {
@@ -252,6 +415,219 @@ export function updateOrder(id: string, patch: Partial<LabOrder>) {
   return db.orders[i];
 }
 
+export function collectSample(sampleId: string) {
+  const db = loadLabDb();
+  const i = db.samples.findIndex((s) => s.id === sampleId);
+  if (i < 0) return null;
+  const now = new Date().toISOString();
+  db.samples[i] = {
+    ...db.samples[i],
+    status: "collected",
+    collected_at: now,
+    collected_by: db.session.staff_id,
+    label_printed: true,
+  };
+  const oi = db.orders.findIndex((o) => o.id === db.samples[i].order_id);
+  if (oi >= 0) {
+    db.orders[oi] = { ...db.orders[oi], status: "collected", collected_at: now };
+  }
+  saveLabDb(db);
+  return db.samples[i];
+}
+
+export function accessionSample(sampleId: string) {
+  const db = loadLabDb();
+  const i = db.samples.findIndex((s) => s.id === sampleId);
+  if (i < 0) return null;
+  const sample = db.samples[i];
+  if (sample.status === "rejected") return sample;
+  const now = new Date().toISOString();
+  db.samples[i] = {
+    ...sample,
+    status: "accessioned",
+    accessioned_at: now,
+    accessioned_by: db.session.staff_id,
+  };
+  const oi = db.orders.findIndex((o) => o.id === sample.order_id);
+  if (oi >= 0) {
+    const order = { ...db.orders[oi], status: "accessioned" as const, accessioned_at: now };
+    db.orders[oi] = order;
+    consumeInventory(db, order);
+    // create draft results for each test if missing
+    for (const it of order.items) {
+      const exists = db.results.some((r) => r.order_id === order.id && r.test_code === it.code);
+      if (exists) continue;
+      const def = getTestDef(it.code);
+      db.results.unshift({
+        id: uid("lr"),
+        order_id: order.id,
+        patient_id: order.patient_id,
+        sample_id: sample.id,
+        test_code: it.code,
+        test_name_ar: it.name_ar,
+        test_name_en: it.name_en,
+        value: "",
+        unit: def?.unit ?? "",
+        ref_range: def?.ref_text_ar ?? "",
+        flag: "normal",
+        status: "draft",
+        qc_passed: false,
+        amendments: [],
+      });
+    }
+    db.orders[oi] = { ...order, status: "processing" };
+    db.samples[i] = { ...db.samples[i], status: "in_process" };
+  }
+  saveLabDb(db);
+  return db.samples[i];
+}
+
+export function rejectSample(sampleId: string, reason: LabRejectionReason, notes?: string) {
+  const db = loadLabDb();
+  const i = db.samples.findIndex((s) => s.id === sampleId);
+  if (i < 0) return null;
+  const now = new Date().toISOString();
+  db.samples[i] = {
+    ...db.samples[i],
+    status: "rejected",
+    rejection_reason: reason,
+    rejection_notes: notes,
+    rejected_at: now,
+    rejected_by: db.session.staff_id,
+  };
+  const oi = db.orders.findIndex((o) => o.id === db.samples[i].order_id);
+  if (oi >= 0) db.orders[oi] = { ...db.orders[oi], status: "cancelled", notes: `Sample rejected: ${reason}` };
+  saveLabDb(db);
+  return db.samples[i];
+}
+
+export function markLabelPrinted(sampleId: string) {
+  const db = loadLabDb();
+  const i = db.samples.findIndex((s) => s.id === sampleId);
+  if (i < 0) return null;
+  db.samples[i] = { ...db.samples[i], label_printed: true };
+  saveLabDb(db);
+  return db.samples[i];
+}
+
+export function enterResultValue(id: string, value: string) {
+  const db = loadLabDb();
+  const i = db.results.findIndex((r) => r.id === id);
+  if (i < 0) return null;
+  const r = db.results[i];
+  const flag = flagFromValue(r.test_code, value);
+  const def = getTestDef(r.test_code);
+  db.results[i] = {
+    ...r,
+    value,
+    flag,
+    unit: def?.unit ?? r.unit,
+    ref_range: def?.ref_text_ar ?? r.ref_range,
+    status: "pending_qc",
+    qc_passed: false,
+    entered_by: db.session.staff_id,
+  };
+  saveLabDb(db);
+  return db.results[i];
+}
+
+export function runQc(id: string, pass: boolean, notes?: string) {
+  const db = loadLabDb();
+  const i = db.results.findIndex((r) => r.id === id);
+  if (i < 0) return null;
+  if (pass) {
+    db.results[i] = {
+      ...db.results[i],
+      qc_passed: true,
+      status: "validated",
+      validated_by: db.session.staff_id,
+      notes: notes ?? db.results[i].notes,
+    };
+  } else {
+    db.results[i] = {
+      ...db.results[i],
+      qc_passed: false,
+      status: "rejected",
+      notes: notes ?? "QC failed",
+    };
+  }
+  saveLabDb(db);
+  return db.results[i];
+}
+
+export function signOffResult(id: string) {
+  const db = loadLabDb();
+  const i = db.results.findIndex((r) => r.id === id);
+  if (i < 0) return null;
+  const r = db.results[i];
+  if (!r.qc_passed || (r.status !== "validated" && r.status !== "amended")) return null;
+  const now = new Date().toISOString();
+  db.results[i] = {
+    ...r,
+    status: "signed_off",
+    signed_off_by: db.session.staff_id,
+    signed_off_at: now,
+  };
+  saveLabDb(db);
+  return db.results[i];
+}
+
+export function releaseResult(id: string) {
+  const db = loadLabDb();
+  const i = db.results.findIndex((r) => r.id === id);
+  if (i < 0) return null;
+  const r = db.results[i];
+  const needSign = db.settings.doctor_signoff_required;
+  if (needSign && r.status !== "signed_off" && r.status !== "released") return null;
+  if (!needSign && !r.qc_passed) return null;
+  const now = new Date().toISOString();
+  db.results[i] = { ...r, status: "released", released_at: now };
+  // complete order if all results released
+  const orderResults = db.results.filter((x) => x.order_id === r.order_id);
+  if (orderResults.every((x) => x.status === "released" || x.id === id)) {
+    const oi = db.orders.findIndex((o) => o.id === r.order_id);
+    if (oi >= 0) {
+      db.orders[oi] = { ...db.orders[oi], status: "completed", completed_at: now };
+    }
+    const si = db.samples.findIndex((s) => s.order_id === r.order_id);
+    if (si >= 0) db.samples[si] = { ...db.samples[si], status: "done" };
+  } else {
+    const oi = db.orders.findIndex((o) => o.id === r.order_id);
+    if (oi >= 0 && db.orders[oi].status === "processing") {
+      db.orders[oi] = { ...db.orders[oi], status: "awaiting_validation" };
+    }
+  }
+  saveLabDb(db);
+  return db.results[i];
+}
+
+export function amendResult(id: string, newValue: string, reason: string) {
+  const db = loadLabDb();
+  const i = db.results.findIndex((r) => r.id === id);
+  if (i < 0) return null;
+  const r = db.results[i];
+  const flag = flagFromValue(r.test_code, newValue);
+  db.results[i] = {
+    ...r,
+    value: newValue,
+    flag,
+    status: "amended",
+    qc_passed: false,
+    amendments: [
+      {
+        at: new Date().toISOString(),
+        by: db.session.full_name,
+        from_value: r.value,
+        to_value: newValue,
+        reason,
+      },
+      ...r.amendments,
+    ],
+  };
+  saveLabDb(db);
+  return db.results[i];
+}
+
 export function updateResult(id: string, patch: Partial<LabResult>) {
   const db = loadLabDb();
   const i = db.results.findIndex((r) => r.id === id);
@@ -259,6 +635,32 @@ export function updateResult(id: string, patch: Partial<LabResult>) {
   db.results[i] = { ...db.results[i], ...patch };
   saveLabDb(db);
   return db.results[i];
+}
+
+export function recordPayment(invoiceId: string, amount: number, method: LabPayment["method"]) {
+  const db = loadLabDb();
+  const i = db.invoices.findIndex((inv) => inv.id === invoiceId);
+  if (i < 0) return null;
+  const inv = db.invoices[i];
+  const payment: LabPayment = {
+    id: uid("pay"),
+    amount,
+    method,
+    at: new Date().toISOString(),
+    receipt_number: `RCP-${5000 + inv.payments.length + db.invoices.reduce((s, x) => s + x.payments.length, 0)}`,
+  };
+  const paid_amount = inv.paid_amount + amount;
+  let status = inv.status;
+  if (paid_amount >= inv.patient_due) status = "paid";
+  else if (paid_amount > 0) status = "partial";
+  db.invoices[i] = {
+    ...inv,
+    paid_amount,
+    status,
+    payments: [payment, ...inv.payments],
+  };
+  saveLabDb(db);
+  return { invoice: db.invoices[i], payment };
 }
 
 export function updateInvoice(id: string, patch: Partial<LabInvoice>) {
@@ -274,14 +676,9 @@ export function updateInventory(id: string, patch: Partial<LabInventoryItem>) {
   const db = loadLabDb();
   const i = db.inventory.findIndex((x) => x.id === id);
   if (i < 0) return null;
-  const next = { ...db.inventory[i], ...patch };
-  if (next.quantity <= 0) next.status = "ordered";
-  else if (new Date(next.expiry_date) < new Date()) next.status = "expired";
-  else if (next.quantity <= next.reorder_at) next.status = "low";
-  else next.status = "ok";
-  db.inventory[i] = next;
+  db.inventory[i] = refreshStockStatus({ ...db.inventory[i], ...patch });
   saveLabDb(db);
-  return next;
+  return db.inventory[i];
 }
 
 export function upsertStaff(member: LabStaffMember) {
@@ -294,8 +691,7 @@ export function upsertStaff(member: LabStaffMember) {
 }
 
 export function createStaff(input: Omit<LabStaffMember, "id">) {
-  const member: LabStaffMember = { ...input, id: uid("ls") };
-  return upsertStaff(member);
+  return upsertStaff({ ...input, id: uid("ls") });
 }
 
 export function upsertFacility(facility: LabFacility) {
@@ -314,6 +710,11 @@ export function saveSettings(settings: LabSettings) {
   return settings;
 }
 
-export function patientById(id: string) {
-  return loadLabDb().patients.find((p) => p.id === id) ?? null;
+export function tatStatus(order: LabOrder): "ok" | "due_soon" | "overdue" {
+  const due = new Date(order.due_at).getTime();
+  const now = Date.now();
+  if (order.status === "completed" || order.status === "cancelled") return "ok";
+  if (now > due) return "overdue";
+  if (due - now < 2 * 3600_000) return "due_soon";
+  return "ok";
 }
