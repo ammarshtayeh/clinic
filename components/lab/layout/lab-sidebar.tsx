@@ -77,7 +77,7 @@ function LabSidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       </div>
 
       <nav className="flex-1 space-y-1 overflow-y-auto p-4">
-        <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-widest text-teal-500/70">
+        <p className="sidebar-section-label !text-teal-200/90">
           {locale === "ar" ? "وحدات النظام" : "Modules"}
         </p>
         {nav.map(({ href, labelAr, labelEn, icon: Icon }) => {
@@ -88,11 +88,17 @@ function LabSidebarContent({ onNavigate }: { onNavigate?: () => void }) {
               href={href}
               onClick={onNavigate}
               className={clsx(
-                "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition",
-                active
-                  ? "bg-teal-500/15 text-white shadow-[inset_3px_0_0_#14b8a6]"
-                  : "text-slate-400 hover:bg-white/5 hover:text-white",
+                "sidebar-link",
+                active && "bg-teal-500/20 !text-white !font-bold",
               )}
+              style={
+                active
+                  ? {
+                      boxShadow:
+                        locale === "ar" ? "inset -3px 0 0 #14b8a6" : "inset 3px 0 0 #14b8a6",
+                    }
+                  : undefined
+              }
             >
               <Icon size={18} />
               {locale === "ar" ? labelAr : labelEn}

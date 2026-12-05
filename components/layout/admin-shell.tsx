@@ -45,7 +45,7 @@ function AdminSidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       </div>
 
       <nav className="flex-1 space-y-1 p-4">
-        <p className="mb-3 px-3 text-[10px] font-bold uppercase tracking-widest text-amber-600/60">{t.admin.platformNav}</p>
+        <p className="sidebar-section-label !text-amber-200/90">{t.admin.platformNav}</p>
         {navItems.map(({ href, label, icon: Icon }) => {
           const active = pathname === href || (href !== "/admin" && pathname.startsWith(href));
           return (
@@ -54,11 +54,17 @@ function AdminSidebarContent({ onNavigate }: { onNavigate?: () => void }) {
               href={href}
               onClick={onNavigate}
               className={clsx(
-                "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition",
-                active
-                  ? "bg-amber-500/15 text-amber-300 shadow-[inset_3px_0_0_#f59e0b]"
-                  : "text-slate-400 hover:bg-white/5 hover:text-white"
+                "sidebar-link",
+                active && "bg-amber-500/20 !text-amber-100 !font-bold",
               )}
+              style={
+                active
+                  ? {
+                      boxShadow:
+                        locale === "ar" ? "inset -3px 0 0 #f59e0b" : "inset 3px 0 0 #f59e0b",
+                    }
+                  : undefined
+              }
             >
               <Icon size={18} />
               {label}

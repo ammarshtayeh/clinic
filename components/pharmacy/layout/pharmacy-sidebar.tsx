@@ -39,8 +39,8 @@ function Nav({ onNavigate }: { onNavigate?: () => void }) {
               href={href}
               onClick={onNavigate}
               className={clsx(
-                "flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold transition",
-                active ? "bg-emerald-500/20 text-white" : "text-emerald-100/60 hover:bg-white/5 hover:text-white",
+                "sidebar-link",
+                active ? "bg-emerald-500/25 !text-white !font-bold" : "!text-emerald-50",
               )}
             >
               <Icon size={16} />

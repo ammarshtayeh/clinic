@@ -144,8 +144,8 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
         >
           <NexclinLogo variant="compact" href={null} className="!h-10 !w-10 ring-1 ring-[#00C2CB]/25" />
           <div className="min-w-0">
-            <p className="text-sm font-black tracking-[0.06em] text-white">{BRAND.name}</p>
-            <p className="truncate text-[10px] font-semibold text-[#5ec8d1]">{t.shortcuts.welcome}</p>
+            <p className="text-sm font-bold tracking-[0.04em] text-white">{BRAND.name}</p>
+            <p className="truncate text-xs font-semibold text-[#9eebf0]">{t.shortcuts.welcome}</p>
           </div>
         </Link>
         <div className="flex items-center gap-3 rounded-2xl bg-white/[0.04] px-3 py-2.5">
@@ -161,7 +161,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           )}
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-bold text-white">{clinic?.name ?? t.myClinic}</p>
-            <p className="truncate text-[10px]" style={{ color: spec.theme.accentLight }}>
+            <p className="truncate text-xs font-semibold" style={{ color: spec.theme.accentLight }}>
               {locale === "en" ? spec.label_en : spec.label_ar}
             </p>
           </div>
@@ -186,7 +186,7 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           if (visibleItems.length === 0) return null;
           return (
             <div key={group.title}>
-              <p className="nx-section-label mb-2 px-3 !text-slate-500">{group.title}</p>
+              <p className="sidebar-section-label">{group.title}</p>
               <div className="space-y-0.5">
                 {visibleItems.map(({ href, label, icon: Icon }) => {
                   const active =
@@ -198,7 +198,16 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
                       href={href}
                       onClick={onNavigate}
                       className={clsx("sidebar-link", active && "sidebar-link-active")}
-                      style={active ? { boxShadow: `inset 3px 0 0 ${spec.theme.accentLight}` } : undefined}
+                      style={
+                        active
+                          ? {
+                              boxShadow:
+                                locale === "ar"
+                                  ? `inset -3px 0 0 ${spec.theme.accentLight}`
+                                  : `inset 3px 0 0 ${spec.theme.accentLight}`,
+                            }
+                          : undefined
+                      }
                     >
                       <Icon size={18} />
                       {label}
