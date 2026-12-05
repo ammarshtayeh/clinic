@@ -55,11 +55,20 @@ export function Topbar({
             <button
               type="button"
               onClick={onToggleSidebar}
-              className="hidden h-10 w-10 items-center justify-center rounded-xl border border-[color:var(--line)] bg-[var(--bg)] text-heading transition hover:border-[#00C2CB]/50 hover:text-[#0A7A84] lg:inline-flex"
+              className={
+                sidebarOpen
+                  ? "hidden h-10 w-10 items-center justify-center rounded-xl border border-[color:var(--line)] bg-[var(--bg)] text-heading transition hover:border-[#00C2CB]/50 hover:text-[#0A7A84] lg:inline-flex"
+                  : "hidden h-10 min-w-10 items-center justify-center gap-1.5 rounded-xl bg-[#00C2CB] px-3 text-[#031016] shadow-[0_8px_20px_-8px_rgba(0,194,203,0.7)] transition hover:brightness-105 lg:inline-flex"
+              }
               title={sidebarOpen ? (locale === "ar" ? "إخفاء القائمة" : "Hide sidebar") : (locale === "ar" ? "إظهار القائمة" : "Show sidebar")}
               aria-label={sidebarOpen ? (locale === "ar" ? "إخفاء القائمة" : "Hide sidebar") : (locale === "ar" ? "إظهار القائمة" : "Show sidebar")}
             >
-              <ToggleIcon size={18} />
+              <ToggleIcon size={18} strokeWidth={2.5} />
+              {!sidebarOpen && (
+                <span className="text-xs font-black">
+                  {locale === "ar" ? "القائمة" : "Menu"}
+                </span>
+              )}
             </button>
           )}
           <div>

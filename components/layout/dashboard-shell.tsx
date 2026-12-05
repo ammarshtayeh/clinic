@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { PanelLeft, PanelRight } from "lucide-react";
+import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Sidebar, MobileSidebar } from "@/components/layout/sidebar";
 import { Topbar } from "@/components/layout/topbar";
 import { ClinicBlocked } from "@/components/layout/clinic-blocked";
@@ -16,32 +16,40 @@ import { useSpecialtyTheme } from "@/lib/specialties/theme";
 import { getSpecialty } from "@/lib/specialties/registry";
 import { useLocale } from "@/lib/i18n/locale";
 
-const SIDEBAR_KEY = "nexclin_clinic_sidebar_open";
+/** Bumped key resets any stale "closed" preference so the nav stays visible by default. */
+const SIDEBAR_KEY = "nexclin_clinic_sidebar_open_v2";
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const { loading, clinic, isSuperAdmin } = useClinic();
   const { t, dir, locale } = useLocale();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarReady, setSidebarReady] = useState(false);
   const specialty = clinic?.specialty ?? "dental";
   useSpecialtyTheme(specialty);
   const spec = getSpecialty(specialty);
+  const ar = locale === "ar";
 
   useEffect(() => {
     try {
-      if (localStorage.getItem(SIDEBAR_KEY) === "0") setSidebarOpen(false);
+      // Only honor an explicit closed preference; default stays open.
+      const stored = localStorage.getItem(SIDEBAR_KEY);
+      if (stored === "0") setSidebarOpen(false);
+      else setSidebarOpen(true);
     } catch {
-      /* ignore */
+      setSidebarOpen(true);
     }
+    setSidebarReady(true);
   }, []);
 
   useEffect(() => {
+    if (!sidebarReady) return;
     try {
       localStorage.setItem(SIDEBAR_KEY, sidebarOpen ? "1" : "0");
     } catch {
       /* ignore */
     }
-  }, [sidebarOpen]);
+  }, [sidebarOpen, sidebarReady]);
 
   if (loading) {
     return (
@@ -64,7 +72,7 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
     return <ClinicBlocked />;
   }
 
-  const ShowIcon = locale === "ar" ? PanelRight : PanelLeft;
+  const EdgeChevron = ar ? ChevronLeft : ChevronRight;
 
   return (
     <div
@@ -90,19 +98,23 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
             <RequirePermission>{children}</RequirePermission>
           </PageEnter>
         </div>
-
-        {!sidebarOpen && (
-          <button
-            type="button"
-            onClick={() => setSidebarOpen(true)}
-            className="fixed top-1/2 z-40 hidden -translate-y-1/2 rounded-e-2xl border border-[color:var(--line)] bg-[var(--surface)] p-3 text-heading shadow-panel transition hover:border-[#00C2CB]/50 hover:text-[#0A7A84] lg:inline-flex start-0"
-            title={locale === "ar" ? "إظهار القائمة" : "Show sidebar"}
-            aria-label={locale === "ar" ? "إظهار القائمة" : "Show sidebar"}
-          >
-            <ShowIcon size={18} />
-          </button>
-        )}
       </main>
+
+      {/* Always-on restore tab when sidebar is hidden — outside scroll container */}
+      {!sidebarOpen && (
+        <button
+          type="button"
+          onClick={() => setSidebarOpen(true)}
+          className="fixed top-1/2 z-[60] hidden -translate-y-1/2 items-center gap-1 rounded-e-2xl border-2 border-[#00C2CB] bg-[#00C2CB] px-2.5 py-4 font-bold text-[#031016] shadow-[0_12px_32px_-8px_rgba(0,194,203,0.75)] transition hover:brightness-105 lg:inline-flex start-0 rtl:rounded-e-none rtl:rounded-s-2xl"
+          title={ar ? "إظهار القائمة" : "Show sidebar"}
+          aria-label={ar ? "إظهار القائمة" : "Show sidebar"}
+        >
+          <EdgeChevron size={22} strokeWidth={2.75} />
+          <span className="writing-vertical max-h-24 text-[11px] leading-none tracking-wide [writing-mode:vertical-rl] rtl:[writing-mode:vertical-lr]">
+            {ar ? "القائمة" : "Menu"}
+          </span>
+        </button>
+      )}
 
       <MobileBottomNav />
       <KeyboardShortcuts />
