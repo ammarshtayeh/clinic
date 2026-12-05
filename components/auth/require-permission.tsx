@@ -4,21 +4,22 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ShieldAlert } from "lucide-react";
 import { useClinic } from "@/lib/hooks/use-clinic";
-import { canAccess } from "@/lib/permissions";
+import { canAccess, effectiveRole } from "@/lib/permissions";
 import { permissionForPath } from "@/lib/permissions-routes";
 import { useLocale } from "@/lib/i18n/locale";
 
 export function RequirePermission({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  const { membership, loading, isSuperAdmin } = useClinic();
+  const { membership, clinic, loading, isSuperAdmin } = useClinic();
   const { t, locale } = useLocale();
   const required = permissionForPath(pathname);
+  const role = effectiveRole(membership?.role, !!clinic);
 
   if (loading) {
     return <div className="py-16 text-center text-sm text-slate-400">{t.loading}</div>;
   }
 
-  if (!required || isSuperAdmin || canAccess(membership?.role, required)) {
+  if (!required || isSuperAdmin || canAccess(role, required)) {
     return <>{children}</>;
   }
 

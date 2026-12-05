@@ -12,7 +12,7 @@ import clsx from "clsx";
 import Image from "next/image";
 import { createClient } from "@/lib/supabase/client";
 import { useClinic } from "@/lib/hooks/use-clinic";
-import { canAccess, type Permission } from "@/lib/permissions";
+import { canAccess, effectiveRole, type Permission } from "@/lib/permissions";
 import { BRAND } from "@/lib/brand";
 import { NexclinLogo } from "@/components/brand/nexclin-logo";
 import {
@@ -109,10 +109,11 @@ function buildNavGroups(specialtyCode: string, t: Messages, locale: string) {
 function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { clinic, membership } = useClinic();
+  const { clinic, membership, loading } = useClinic();
   const { t, locale } = useLocale();
   const supabase = createClient();
-  const role = membership?.role;
+  const role = effectiveRole(membership?.role, !!clinic);
+  const roleFallback = !membership?.role && !!clinic;
   const specialty = clinic?.specialty ?? "dental";
   const spec = getSpecialty(specialty);
   const navGroups = buildNavGroups(specialty, t, locale);
@@ -161,6 +162,16 @@ function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
       </div>
 
       <nav className="flex-1 space-y-6 overflow-y-auto p-4">
+        {roleFallback && (
+          <p className="rounded-xl bg-amber-500/15 px-3 py-2 text-[11px] font-semibold text-amber-200">
+            {locale === "ar"
+              ? "تعذر قراءة الدور — عرض صلاحيات المالك مؤقتاً"
+              : "Role missing — showing owner nav temporarily"}
+          </p>
+        )}
+        {loading && (
+          <p className="px-3 text-xs text-slate-500">{t.loading}</p>
+        )}
         {navGroups.map((group) => {
           const visibleItems = group.items.filter(
             (item) => canAccess(role, item.permission) && specialtyHasModule(specialty, item.module),

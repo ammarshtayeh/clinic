@@ -9,7 +9,7 @@ import {
   specialtyPrimaryLabel,
   specialtyWelcomeBlurb,
 } from "@/lib/specialties/registry";
-import { canAccess, type Permission } from "@/lib/permissions";
+import { canAccess, effectiveRole, type Permission } from "@/lib/permissions";
 import { Button } from "@/components/ui/button";
 import {
   ArrowLeft, ArrowRight, LayoutDashboard, Calendar, Users,
@@ -25,7 +25,7 @@ export default function SpecialtyWelcomePage() {
   const blurb = specialtyWelcomeBlurb(clinic?.specialty, locale);
   const Arrow = locale === "ar" ? ArrowLeft : ArrowRight;
   const firstName = profile?.full_name?.split(" ")[0];
-  const role = membership?.role;
+  const role = effectiveRole(membership?.role, !!clinic);
 
   const path = ([
     { href: "/appointments", label: t.welcome.todayAppts, icon: Calendar, permission: "appointments" as Permission },

@@ -1,6 +1,7 @@
 "use client";
 
 import { isUsingMockData } from "@/lib/supabase/client";
+import { MOCK_ACCOUNTS } from "@/lib/brand";
 
 export function MockBanner() {
   if (!isUsingMockData()) return null;
@@ -12,7 +13,7 @@ export function MockBanner() {
         <span className="mr-2 text-amber-700">— البيانات محفوظة محلياً في المتصفح (Mock Data)</span>
       </div>
       <div className="text-xs text-amber-600" dir="ltr">
-        owner: ammar.shtayeh@gmail.com · doctor: ammar.ammar@gmail.com
+        owner: {MOCK_ACCOUNTS.owner.email} · doctor: {MOCK_ACCOUNTS.doctor.email} · admin: {MOCK_ACCOUNTS.admin.email}
       </div>
     </div>
   );

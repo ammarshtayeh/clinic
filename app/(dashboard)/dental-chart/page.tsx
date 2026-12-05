@@ -11,10 +11,15 @@ import { Select } from "@/components/ui/input";
 import { DentalChart } from "@/components/dental/dental-chart";
 import { Button } from "@/components/ui/button";
 import type { Patient, ToothRecord } from "@/lib/types/database";
-import type { OdontogramChartPayload } from "@/lib/dental/odontogram-bridge";
+import {
+  ODONTOGRAM_PAYLOAD_VERSION,
+  statusPayloadToToothRecords,
+  type OdontogramChartPayload,
+} from "@/lib/dental/odontogram-bridge";
 import { ExternalLink, FileSignature, Smile, User } from "lucide-react";
 import { useLocale } from "@/lib/i18n/locale";
 import { toast } from "@/lib/toast-store";
+import { uid } from "@/lib/mock/seed";
 
 function DentalChartPageContent() {
   const { t, locale } = useLocale();
@@ -89,10 +94,15 @@ function DentalChartPageContent() {
   const handleSaveChart = async (payload: OdontogramChartPayload) => {
     if (!clinic || !selectedPatient) return;
     const now = new Date().toISOString();
+    const normalized: OdontogramChartPayload = {
+      ...payload,
+      version: payload.version ?? ODONTOGRAM_PAYLOAD_VERSION,
+    };
+
     if (chartRecordId) {
       const { error } = await supabase
         .from("clinical_records")
-        .update({ data: payload, updated_at: now, notes: "react-advanced-odontogram" })
+        .update({ data: normalized, updated_at: now, notes: "react-advanced-odontogram" })
         .eq("id", chartRecordId);
       if (error) throw error;
     } else {
@@ -104,7 +114,7 @@ function DentalChartPageContent() {
           doctor_id: membership?.user_id ?? null,
           kind: "odontogram",
           exam_date: now.slice(0, 10),
-          data: payload,
+          data: normalized,
           notes: "react-advanced-odontogram",
           created_at: now,
           updated_at: now,
@@ -114,7 +124,26 @@ function DentalChartPageContent() {
       if (error) throw error;
       setChartRecordId((data as { id: string } | null)?.id ?? null);
     }
-    setSavedChart(payload);
+
+    // Keep tooth_records in sync (Open Dental / Dentrix chart ↔ clinical ledger parity)
+    await supabase
+      .from("tooth_records")
+      .delete()
+      .eq("clinic_id", clinic.id)
+      .eq("patient_id", selectedPatient);
+
+    const toothRows = statusPayloadToToothRecords(normalized, {
+      clinicId: clinic.id,
+      patientId: selectedPatient,
+    }).map((row) => ({ ...row, id: uid("tooth") }));
+
+    if (toothRows.length > 0) {
+      const { error: toothErr } = await supabase.from("tooth_records").insert(toothRows);
+      if (toothErr) throw toothErr;
+    }
+
+    setRecords(toothRows as typeof records);
+    setSavedChart(normalized);
   };
 
   if (clinicLoading || !clinic || !dentalOnly) {

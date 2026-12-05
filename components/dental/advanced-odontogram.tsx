@@ -12,7 +12,7 @@ import { Save } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useLocale } from "@/lib/i18n/locale";
 import { useThemeMode } from "@/lib/theme/theme";
-import type { OdontogramChartPayload } from "@/lib/dental/odontogram-bridge";
+import { ODONTOGRAM_PAYLOAD_VERSION, type OdontogramChartPayload } from "@/lib/dental/odontogram-bridge";
 import { toast } from "@/lib/toast-store";
 import clsx from "clsx";
 
@@ -47,7 +47,7 @@ export function AdvancedOdontogram({
       try {
         const parsed = snapshot ? (JSON.parse(snapshot) as OdontogramChartPayload | null) : null;
         if (parsed?.teeth && Object.keys(parsed.teeth).length > 0) {
-          importStatus(parsed);
+          importStatus({ ...parsed, version: ODONTOGRAM_PAYLOAD_VERSION });
         }
       } catch (err) {
         console.warn("[odontogram] hydrate failed", err);
@@ -63,7 +63,7 @@ export function AdvancedOdontogram({
     try {
       const status = getStatusChart() as OdontogramChartPayload;
       const plan = getPlanChart() as OdontogramChartPayload | null;
-      const payload: OdontogramChartPayload = { ...status };
+      const payload: OdontogramChartPayload = { ...status, version: ODONTOGRAM_PAYLOAD_VERSION };
       const planTeeth = (plan?.teeth ?? plan) as Record<string, unknown> | undefined;
       if (planTeeth && typeof planTeeth === "object" && Object.keys(planTeeth).length > 0 && !("version" in planTeeth)) {
         payload.plan = planTeeth;
