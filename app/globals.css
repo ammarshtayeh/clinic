@@ -4,7 +4,7 @@
 
 :root {
   color-scheme: light;
-  --bg: #e8f0f4;
+  --bg: #e4eef3;
   --surface: #ffffff;
   --sidebar: #050b12;
   --sidebar-hover: #0c1824;
@@ -14,33 +14,33 @@
   --accent-navy: #0B3D56;
   --accent-gold: #f59e0b;
   --admin-bg: #050b12;
-  /* High-contrast light type — avoid washed / translucent looks */
-  --text: #042232;
-  --muted: #164056;
-  --heading: #02141c;
-  --panel: rgba(255, 255, 255, 0.97);
-  --line: rgba(11, 61, 86, 0.28);
-  --line-strong: rgba(11, 61, 86, 0.48);
+  /* Stronger contrast for Arabic/Latin readability */
+  --text: #031821;
+  --muted: #0f3a4f;
+  --heading: #010d14;
+  --panel: rgba(255, 255, 255, 0.98);
+  --line: rgba(11, 61, 86, 0.34);
+  --line-strong: rgba(11, 61, 86, 0.55);
   --input-bg: #ffffff;
   --radius: 16px;
   --step-active-bg: #00C2CB;
   --step-active-fg: #031016;
-  --step-idle-bg: rgba(11, 61, 86, 0.1);
-  --step-idle-fg: #164056;
-  --step-done-bg: rgba(0, 194, 203, 0.18);
-  --step-done-fg: #075e66;
-  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.85) inset, 0 14px 44px -22px rgba(11, 61, 86, 0.32);
-  --shadow-lift: 0 22px 56px -24px rgba(0, 194, 203, 0.4);
+  --step-idle-bg: rgba(11, 61, 86, 0.12);
+  --step-idle-fg: #0f3a4f;
+  --step-done-bg: rgba(0, 194, 203, 0.2);
+  --step-done-fg: #06545c;
+  --shadow-card: 0 1px 0 rgba(255, 255, 255, 0.9) inset, 0 14px 44px -22px rgba(11, 61, 86, 0.36);
+  --shadow-lift: 0 22px 56px -24px rgba(0, 194, 203, 0.42);
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
-  /* Type scale */
+  /* Type scale — slightly larger body for clarity */
   --fs-display: clamp(2rem, 1.6rem + 1.4vw, 3rem);
-  --fs-title: clamp(1.35rem, 1.2rem + 0.6vw, 1.75rem);
+  --fs-title: clamp(1.4rem, 1.25rem + 0.55vw, 1.8rem);
   --fs-subtitle: 1.125rem;
-  --fs-body: 0.9375rem;
-  --fs-label: 0.8125rem;
-  --fs-caption: 0.75rem;
-  --lh-tight: 1.25;
-  --lh-body: 1.55;
+  --fs-body: 1rem;
+  --fs-label: 0.875rem;
+  --fs-caption: 0.8125rem;
+  --lh-tight: 1.28;
+  --lh-body: 1.6;
   --fw-body: 500;
   --fw-strong: 600;
   --fw-bold: 700;
@@ -298,11 +298,11 @@ html.dark {
   color-scheme: dark;
   --bg: #050b12;
   --surface: #0c1520;
-  --text: #eef8fa;
-  --muted: #c5dbe4;
+  --text: #f4fbfc;
+  --muted: #d4e8ef;
   --heading: #ffffff;
-  --line: rgba(168, 221, 227, 0.22);
-  --line-strong: rgba(168, 221, 227, 0.42);
+  --line: rgba(168, 221, 227, 0.28);
+  --line-strong: rgba(168, 221, 227, 0.48);
   --input-bg: #081018;
   --panel: rgba(12, 21, 32, 0.92);
   --step-active-bg: #00C2CB;
@@ -584,9 +584,9 @@ button:active:not(:disabled) { transform: translateY(0); }
 
   /* Remap washed slate utilities → brand tokens (light mode) */
   html:not(.dark) .text-slate-300,
-  html:not(.dark) .text-slate-400 { color: color-mix(in srgb, var(--muted) 78%, white) !important; }
+  html:not(.dark) .text-slate-400 { color: color-mix(in srgb, var(--muted) 88%, white) !important; }
   html:not(.dark) .text-slate-500,
-  html:not(.dark) .text-slate-600 { color: var(--muted) !important; }
+  html:not(.dark) .text-slate-600 { color: var(--muted) !important; font-weight: 600; }
   html:not(.dark) .text-slate-700,
   html:not(.dark) .text-slate-800 { color: var(--text) !important; }
   html:not(.dark) .text-slate-900,
@@ -677,38 +677,38 @@ button:active:not(:disabled) { transform: translateY(0); }
     gap: 0.75rem;
     border-radius: 0.75rem;
     padding: 0.625rem 0.75rem;
-    font-size: 0.875rem;
+    font-size: 0.9375rem;
     font-weight: 600;
     font-style: normal;
-    line-height: 1.35;
-    color: #e8f4f6;
+    line-height: 1.4;
+    color: #f2fafb;
     transition: background 0.15s var(--ease-out), color 0.15s;
   }
   .sidebar-link:hover {
-    background: rgba(255, 255, 255, 0.08);
+    background: rgba(255, 255, 255, 0.1);
     color: #ffffff;
   }
 
   .sidebar-link-active {
-    background: linear-gradient(90deg, rgba(0, 194, 203, 0.22), transparent 85%);
+    background: linear-gradient(90deg, rgba(0, 194, 203, 0.28), transparent 85%);
     color: #ffffff;
     font-weight: 700;
     box-shadow: inset 3px 0 0 #00C2CB;
   }
   html[dir="rtl"] .sidebar-link-active {
-    background: linear-gradient(270deg, rgba(0, 194, 203, 0.22), transparent 85%);
+    background: linear-gradient(270deg, rgba(0, 194, 203, 0.28), transparent 85%);
     box-shadow: inset -3px 0 0 #00C2CB;
   }
 
   .sidebar-section-label {
     margin-bottom: 0.5rem;
     padding-inline: 0.75rem;
-    font-size: 0.6875rem;
+    font-size: 0.75rem;
     font-weight: 700;
     font-style: normal;
     letter-spacing: 0.06em;
     text-transform: uppercase;
-    color: #9ec8d4;
+    color: #b7e0ea;
   }
 
   .stat-glow {

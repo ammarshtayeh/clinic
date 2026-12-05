@@ -168,10 +168,14 @@ export function findPatientByNationalId(nid: string): PharmPatient | null {
 
 export function upsertPatient(input: Omit<PharmPatient, "id" | "created_at"> & { id?: string }): PharmPatient {
   const db = loadPharmDb();
-  const existing = db.patients.find((p) => p.national_id === input.national_id.trim());
+  const nid = input.national_id.trim();
+  // Only dedupe when a real national ID is provided — walk-ins may omit it.
+  const existing = nid
+    ? db.patients.find((p) => p.national_id === nid)
+    : null;
   if (existing) {
     Object.assign(existing, {
-      full_name: input.full_name,
+      full_name: input.full_name || existing.full_name,
       phone: input.phone,
       gender: input.gender,
       date_of_birth: input.date_of_birth,
@@ -183,8 +187,8 @@ export function upsertPatient(input: Omit<PharmPatient, "id" | "created_at"> & {
   }
   const patient: PharmPatient = {
     id: input.id ?? uid("pp"),
-    national_id: input.national_id.trim(),
-    full_name: input.full_name,
+    national_id: nid || `walk-in-${uid("nid")}`,
+    full_name: input.full_name.trim() || (nid ? `مريض ${nid}` : "مراجع بدون بيانات"),
     phone: input.phone,
     gender: input.gender,
     date_of_birth: input.date_of_birth,

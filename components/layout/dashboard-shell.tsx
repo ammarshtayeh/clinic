@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { Sidebar, MobileSidebar } from "@/components/layout/sidebar";
 import { Topbar } from "@/components/layout/topbar";
@@ -16,12 +17,13 @@ import { useSpecialtyTheme } from "@/lib/specialties/theme";
 import { getSpecialty } from "@/lib/specialties/registry";
 import { useLocale } from "@/lib/i18n/locale";
 
-/** Bumped key resets any stale "closed" preference so the nav stays visible by default. */
-const SIDEBAR_KEY = "nexclin_clinic_sidebar_open_v2";
+/** Bumped so stale "closed" prefs never leave the nav hidden after navigation. */
+const SIDEBAR_KEY = "nexclin_clinic_sidebar_open_v3";
 
 export function DashboardShell({ children }: { children: React.ReactNode }) {
   const { loading, clinic, isSuperAdmin } = useClinic();
   const { t, dir, locale } = useLocale();
+  const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [sidebarReady, setSidebarReady] = useState(false);
@@ -32,15 +34,19 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     try {
-      // Only honor an explicit closed preference; default stays open.
-      const stored = localStorage.getItem(SIDEBAR_KEY);
-      if (stored === "0") setSidebarOpen(false);
-      else setSidebarOpen(true);
+      localStorage.setItem(SIDEBAR_KEY, "1");
     } catch {
-      setSidebarOpen(true);
+      /* ignore */
     }
+    setSidebarOpen(true);
     setSidebarReady(true);
   }, []);
+
+  // Any route change: keep desktop sidebar mounted and open (logout + all nav stay).
+  useEffect(() => {
+    setSidebarOpen(true);
+    setMobileOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     if (!sidebarReady) return;
@@ -50,23 +56,6 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       /* ignore */
     }
   }, [sidebarOpen, sidebarReady]);
-
-  if (loading) {
-    return (
-      <div className="nx-app-canvas flex min-h-screen items-center justify-center">
-        <div className="text-center">
-          <div
-            className="nx-loader mx-auto mb-4"
-            style={{
-              borderColor: `${spec.theme.accent}33`,
-              borderTopColor: spec.theme.accent,
-            }}
-          />
-          <p className="nx-label">{t.loading}</p>
-        </div>
-      </div>
-    );
-  }
 
   if (clinic && !clinic.is_active && !isSuperAdmin) {
     return <ClinicBlocked />;
@@ -80,8 +69,8 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
       data-specialty={specialty}
       data-dir={dir}
     >
-      {/* Pinned desktop sidebar — does not scroll away with tall pages */}
-      {sidebarOpen && <Sidebar />}
+      {/* Always mount desktop sidebar — never unmount on loading or navigation */}
+      <Sidebar />
 
       <MobileSidebar open={mobileOpen} onClose={() => setMobileOpen(false)} />
 
@@ -89,18 +78,33 @@ export function DashboardShell({ children }: { children: React.ReactNode }) {
         <div className="mx-auto w-full max-w-[1440px] p-4 md:p-6 lg:p-8">
           <Topbar
             onMenuClick={() => setMobileOpen(true)}
-            sidebarOpen={sidebarOpen}
-            onToggleSidebar={() => setSidebarOpen((v) => !v)}
+            sidebarOpen={true}
+            onToggleSidebar={undefined}
           />
           <ImpersonationBanner />
           <MockBanner />
-          <PageEnter className="mt-6">
-            <RequirePermission>{children}</RequirePermission>
-          </PageEnter>
+          {loading ? (
+            <div className="flex min-h-[40vh] items-center justify-center py-16">
+              <div className="text-center">
+                <div
+                  className="nx-loader mx-auto mb-4"
+                  style={{
+                    borderColor: `${spec.theme.accent}33`,
+                    borderTopColor: spec.theme.accent,
+                  }}
+                />
+                <p className="nx-label">{t.loading}</p>
+              </div>
+            </div>
+          ) : (
+            <PageEnter className="mt-6">
+              <RequirePermission>{children}</RequirePermission>
+            </PageEnter>
+          )}
         </div>
       </main>
 
-      {/* Always-on restore tab when sidebar is hidden — outside scroll container */}
+      {/* Fallback restore if somehow closed — kept for a11y; primary path always shows Sidebar */}
       {!sidebarOpen && (
         <button
           type="button"
