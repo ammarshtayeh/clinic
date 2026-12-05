@@ -3,7 +3,7 @@
 import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { Building2, CreditCard, LayoutDashboard, LogOut, Activity, X } from "lucide-react";
+import { Building2, CreditCard, LayoutDashboard, LogOut, Activity, X, FileText } from "lucide-react";
 import clsx from "clsx";
 import { BRAND } from "@/lib/brand";
 import { NexclinLogo } from "@/components/brand/nexclin-logo";
@@ -13,7 +13,7 @@ import { PageEnter } from "@/components/ui/page-enter";
 import { useLocale } from "@/lib/i18n/locale";
 
 function AdminSidebarContent({ onNavigate }: { onNavigate?: () => void }) {
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const pathname = usePathname();
   const router = useRouter();
 
@@ -21,6 +21,7 @@ function AdminSidebarContent({ onNavigate }: { onNavigate?: () => void }) {
     { href: "/admin", label: t.admin.navDashboard, icon: LayoutDashboard },
     { href: "/admin/clinics", label: t.admin.navClinics, icon: Building2 },
     { href: "/admin/subscriptions", label: t.admin.navSubs, icon: CreditCard },
+    { href: "/admin/invoices", label: locale === "ar" ? "فواتير العيادات" : "Clinic invoices", icon: FileText },
     { href: "/admin/activity", label: t.admin.navActivity, icon: Activity },
   ];
 

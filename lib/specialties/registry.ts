@@ -23,7 +23,12 @@ export type SpecialtyModule =
   | "notifications"
   | "reports"
   | "team"
-  | "settings";
+  | "settings"
+  | "branches"
+  | "attendance"
+  | "payroll"
+  | "subscription_billing"
+  | "privacy";
 
 export interface SpecialtyTheme {
   accent: string;
@@ -60,6 +65,7 @@ const SHARED_MODULES: SpecialtyModule[] = [
   "dashboard", "patients", "appointments", "calendar", "treatments",
   "procedures", "prescriptions", "invoices", "clinical_chart", "consent_forms",
   "consultation", "files", "notifications", "reports", "team", "settings",
+  "branches", "attendance", "payroll", "subscription_billing", "privacy",
 ];
 
 export const SPECIALTIES: Record<SpecialtyCode, SpecialtyDef> = {

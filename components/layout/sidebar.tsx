@@ -6,7 +6,8 @@ import {
   LayoutDashboard, Users, Calendar, Stethoscope, FileText,
   Settings, LogOut, ClipboardList, UserCog, Smile, BarChart3,
   CalendarDays, Pill, X, Menu, Sparkles, Eye, Ear, Scan, FileSignature,
-  ClipboardPlus, FolderOpen, Bell, DoorOpen,
+  ClipboardPlus, FolderOpen, Bell, DoorOpen, Building2, Clock, Wallet,
+  ShieldCheck, UserCheck,
 } from "lucide-react";
 import clsx from "clsx";
 import Image from "next/image";
@@ -87,12 +88,18 @@ function buildNavGroups(specialtyCode: string, t: Messages, locale: string) {
       items: [
         { href: "/invoices", label: t.nav.invoices, icon: FileText, permission: "invoices", module: "invoices" },
         { href: "/reports", label: t.nav.reports, icon: BarChart3, permission: "reports", module: "reports" },
+        { href: "/reports/staff", label: t.nav.staffReports, icon: UserCheck, permission: "reports", module: "reports" },
+        { href: "/subscription", label: t.nav.subscription, icon: Wallet, permission: "subscription_billing", module: "subscription_billing" },
       ],
     },
     {
       title: t.nav.settings,
       items: [
         { href: "/team", label: t.nav.team, icon: UserCog, permission: "team", module: "team" },
+        { href: "/branches", label: t.nav.branches, icon: Building2, permission: "branches", module: "branches" },
+        { href: "/attendance", label: t.nav.attendance, icon: Clock, permission: "attendance", module: "attendance" },
+        { href: "/payroll", label: t.nav.payroll, icon: Wallet, permission: "payroll", module: "payroll" },
+        { href: "/privacy", label: t.nav.privacy, icon: ShieldCheck, permission: "privacy", module: "privacy" },
         { href: "/settings", label: t.nav.settings, icon: Settings, permission: "settings", module: "settings" },
       ],
     },

@@ -85,6 +85,14 @@ function createSeedDb() {
       is_super_admin: false,
       created_at: now,
     },
+    {
+      id: "user-nurse-001",
+      full_name: "الممرضة سجى",
+      phone: "0599001122",
+      avatar_url: null,
+      is_super_admin: false,
+      created_at: now,
+    },
     { id: COSMETIC_OWNER_ID, full_name: "د. نورا جمال", phone: "0599111222", avatar_url: null, is_super_admin: false, created_at: now },
     { id: EYES_OWNER_ID, full_name: "د. سامر عودة", phone: "0599333444", avatar_url: null, is_super_admin: false, created_at: now },
     { id: ENT_OWNER_ID, full_name: "د. هاني منصور", phone: "0599555666", avatar_url: null, is_super_admin: false, created_at: now },
@@ -147,6 +155,7 @@ function createSeedDb() {
   const clinic_members: ClinicMember[] = [
     { id: "member-001", clinic_id: CLINIC_ID, user_id: OWNER_ID, role: "owner", is_active: true },
     { id: "member-002", clinic_id: CLINIC_ID, user_id: DOCTOR_ID, role: "doctor", is_active: true },
+    { id: "member-003", clinic_id: CLINIC_ID, user_id: "user-nurse-001", role: "receptionist", is_active: true },
     { id: "member-cosmetic", clinic_id: CLINIC_COSMETIC, user_id: COSMETIC_OWNER_ID, role: "owner", is_active: true },
     { id: "member-eyes", clinic_id: CLINIC_EYES, user_id: EYES_OWNER_ID, role: "owner", is_active: true },
     { id: "member-ent", clinic_id: CLINIC_ENT, user_id: ENT_OWNER_ID, role: "owner", is_active: true },
@@ -400,11 +409,102 @@ function createSeedDb() {
     },
   ];
 
+  const period = today.slice(0, 7);
+
+  const clinic_branches = [
+    { id: "branch-hq", clinic_id: CLINIC_ID, name: "الفرع الرئيسي — رام الله", name_en: "HQ — Ramallah", city: "رام الله", address: "البالوع", phone: "02-2950001", manager_name: "د. مالك العيادة", is_hq: true, is_active: true, created_at: now },
+    { id: "branch-002", clinic_id: CLINIC_ID, name: "فرع البيرة", name_en: "Al-Bireh branch", city: "البيرة", address: "وسط البلد", phone: "02-2950002", manager_name: "د. عمار", is_hq: false, is_active: true, created_at: now },
+    { id: "branch-eye-hq", clinic_id: CLINIC_EYES, name: "مركز الرؤية — نابلس", name_en: "Vision Center Nablus", city: "نابلس", address: "شارع فيصل", phone: "09-2380001", manager_name: "د. سامر عودة", is_hq: true, is_active: true, created_at: now },
+    { id: "branch-eye-2", clinic_id: CLINIC_EYES, name: "فرع جنين", name_en: "Jenin branch", city: "جنين", address: "المستشفى القديم", phone: "04-2500001", manager_name: null, is_hq: false, is_active: true, created_at: now },
+  ];
+
+  const attendance_records = [
+    { id: "att-001", clinic_id: CLINIC_ID, branch_id: "branch-hq", member_user_id: DOCTOR_ID, member_name: "د. عمار", role_label: "doctor", date: today, check_in: "08:55", check_out: "16:30", status: "present", hours: 7.5, notes: null, created_at: now },
+    { id: "att-002", clinic_id: CLINIC_ID, branch_id: "branch-hq", member_user_id: "user-nurse-001", member_name: "الممرضة سجى", role_label: "nurse", date: today, check_in: "09:10", check_out: null, status: "late", hours: 0, notes: "تأخر ١٠ دقائق", created_at: now },
+    { id: "att-003", clinic_id: CLINIC_ID, branch_id: "branch-hq", member_user_id: OWNER_ID, member_name: "د. مالك العيادة", role_label: "owner", date: yesterdayStr, check_in: "09:00", check_out: "15:00", status: "present", hours: 6, notes: null, created_at: now },
+  ];
+
+  const payroll_runs = [
+    {
+      id: "pay-001", clinic_id: CLINIC_ID, period, member_user_id: DOCTOR_ID, member_name: "د. عمار", role_label: "doctor",
+      base_salary: 6500, days_present: 20, days_absent: 0, days_leave: 1, overtime_hours: 4, deductions: 0, bonuses: 200, net_pay: 6820, status: "approved", generated_at: now,
+    },
+    {
+      id: "pay-002", clinic_id: CLINIC_ID, period, member_user_id: "user-nurse-001", member_name: "الممرضة سجى", role_label: "nurse",
+      base_salary: 3200, days_present: 19, days_absent: 1, days_leave: 0, overtime_hours: 2, deductions: 100, bonuses: 50, net_pay: 3070, status: "draft", generated_at: now,
+    },
+  ];
+
+  const staff_performance_reports = [
+    {
+      id: "perf-001", clinic_id: CLINIC_ID, period, member_user_id: DOCTOR_ID, member_name: "د. عمار", role_kind: "doctor",
+      appointments: 42, completed_treatments: 28, revenue: 4850, patients_seen: 36, avg_duration_min: 35, notes: "أداء ممتاز في علاج العصب", generated_at: now,
+    },
+    {
+      id: "perf-002", clinic_id: CLINIC_ID, period, member_user_id: "user-nurse-001", member_name: "الممرضة سجى", role_kind: "nurse",
+      appointments: 0, completed_treatments: 0, revenue: 0, patients_seen: 48, avg_duration_min: 12, notes: "تحضير المرضى والمتابعة", generated_at: now,
+    },
+  ];
+
+  const platform_invoices = [
+    {
+      id: "pinv-001", clinic_id: CLINIC_ID, clinic_name: "عيادة nexclin Demo", invoice_number: "NX-2026-0001",
+      period, plan: "pro", seats: 10, amount: PLANS.pro.price, status: "issued",
+      issued_at: now, due_at: daysFromNow(14), paid_at: null, notes: "اشتراك شهري", created_at: now,
+    },
+    {
+      id: "pinv-002", clinic_id: CLINIC_EYES, clinic_name: "مركز الرؤية لطب العيون", invoice_number: "NX-2026-0002",
+      period, plan: "enterprise", seats: 25, amount: PLANS.enterprise.price, status: "paid",
+      issued_at: daysFromNow(-5), due_at: daysFromNow(9), paid_at: daysFromNow(-2), notes: null, created_at: now,
+    },
+    {
+      id: "pinv-003", clinic_id: "clinic-004", clinic_name: "بيرفكت دينتال كلينك", invoice_number: "NX-2026-0003",
+      period, plan: "pro", seats: 10, amount: PLANS.pro.price, status: "overdue",
+      issued_at: daysFromNow(-20), due_at: daysFromNow(-5), paid_at: null, notes: "تأخير سداد", created_at: now,
+    },
+  ];
+
+  const privacy_policies = [
+    {
+      id: "pol-001", clinic_id: CLINIC_ID, version: "1.0",
+      title_ar: "سياسة خصوصية بيانات المرضى", title_en: "Patient Privacy Policy",
+      body_ar: "نجمع بياناتك الصحية لإدارة العلاج والمواعيد والفوترة فقط. لا نشارك بياناتك مع أطراف ثالثة دون موافقتك إلا بموجب القانون. يمكنك طلب الاطلاع أو التصحيح أو سحب الموافقة في أي وقت عبر الاستقبال.",
+      body_en: "We collect your health data only to manage care, appointments, and billing. We do not share data with third parties without consent except as required by law. You may request access, correction, or withdraw consent at reception.",
+      is_active: true, published_at: now, created_at: now,
+    },
+    {
+      id: "pol-eye-001", clinic_id: CLINIC_EYES, version: "1.0",
+      title_ar: "سياسة خصوصية فحوصات العيون", title_en: "Eye Exam Privacy Policy",
+      body_ar: "صور قاع العين وقياسات الانكسار تُحفظ في ملفك الطبي وتُستخدم لأغراض التشخيص والمتابعة فقط.",
+      body_en: "Fundus images and refraction measurements are stored in your chart for diagnosis and follow-up only.",
+      is_active: true, published_at: now, created_at: now,
+    },
+  ];
+
+  const patient_privacy_consents = [
+    {
+      id: "pcons-001", clinic_id: CLINIC_ID, patient_id: "patient-001", policy_id: "pol-001", policy_version: "1.0",
+      status: "accepted", signed_at: now, signed_by_name: "محمد أحمد", channel: "in_clinic", notes: null, created_at: now,
+    },
+    {
+      id: "pcons-002", clinic_id: CLINIC_ID, patient_id: "patient-002", policy_id: "pol-001", policy_version: "1.0",
+      status: "pending", signed_at: null, signed_by_name: null, channel: "in_clinic", notes: "بانتظار التوقيع", created_at: now,
+    },
+  ];
+
+  const referral_letters: Record<string, unknown>[] = [];
+  const clinical_voice_notes: Record<string, unknown>[] = [];
+  const progress_photos: Record<string, unknown>[] = [];
+  const eye_annotations: Record<string, unknown>[] = [];
+
   return {
     profiles, clinics, clinic_members, patients, procedures,
     appointments, treatments, invoices, invoice_items, payments,
     tooth_records, prescriptions, clinical_records, consent_forms,
     consultations, patient_files, notifications, clinic_settings,
+    clinic_branches, attendance_records, payroll_runs, staff_performance_reports,
+    platform_invoices, privacy_policies, patient_privacy_consents,
+    referral_letters, clinical_voice_notes, progress_photos, eye_annotations,
     audit_logs: [] as Record<string, unknown>[],
     credentials: [] as Credential[],
     sessionUserId: null as string | null,
@@ -413,7 +513,7 @@ function createSeedDb() {
 
 export type MockDb = ReturnType<typeof createSeedDb>;
 
-const STORAGE_KEY = "nexclin_mock_db_v10";
+const STORAGE_KEY = "nexclin_mock_db_v11";
 
 export function loadDb(): MockDb {
   if (typeof window === "undefined") return createSeedDb();

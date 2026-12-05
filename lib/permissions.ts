@@ -18,14 +18,34 @@ export type Permission =
   | "reports"
   | "team"
   | "settings"
-  | "admin";
+  | "admin"
+  | "branches"
+  | "attendance"
+  | "payroll"
+  | "subscription_billing"
+  | "privacy";
 
 const ROLE_PERMISSIONS: Record<MemberRole, Permission[]> = {
-  owner: ["dashboard", "patients", "appointments", "calendar", "treatments", "procedures", "prescriptions", "invoices", "clinical_chart", "dental_chart", "consent_forms", "consultation", "files", "notifications", "reports", "team", "settings", "admin"],
+  owner: [
+    "dashboard", "patients", "appointments", "calendar", "treatments", "procedures", "prescriptions",
+    "invoices", "clinical_chart", "dental_chart", "consent_forms", "consultation", "files",
+    "notifications", "reports", "team", "settings", "admin",
+    "branches", "attendance", "payroll", "subscription_billing", "privacy",
+  ],
   // Doctors need invoices for treatment→bill flow (Dentrix/Open Dental parity)
-  doctor: ["dashboard", "patients", "appointments", "calendar", "treatments", "procedures", "prescriptions", "invoices", "clinical_chart", "dental_chart", "consent_forms", "consultation", "files", "notifications", "reports"],
-  receptionist: ["dashboard", "patients", "appointments", "calendar", "consent_forms", "notifications", "files", "invoices"],
-  accountant: ["dashboard", "patients", "invoices", "reports", "notifications"],
+  doctor: [
+    "dashboard", "patients", "appointments", "calendar", "treatments", "procedures", "prescriptions",
+    "invoices", "clinical_chart", "dental_chart", "consent_forms", "consultation", "files",
+    "notifications", "reports", "privacy",
+  ],
+  receptionist: [
+    "dashboard", "patients", "appointments", "calendar", "consent_forms", "notifications",
+    "files", "invoices", "attendance", "privacy",
+  ],
+  accountant: [
+    "dashboard", "patients", "invoices", "reports", "notifications",
+    "payroll", "subscription_billing",
+  ],
 };
 
 /**
