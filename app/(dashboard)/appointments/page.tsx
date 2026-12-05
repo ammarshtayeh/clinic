@@ -17,7 +17,7 @@ import { useLocale } from "@/lib/i18n/locale";
 
 export default function AppointmentsPage() {
   const { clinic } = useClinic();
-  const { t } = useLocale();
+  const { t, locale } = useLocale();
   const [appointments, setAppointments] = useState<Appointment[]>([]);
   const [loading, setLoading] = useState(true);
   const supabase = createClient();
@@ -31,16 +31,21 @@ export default function AppointmentsPage() {
       .then(({ data }) => { setAppointments((data ?? []) as Appointment[]); setLoading(false); });
   }, [clinic, supabase, today]);
 
-  const updateStatus = async (id: string, status: string, label: string) => {
-    await supabase.from("appointments").update({ status }).eq("id", id);
-    setAppointments((prev) => prev.map((a) => (a.id === id ? { ...a, status: status as Appointment["status"] } : a)));
-    toast.success(`${t.appointments.updated}: ${label}`);
-  };
+  const statusOptions: { value: Appointment["status"]; label: string }[] = [
+    { value: "scheduled", label: locale === "ar" ? "قادم" : "Arriving" },
+    { value: "confirmed", label: locale === "ar" ? "مؤكد" : "Confirmed" },
+    { value: "checked_in", label: locale === "ar" ? "بانتظار" : "Waiting" },
+    { value: "in_progress", label: locale === "ar" ? "في الكرسي" : "In chair" },
+    { value: "completed", label: locale === "ar" ? "مكتمل" : "Complete" },
+    { value: "cancelled", label: locale === "ar" ? "ملغى" : "Cancelled" },
+    { value: "no_show", label: locale === "ar" ? "لم يحضر" : "No-show" },
+  ];
 
-  const nextAction: Record<string, { status: string; label: string } | null> = {
-    scheduled: { status: "confirmed", label: t.appointments.confirm },
-    confirmed: { status: "checked_in", label: t.appointments.arrived },
-    checked_in: { status: "completed", label: t.appointments.complete },
+  const updateStatus = async (id: string, status: Appointment["status"]) => {
+    const label = statusOptions.find((s) => s.value === status)?.label ?? status;
+    await supabase.from("appointments").update({ status }).eq("id", id);
+    setAppointments((prev) => prev.map((a) => (a.id === id ? { ...a, status } : a)));
+    toast.success(`${t.appointments.updated}: ${label}`);
   };
 
   return (
@@ -60,18 +65,24 @@ export default function AppointmentsPage() {
         ) : (
           <div className="space-y-2">
             {appointments.map((a) => {
-              const action = nextAction[a.status];
               return (
-                <div key={a.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-100 p-4 transition hover:border-cyan-200 hover:shadow-sm">
+                <div key={a.id} className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[color:var(--line)] p-4 transition hover:border-cyan-200 hover:shadow-sm">
                   <div>
-                    <p className="font-bold text-slate-800">{a.patient?.full_name} <span className="text-xs font-normal text-slate-400">#{a.patient?.file_number}</span></p>
-                    <p className="text-sm text-slate-500">{a.appointment_date} · <span dir="ltr">{a.start_time?.slice(0, 5)}</span></p>
+                    <p className="font-bold text-heading">{a.patient?.full_name} <span className="text-xs font-semibold text-muted-brand">#{a.patient?.file_number}</span></p>
+                    <p className="text-sm font-semibold text-muted-brand">{a.appointment_date} · <span dir="ltr">{a.start_time?.slice(0, 5)}</span></p>
                   </div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <StatusBadge status={a.status} type="appointment" />
-                    {action && (
-                      <Button size="sm" onClick={() => updateStatus(a.id, action.status, action.label)}>{action.label}</Button>
-                    )}
+                    <select
+                      className="rounded-xl border-2 border-[color:var(--line)] bg-[var(--input-bg)] px-3 py-2 text-xs font-bold text-heading"
+                      value={a.status}
+                      onChange={(e) => updateStatus(a.id, e.target.value as Appointment["status"])}
+                      aria-label={locale === "ar" ? "تغيير الحالة" : "Change status"}
+                    >
+                      {statusOptions.map((s) => (
+                        <option key={s.value} value={s.value}>{s.label}</option>
+                      ))}
+                    </select>
                   </div>
                 </div>
               );
