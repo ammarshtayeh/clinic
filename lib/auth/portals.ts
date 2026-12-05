@@ -4,6 +4,7 @@ export type Portal = "clinic" | "admin" | "lab" | "pharmacy";
 
 export const CLINIC_PUBLIC_PATHS = [
   "/login",
+  "/clinic/login",
   "/register",
   "/forgot-password",
   "/reset-password",

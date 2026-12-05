@@ -38,8 +38,10 @@ function handleMockSession(request: NextRequest) {
     return NextResponse.next({ request });
   }
 
-  if (pathname === "/login") {
-    if (hasClinicSession) return NextResponse.redirect(new URL("/dashboard", request.url));
+  if (pathname === "/login" || pathname === "/clinic/login") {
+    if (hasPharmacySession) return NextResponse.redirect(new URL("/pharmacy/dashboard", request.url));
+    if (hasAdminSession) return NextResponse.redirect(new URL("/admin", request.url));
+    if (hasClinicSession) return NextResponse.redirect(new URL("/welcome", request.url));
     return NextResponse.next({ request });
   }
 
@@ -101,6 +103,7 @@ export async function updateSession(request: NextRequest) {
     const { pathname } = request.nextUrl;
     const isAuthPage =
       pathname.startsWith("/login") ||
+      pathname.startsWith("/clinic/login") ||
       pathname.startsWith("/admin/login") ||
       pathname.startsWith("/lab/login") ||
       pathname.startsWith("/pharmacy/login") ||
@@ -169,7 +172,14 @@ export async function updateSession(request: NextRequest) {
       return NextResponse.redirect(new URL("/login", request.url));
     }
 
-    if (user && (pathname === "/login" || pathname === "/admin/login" || pathname === "/lab/login" || pathname === "/pharmacy/login")) {
+    if (
+      user &&
+      (pathname === "/login" ||
+        pathname === "/clinic/login" ||
+        pathname === "/admin/login" ||
+        pathname === "/lab/login" ||
+        pathname === "/pharmacy/login")
+    ) {
       const { data: profile } = await supabase.from("profiles").select("is_super_admin").eq("id", user.id).maybeSingle();
       if (pathname === "/admin/login" && profile?.is_super_admin) {
         return NextResponse.redirect(new URL("/admin", request.url));
@@ -180,7 +190,7 @@ export async function updateSession(request: NextRequest) {
       if (pathname === "/pharmacy/login") {
         return NextResponse.next({ request });
       }
-      return NextResponse.redirect(new URL("/dashboard", request.url));
+      return NextResponse.redirect(new URL("/welcome", request.url));
     }
 
     if (!user && !isPublic) {

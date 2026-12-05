@@ -17,7 +17,7 @@ export function LabLoginForm() {
   const { locale, dir } = useLocale();
   const router = useRouter();
   const Arrow = locale === "ar" ? ArrowLeft : ArrowRight;
-  const [email, setEmail] = useState<string>(MOCK_ACCOUNTS.owner.email);
+  const [email, setEmail] = useState<string>("lab@nexclin.ps");
   const [password, setPassword] = useState<string>(MOCK_ACCOUNTS.owner.password);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");

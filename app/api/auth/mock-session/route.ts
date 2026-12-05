@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { isMockMode, MOCK_SESSION_COOKIE } from "@/lib/mock/config";
-import { MOCK_CREDENTIALS, OWNER_ID } from "@/lib/mock/seed";
+import { LAB_CREDENTIALS, MOCK_CREDENTIALS, OWNER_ID } from "@/lib/mock/seed";
 
 const COOKIE_OPTS = {
   path: "/",
@@ -22,7 +22,11 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Missing credentials" }, { status: 400 });
   }
 
-  const cred = MOCK_CREDENTIALS.find((c) => c.email === email && c.password === password);
+  const emailNorm = email.trim().toLowerCase();
+  const cred =
+    MOCK_CREDENTIALS.find((c) => c.email.toLowerCase() === emailNorm && c.password === password) ??
+    LAB_CREDENTIALS.find((c) => c.email.toLowerCase() === emailNorm && c.password === password) ??
+    null;
   if (!cred) {
     return NextResponse.json({ error: "Invalid credentials" }, { status: 401 });
   }

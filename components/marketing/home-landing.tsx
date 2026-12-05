@@ -45,27 +45,27 @@ export function HomeLanding() {
       accent: "#00C2CB",
     },
     {
-      href: "/lab/login",
+      href: "/login",
       icon: FlaskConical,
       title: ar ? "بوابة المختبر" : "Lab portal",
       desc: ar ? "طلبات · عينات · نتائج · جودة" : "Orders · samples · results · QC",
-      cta: ar ? "دخول المختبر" : "Enter lab",
+      cta: ar ? "دخول موحّد" : "Unified sign-in",
       accent: "#14b8a6",
     },
     {
-      href: "/pharmacy/login",
+      href: "/login",
       icon: Pill,
       title: ar ? "بوابة الصيدلية" : "Pharmacy portal",
       desc: ar ? "صرف · مخزون · نقطة بيع — معزول" : "Dispense · stock · POS — isolated",
-      cta: ar ? "دخول الصيدلية" : "Enter pharmacy",
+      cta: ar ? "دخول موحّد" : "Unified sign-in",
       accent: "#10b981",
     },
     {
-      href: "/admin/login",
+      href: "/login",
       icon: Building2,
       title: ar ? "إدارة المنصة" : "Platform admin",
       desc: ar ? "عيادات · اشتراكات · صيدليات" : "Clinics · subscriptions · pharmacies",
-      cta: t.home.enterAdmin,
+      cta: ar ? "دخول موحّد" : "Unified sign-in",
       accent: "#f59e0b",
     },
   ];
@@ -175,7 +175,7 @@ export function HomeLanding() {
               const Icon = p.icon;
               return (
                 <Link
-                  key={p.href}
+                  key={p.title}
                   href={p.href}
                   className="nx-portal-card group relative z-[1] flex min-h-[11.5rem] flex-col p-6"
                   style={{ ["--portal-accent" as string]: p.accent }}
@@ -282,10 +282,10 @@ export function HomeLanding() {
                 </p>
               </div>
               <div className="flex flex-wrap justify-center gap-x-4 gap-y-2 text-xs text-slate-500">
-                <Link href="/login" className="transition hover:text-[#7ef0f6]">{ar ? "عيادة" : "Clinic"}</Link>
-                <Link href="/lab/login" className="transition hover:text-teal-300">{ar ? "مختبر" : "Lab"}</Link>
-                <Link href="/pharmacy/login" className="transition hover:text-emerald-300">{ar ? "صيدلية" : "Pharmacy"}</Link>
-                <Link href="/admin/login" className="transition hover:text-amber-300">{ar ? "إدارة" : "Admin"}</Link>
+                <Link href="/login" className="transition hover:text-[#7ef0f6]">{ar ? "دخول موحّد" : "Sign in"}</Link>
+                <Link href="/lab/login" className="transition hover:text-teal-300">{ar ? "مختبر (مباشر)" : "Lab (direct)"}</Link>
+                <Link href="/pharmacy/login" className="transition hover:text-emerald-300">{ar ? "صيدلية (مباشر)" : "Pharmacy (direct)"}</Link>
+                <Link href="/admin/login" className="transition hover:text-amber-300">{ar ? "إدارة (مباشر)" : "Admin (direct)"}</Link>
                 <Link href="/register" className="transition hover:text-white/80">{ar ? "تسجيل عيادة" : "Register clinic"}</Link>
               </div>
             </div>

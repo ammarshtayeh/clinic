@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import { ClinicLoginForm } from "@/components/auth/clinic-login-form";
+import { UnifiedLoginForm } from "@/components/auth/unified-login-form";
 
-export const metadata: Metadata = { title: "دخول العيادة" };
+export const metadata: Metadata = { title: "تسجيل الدخول" };
 
 export default function LoginPage() {
-  return <ClinicLoginForm />;
+  return <UnifiedLoginForm />;
 }

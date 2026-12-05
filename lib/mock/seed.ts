@@ -17,6 +17,7 @@ export const COSMETIC_OWNER_ID = "user-cosmetic-001";
 export const EYES_OWNER_ID = "user-eyes-001";
 export const ENT_OWNER_ID = "user-ent-001";
 export const DERM_OWNER_ID = "user-derm-001";
+export const LAB_USER_ID = "user-lab-001";
 
 export const CLINIC_COSMETIC = "clinic-cosmetic-001";
 export const CLINIC_EYES = "clinic-eyes-001";
@@ -37,6 +38,11 @@ export const MOCK_CREDENTIALS: Credential[] = [
   { email: "eyes@nexclin.ps", password: "ammarking123", userId: EYES_OWNER_ID },
   { email: "ent@nexclin.ps", password: "ammarking123", userId: ENT_OWNER_ID },
   { email: "derm@nexclin.ps", password: "ammarking123", userId: DERM_OWNER_ID },
+];
+
+/** Lab-portal accounts — resolved to /lab before clinic in unified login. */
+export const LAB_CREDENTIALS: Credential[] = [
+  { email: "lab@nexclin.ps", password: "ammarking123", userId: LAB_USER_ID },
 ];
 
 /** Platform-admin accounts (system managers). Separate from any clinic. */
