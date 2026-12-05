@@ -251,6 +251,8 @@ export interface LabSettings {
   default_currency: string;
   qc_required: boolean;
   doctor_signoff_required: boolean;
+  /** When false (default), approver must differ from enterer (FR-LAB-07 / AC-17). */
+  allow_same_user_approve: boolean;
   auto_release_normal: boolean;
   report_footer_ar: string;
   report_footer_en: string;

@@ -161,6 +161,8 @@ function createSeedDb() {
   const clinic_members: ClinicMember[] = [
     { id: "member-001", clinic_id: CLINIC_ID, user_id: OWNER_ID, role: "owner", is_active: true },
     { id: "member-002", clinic_id: CLINIC_ID, user_id: DOCTOR_ID, role: "doctor", is_active: true },
+    // Multi-membership demo (FR-WS / AC-14): same doctor also works at cosmetic clinic
+    { id: "member-002b", clinic_id: CLINIC_COSMETIC, user_id: DOCTOR_ID, role: "doctor", is_active: true },
     { id: "member-003", clinic_id: CLINIC_ID, user_id: "user-nurse-001", role: "receptionist", is_active: true },
     { id: "member-cosmetic", clinic_id: CLINIC_COSMETIC, user_id: COSMETIC_OWNER_ID, role: "owner", is_active: true },
     { id: "member-eyes", clinic_id: CLINIC_EYES, user_id: EYES_OWNER_ID, role: "owner", is_active: true },

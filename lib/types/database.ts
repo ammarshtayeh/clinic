@@ -1,5 +1,13 @@
 export type MemberRole = "owner" | "doctor" | "receptionist" | "accountant";
-export type AppointmentStatus = "scheduled" | "confirmed" | "checked_in" | "in_progress" | "completed" | "cancelled" | "no_show";
+export type AppointmentStatus =
+  | "scheduled"
+  | "confirmed"
+  | "checked_in"
+  | "in_progress"
+  | "completed"
+  | "cancelled"
+  | "no_show"
+  | "rescheduled";
 export type TreatmentStatus = "planned" | "in_progress" | "completed" | "cancelled";
 export type InvoiceStatus = "draft" | "issued" | "paid" | "partial" | "void";
 export type PaymentMethod = "cash" | "card" | "transfer" | "insurance" | "other";
@@ -269,6 +277,7 @@ export const APPOINTMENT_STATUS_LABELS: Record<AppointmentStatus, string> = {
   completed: "مكتمل",
   cancelled: "ملغي",
   no_show: "لم يحضر",
+  rescheduled: "أُعيدت جدولته",
 };
 
 export const APPOINTMENT_STATUS_LABELS_EN: Record<AppointmentStatus, string> = {
@@ -279,6 +288,7 @@ export const APPOINTMENT_STATUS_LABELS_EN: Record<AppointmentStatus, string> = {
   completed: "Completed",
   cancelled: "Cancelled",
   no_show: "No-show",
+  rescheduled: "Rescheduled",
 };
 
 export function appointmentStatusLabel(status: AppointmentStatus, locale: "ar" | "en" = "ar") {

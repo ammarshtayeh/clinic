@@ -4,6 +4,7 @@ import { createContext, useContext, useEffect, useState, useCallback, useMemo } 
 import { createClient } from "@/lib/supabase/client";
 import type { User } from "@supabase/supabase-js";
 import type { Clinic, ClinicMember, Profile } from "@/lib/types/database";
+import { ACTIVE_ORG_STORAGE_KEY } from "@/lib/mock/config";
 
 interface ClinicContextValue {
   user: User | null;
@@ -24,6 +25,8 @@ const ClinicContext = createContext<ClinicContextValue>({
   loading: true,
   refresh: async () => {},
 });
+
+type MemberRow = ClinicMember & { clinic: Clinic };
 
 export function ClinicProvider({ children }: { children: React.ReactNode }) {
   const [user, setUser] = useState<User | null>(null);
@@ -52,17 +55,28 @@ export function ClinicProvider({ children }: { children: React.ReactNode }) {
       .single();
     setProfile(profileData as Profile | null);
 
-    const { data: memberData } = await supabase
+    const { data: membersRaw } = await supabase
       .from("clinic_members")
       .select("*, clinic:clinics(*)")
       .eq("user_id", currentUser.id)
-      .eq("is_active", true)
-      .limit(1)
-      .maybeSingle();
+      .eq("is_active", true);
 
-    if (memberData) {
-      setMembership(memberData as ClinicMember);
-      setClinic((memberData as { clinic: Clinic }).clinic);
+    const members = (membersRaw as MemberRow[] | null) ?? [];
+    let preferredOrg: string | null = null;
+    try {
+      preferredOrg = localStorage.getItem(ACTIVE_ORG_STORAGE_KEY);
+    } catch {
+      preferredOrg = null;
+    }
+
+    const picked =
+      (preferredOrg ? members.find((m) => m.clinic_id === preferredOrg) : null) ??
+      members[0] ??
+      null;
+
+    if (picked) {
+      setMembership(picked);
+      setClinic(picked.clinic ?? null);
     } else {
       setMembership(null);
       setClinic(null);

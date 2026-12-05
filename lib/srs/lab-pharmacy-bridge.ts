@@ -16,6 +16,8 @@ interface MemLabResult {
   status: LabResultStatus;
   value: string;
   approved: boolean;
+  entered_by?: string;
+  signed_off_by?: string;
 }
 
 interface MemOrder {
@@ -55,13 +57,24 @@ const labSamples: MemSample[] = [
 const labResults: MemLabResult[] = [
   {
     id: "lr-001", order_id: "lo-001", sample_id: "lsamp-001", test_code: "CBC",
-    status: "released", value: "WNL", approved: true,
+    status: "released", value: "WNL", approved: true, entered_by: "lab-tech-1", signed_off_by: "lab-sup-1",
   },
   {
     id: "lr-002", order_id: "lo-002", sample_id: "lsamp-002", test_code: "GLU",
-    status: "entered", value: "118", approved: false,
+    status: "entered", value: "118", approved: false, entered_by: "lab-tech-1",
   },
 ];
+
+/** Mock lab org setting — four-eyes on by default. */
+let allowSameUserApprove = false;
+
+export function setLabAllowSameUserApprove(value: boolean) {
+  allowSameUserApprove = value;
+}
+
+export function getLabAllowSameUserApprove() {
+  return allowSameUserApprove;
+}
 
 const drugs: MemDrug[] = [
   { id: "d-001", name_ar: "أموكسيسيلين 500mg", name_en: "Amoxicillin 500mg", qty: 48, reorder_at: 15, sell_price: 22, is_active: true },
@@ -85,14 +98,23 @@ export function listLabResults(opts?: { all?: boolean }) {
   return labResults.filter((r) => r.approved || APPROVED.includes(r.status));
 }
 
-export function approveLabResult(id: string) {
+export function approveLabResult(id: string, actorId = "api-approver") {
   const row = labResults.find((r) => r.id === id);
   if (!row) throw new SrsError("RESOURCE_NOT_FOUND", "Result not found", 404);
+  if (!allowSameUserApprove && row.entered_by && row.entered_by === actorId) {
+    throw new SrsError(
+      "FORBIDDEN",
+      "Four-eyes: approver must differ from enterer (enable allow_same_user_approve to override)",
+      403,
+      [{ field: "approver", issue: "same_as_enterer" }],
+    );
+  }
   row.status = "signed_off";
   row.approved = true;
+  row.signed_off_by = actorId;
   appendAuditLogServer({
     organization_id: "lab-mock",
-    actor_id: null,
+    actor_id: actorId,
     actor_label: "API mock",
     action: "lab.result_approve",
     resource_type: "lab_result",

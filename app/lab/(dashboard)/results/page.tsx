@@ -73,7 +73,21 @@ export default function LabResultsPage() {
       toast.error(locale === "ar" ? "التوقيع الطبي للأخصائي/المدير فقط" : "Sign-off is pathologist/manager only");
       return;
     }
-    const ok = signOffResult(r.id);
+    let ok: LabResult | null = null;
+    try {
+      ok = signOffResult(r.id);
+    } catch (e) {
+      const msg = e instanceof Error ? e.message : "";
+      if (msg.startsWith("FOUR_EYES")) {
+        toast.error(
+          locale === "ar"
+            ? "مبدأ العيون الأربع: لا يعتمد من أدخل النتيجة (فعّل الدمج من الإعدادات للمنشآت الصغيرة)"
+            : "Four-eyes: enterer cannot approve (enable same-user approve in settings for small labs)",
+        );
+        return;
+      }
+      throw e;
+    }
     if (!ok) {
       toast.error(locale === "ar" ? "يلزم اجتياز QC أولاً" : "QC validation required first");
       return;

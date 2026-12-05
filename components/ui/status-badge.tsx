@@ -10,6 +10,7 @@ const appointmentColors: Record<AppointmentStatus, string> = {
   completed: "bg-emerald-100 text-emerald-700",
   cancelled: "bg-rose-100 text-rose-600",
   no_show: "bg-orange-100 text-orange-700",
+  rescheduled: "bg-indigo-100 text-indigo-700",
 };
 
 const invoiceColors: Record<InvoiceStatus, string> = {

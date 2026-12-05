@@ -6,7 +6,17 @@
 import { loadDb, saveDb, uid, CLINIC_ID, DOCTOR_ID } from "@/lib/mock/seed";
 import { SrsError } from "@/lib/srs/errors";
 import { hasAppointmentSlotConflict, softDeletePatch, touchTimestamps } from "@/lib/srs/integrity";
+import { assertAppointmentTransition } from "@/lib/srs/appointment-transitions";
 import { appendAuditLogServer } from "@/lib/srs/audit";
+import type { AppointmentStatus } from "@/lib/types/database";
+import {
+  getVisit,
+  listVisits,
+  openVisit,
+  signVisit,
+  addVisitAddendum,
+  ensureVisitForAppointment,
+} from "@/lib/srs/visits";
 
 export function getMockOrganizations() {
   const db = loadDb();
@@ -114,11 +124,35 @@ export function createMockAppointment(input: {
 
 export function updateMockAppointmentStatus(
   id: string,
-  status: "confirmed" | "cancelled" | "scheduled" | "checked_in" | "in_progress" | "completed" | "no_show",
+  status: AppointmentStatus,
+  opts?: { reason?: string; skipVisitGate?: boolean },
 ) {
   const db = loadDb();
   const row = db.appointments.find((a) => a.id === id);
   if (!row) throw new SrsError("RESOURCE_NOT_FOUND", "Appointment not found", 404);
+  assertAppointmentTransition(row.status as AppointmentStatus, status);
+
+  if (status === "cancelled") {
+    const reason = opts?.reason?.trim() || "cancelled";
+    row.notes = [row.notes, `Cancel: ${reason}`].filter(Boolean).join(" · ");
+  }
+
+  if (status === "completed" && !opts?.skipVisitGate) {
+    const visit = ensureVisitForAppointment(row, { createIfMissing: false });
+    if (!visit || visit.status !== "signed") {
+      throw new SrsError(
+        "VALIDATION_ERROR",
+        "Complete requires a signed visit — open and sign the visit first",
+        422,
+        [{ field: "visit", issue: "not_signed" }],
+      );
+    }
+  }
+
+  if (status === "in_progress") {
+    ensureVisitForAppointment(row, { createIfMissing: true });
+  }
+
   row.status = status;
   (row as { updated_at?: string }).updated_at = new Date().toISOString();
   saveDb(db);
@@ -126,7 +160,12 @@ export function updateMockAppointmentStatus(
     organization_id: row.clinic_id,
     actor_id: null,
     actor_label: "API mock",
-    action: status === "cancelled" ? "appointment.cancel" : status === "confirmed" ? "appointment.confirm" : "appointment.status_change",
+    action:
+      status === "cancelled"
+        ? "appointment.cancel"
+        : status === "confirmed"
+          ? "appointment.confirm"
+          : "appointment.status_change",
     resource_type: "appointment",
     resource_id: id,
     summary_ar: `تحديث حالة الموعد → ${status}`,
@@ -134,6 +173,68 @@ export function updateMockAppointmentStatus(
   });
   return { ...row, organization_id: row.clinic_id };
 }
+
+export function rescheduleMockAppointment(
+  id: string,
+  input: { appointment_date: string; start_time: string; reason?: string },
+) {
+  const db = loadDb();
+  const row = db.appointments.find((a) => a.id === id);
+  if (!row) throw new SrsError("RESOURCE_NOT_FOUND", "Appointment not found", 404);
+  assertAppointmentTransition(row.status as AppointmentStatus, "rescheduled");
+
+  const doctor_id = row.doctor_id;
+  if (
+    hasAppointmentSlotConflict(db.appointments, {
+      id,
+      doctor_id,
+      appointment_date: input.appointment_date,
+      start_time: input.start_time,
+    })
+  ) {
+    throw new SrsError("APPOINTMENT_SLOT_UNAVAILABLE", "New slot unavailable", 409);
+  }
+
+  const stamps = touchTimestamps();
+  const newRow = {
+    id: uid("apt"),
+    clinic_id: row.clinic_id,
+    patient_id: row.patient_id,
+    doctor_id: row.doctor_id,
+    appointment_date: input.appointment_date,
+    start_time: input.start_time,
+    end_time: null as string | null,
+    status: "scheduled" as const,
+    notes: input.reason
+      ? `Rescheduled from ${row.id}: ${input.reason}`
+      : `Rescheduled from ${row.id}`,
+    ...stamps,
+  };
+  row.status = "rescheduled";
+  (row as { updated_at?: string }).updated_at = new Date().toISOString();
+  db.appointments.push(newRow);
+  saveDb(db);
+  appendAuditLogServer({
+    organization_id: row.clinic_id,
+    actor_id: null,
+    actor_label: "API mock",
+    action: "appointment.status_change",
+    resource_type: "appointment",
+    resource_id: newRow.id,
+    summary_ar: `إعادة جدولة من ${row.id}`,
+    summary_en: `Rescheduled from ${row.id}`,
+  });
+  return { previous: { ...row, organization_id: row.clinic_id }, appointment: { ...newRow, organization_id: newRow.clinic_id } };
+}
+
+export {
+  getVisit,
+  listVisits,
+  openVisit,
+  signVisit,
+  addVisitAddendum,
+  ensureVisitForAppointment,
+};
 
 export function softDeleteMockPatient(id: string) {
   const db = loadDb();

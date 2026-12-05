@@ -9,6 +9,7 @@ import { ar, enUS } from "date-fns/locale";
 import { MobileMenuButton } from "@/components/layout/sidebar";
 import { CommandSearch } from "@/components/layout/command-search";
 import { LocaleThemeControls } from "@/components/layout/locale-theme-controls";
+import { WorkspaceSwitcher } from "@/components/layout/workspace-switcher";
 import { useLocale } from "@/lib/i18n/locale";
 
 export function Topbar({
@@ -89,6 +90,7 @@ export function Topbar({
             <kbd className="nx-caption rounded-md bg-[var(--step-idle-bg)] px-2 py-0.5">Ctrl+K</kbd>
           </button>
 
+          <WorkspaceSwitcher />
           <LocaleThemeControls />
 
           <Link

@@ -101,7 +101,7 @@ export function hasAppointmentSlotConflict(
   const start = candidate.start_time.slice(0, 5);
   return existing.some((a) => {
     if (candidate.id && a.id === candidate.id) return false;
-    if (a.status === "cancelled" || a.status === "no_show") return false;
+    if (a.status === "cancelled" || a.status === "no_show" || a.status === "rescheduled") return false;
     if (a.doctor_id !== candidate.doctor_id) return false;
     if (a.appointment_date !== candidate.appointment_date) return false;
     return (a.start_time ?? "").slice(0, 5) === start;

@@ -68,6 +68,17 @@ export default function LabSettingsPage() {
             {locale === "ar" ? "إلزام التوقيع الطبي قبل الإصدار" : "Require doctor sign-off before release"}
           </label>
           <label className="flex items-center gap-3 text-sm font-semibold text-body">
+            <input
+              type="checkbox"
+              checked={settings.allow_same_user_approve}
+              onChange={(e) => patch("allow_same_user_approve", e.target.checked)}
+              className="h-4 w-4 accent-teal-600"
+            />
+            {locale === "ar"
+              ? "السماح لنفس المستخدم بإدخال واعتماد النتيجة (منشآت صغيرة — يعطّل Four-eyes)"
+              : "Allow same user to enter and approve (small labs — disables four-eyes)"}
+          </label>
+          <label className="flex items-center gap-3 text-sm font-semibold text-body">
             <input type="checkbox" checked={settings.auto_release_normal} onChange={(e) => patch("auto_release_normal", e.target.checked)} className="h-4 w-4 accent-teal-600" />
             {locale === "ar" ? "إصدار تلقائي للنتائج الطبيعية" : "Auto-release normal results"}
           </label>

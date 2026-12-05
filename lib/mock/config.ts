@@ -19,3 +19,7 @@ export const MOCK_SESSION_COOKIE = "ASNANY_MOCK_SESSION";
 export const ADMIN_SESSION_COOKIE = "ASNANY_ADMIN_SESSION";
 /** Isolated pharmacy portal session — never shared with clinic/lab/admin. */
 export const PHARMACY_SESSION_COOKIE = "ASNANY_PHARMACY_SESSION";
+/** Active organization / workspace for multi-membership clinic users (SRS FR-WS). */
+export const WORKSPACE_ORG_COOKIE = "ASNANY_ACTIVE_WORKSPACE_ORG";
+/** Client localStorage key mirroring WORKSPACE_ORG_COOKIE. */
+export const ACTIVE_ORG_STORAGE_KEY = "nexclin_active_org_v1";

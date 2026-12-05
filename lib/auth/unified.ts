@@ -32,7 +32,7 @@ export type UnifiedMatch =
     }
   | {
       portal: "clinic";
-      redirect: "/welcome";
+      redirect: "/select-workspace" | "/welcome";
       userId: string;
       email: string;
     };
@@ -86,9 +86,10 @@ export function resolveUnifiedLogin(
 
   const clinic = MOCK_CREDENTIALS.find((c) => c.email.toLowerCase() === emailNorm && c.password === password);
   if (clinic) {
+    // Multi-membership users land on workspace picker (AC-14); single-membership auto-continues.
     return {
       portal: "clinic",
-      redirect: "/welcome",
+      redirect: "/select-workspace",
       userId: clinic.userId,
       email: clinic.email,
     };

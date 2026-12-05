@@ -260,6 +260,7 @@ function seed(): LabDb {
     default_currency: "ILS",
     qc_required: true,
     doctor_signoff_required: true,
+    allow_same_user_approve: false,
     auto_release_normal: false,
     report_footer_ar: "النتائج للاستخدام السريري — يرجى مراجعة الطبيب المعالج",
     report_footer_en: "For clinical use — please consult the treating physician",
@@ -282,6 +283,11 @@ function normalizeDb(db: LabDb): LabDb {
   return {
     ...fresh,
     ...db,
+    settings: {
+      ...fresh.settings,
+      ...(db.settings ?? {}),
+      allow_same_user_approve: db.settings?.allow_same_user_approve ?? false,
+    },
     inventory: (db.inventory ?? []).map((i) => refreshStockStatus({
       ...i,
       lot_number: i.lot_number || "LOT-UNKNOWN",
@@ -702,11 +708,15 @@ export function signOffResult(id: string) {
   if (i < 0) return null;
   const r = db.results[i];
   if (!r.qc_passed || (r.status !== "validated" && r.status !== "amended")) return null;
+  const approver = db.session.staff_id;
+  if (!db.settings.allow_same_user_approve && r.entered_by && r.entered_by === approver) {
+    throw new Error("FOUR_EYES: approver must differ from enterer");
+  }
   const now = new Date().toISOString();
   db.results[i] = {
     ...r,
     status: "signed_off",
-    signed_off_by: db.session.staff_id,
+    signed_off_by: approver,
     signed_off_at: now,
   };
   saveLabDb(db);
