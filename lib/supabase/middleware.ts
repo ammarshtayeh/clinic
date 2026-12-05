@@ -5,7 +5,7 @@ import {
 } from "@/lib/mock/config";
 import { isAdminUser } from "@/lib/mock/seed";
 import {
-  isAdminProtected, isClinicProtected, isPublicPath,
+  isAdminProtected, isClinicProtected, isLabProtected, isPublicPath,
 } from "@/lib/auth/portals";
 
 const ALLOW_REGISTRATION = process.env.NEXT_PUBLIC_ALLOW_REGISTRATION === "true";
@@ -41,9 +41,21 @@ function handleMockSession(request: NextRequest) {
     return NextResponse.next({ request });
   }
 
+  if (pathname === "/lab/login") {
+    if (hasClinicSession) return NextResponse.redirect(new URL("/lab/dashboard", request.url));
+    return NextResponse.next({ request });
+  }
+
   if (isAdminProtected(pathname)) {
     if (!hasAdminSession) {
       return NextResponse.redirect(new URL("/admin/login", request.url));
+    }
+    return NextResponse.next({ request });
+  }
+
+  if (isLabProtected(pathname)) {
+    if (!hasClinicSession) {
+      return NextResponse.redirect(new URL("/lab/login", request.url));
     }
     return NextResponse.next({ request });
   }
@@ -76,6 +88,7 @@ export async function updateSession(request: NextRequest) {
     const isAuthPage =
       pathname.startsWith("/login") ||
       pathname.startsWith("/admin/login") ||
+      pathname.startsWith("/lab/login") ||
       pathname.startsWith("/register") ||
       pathname.startsWith("/forgot-password") ||
       pathname.startsWith("/reset-password");
@@ -126,14 +139,21 @@ export async function updateSession(request: NextRequest) {
       return supabaseResponse;
     }
 
+    if (!user && isLabProtected(pathname)) {
+      return NextResponse.redirect(new URL("/lab/login", request.url));
+    }
+
     if (!user && isClinicProtected(pathname)) {
       return NextResponse.redirect(new URL("/login", request.url));
     }
 
-    if (user && (pathname === "/login" || pathname === "/admin/login")) {
+    if (user && (pathname === "/login" || pathname === "/admin/login" || pathname === "/lab/login")) {
       const { data: profile } = await supabase.from("profiles").select("is_super_admin").eq("id", user.id).maybeSingle();
       if (pathname === "/admin/login" && profile?.is_super_admin) {
         return NextResponse.redirect(new URL("/admin", request.url));
+      }
+      if (pathname === "/lab/login") {
+        return NextResponse.redirect(new URL("/lab/dashboard", request.url));
       }
       return NextResponse.redirect(new URL("/dashboard", request.url));
     }

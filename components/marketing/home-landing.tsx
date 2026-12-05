@@ -88,12 +88,20 @@ export function HomeLanding() {
               {t.home.enterClinic}
               <Arrow size={16} />
             </Link>
-            <Link
-              href="/admin/login"
-              className="text-xs font-medium text-slate-500 underline-offset-4 transition hover:text-amber-400/90 hover:underline"
-            >
-              {t.home.platformLink}
-            </Link>
+            <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+              <Link
+                href="/lab/login"
+                className="text-xs font-medium text-slate-500 underline-offset-4 transition hover:text-teal-300 hover:underline"
+              >
+                {locale === "ar" ? "بوابة المختبرات والمراكز" : "Labs & medical centers"}
+              </Link>
+              <Link
+                href="/admin/login"
+                className="text-xs font-medium text-slate-500 underline-offset-4 transition hover:text-amber-400/90 hover:underline"
+              >
+                {t.home.platformLink}
+              </Link>
+            </div>
           </div>
         </section>
 
